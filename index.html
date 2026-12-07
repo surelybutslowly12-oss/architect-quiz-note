@@ -1089,6 +1089,7 @@
           <h3 class="box-title">2. JSON取込</h3>
           <p class="box-desc">生成された <code>[ ... ]</code> を貼り付けて保存します。</p>
           <textarea id="json-import-input" class="code-textarea" placeholder='[ { "subject": "法規", ... } ]'></textarea>
+          <div id="json-import-error" style="display:none;margin-top:6px;padding:7px 9px;border-radius:6px;background:var(--err-bg);color:var(--err-fg);font-size:11px;line-height:1.45;"></div>
           <div class="btn-row">
             <button class="go-test-btn" style="flex:1;" id="btn-import-append">追加</button>
             <button class="go-test-btn" style="flex:0.6;" id="btn-import-replace">上書き</button>
@@ -2757,18 +2758,66 @@
         showToast("コピーしました");
       };
 
+      function extractAndRepairJson(rawText) {
+        let text = rawText.trim();
+        const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fenceMatch) {
+          text = fenceMatch[1].trim();
+        }
+
+        const firstBrace = text.indexOf("{");
+        const firstBracket = text.indexOf("[");
+        let start = -1;
+        let end = -1;
+
+        if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+          const afterBracket = text.slice(firstBracket + 1).trimStart();
+          if (afterBracket.startsWith("{") || afterBracket.startsWith("[") || afterBracket.startsWith('"') || afterBracket.startsWith("]")) {
+            start = firstBracket;
+            end = text.lastIndexOf("]");
+          }
+        }
+        if (start === -1 && firstBrace !== -1) {
+          start = firstBrace;
+          end = text.lastIndexOf("}");
+        }
+        if (start === -1 || end === -1 || end <= start) {
+          throw new Error("JSONの [ ... ] または { ... } が見つかりません");
+        }
+
+        let candidate = text.slice(start, end + 1);
+        try {
+          const direct = JSON.parse(candidate);
+          return Array.isArray(direct) ? direct : [direct];
+        } catch (_) {}
+
+        let repaired = candidate.replace(/<([a-zA-Z0-9]+)([^<>]*?)>/g, (match, tag, attrs) => {
+          const fixedAttrs = attrs.replace(/"([^"]*)"/g, "'$1'");
+          return `<${tag}${fixedAttrs}>`;
+        });
+        repaired = repaired.replace(/,\s*([}\]])/g, "$1");
+        repaired = repaired.replace(/[\u201C\u201D]/g, '"');
+
+        const parsed = JSON.parse(repaired);
+        return Array.isArray(parsed) ? parsed : [parsed];
+      }
+
       async function handleJsonImport(replaceMode) {
         const raw = document.getElementById("json-import-input").value.trim();
-        if (!raw) return;
-        const startIdx = raw.indexOf("[");
-        const endIdx = raw.lastIndexOf("]");
-        if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) {
-          showToast("形式エラー");
+        const errBox = document.getElementById("json-import-error");
+        if (errBox) {
+          errBox.style.display = "none";
+          errBox.textContent = "";
+        }
+        if (!raw) {
+          showToast("JSONを入力してください");
           return;
         }
         try {
-          const parsed = JSON.parse(raw.slice(startIdx, endIdx + 1));
-          if (!Array.isArray(parsed) || parsed.length === 0) return;
+          const parsed = extractAndRepairJson(raw);
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            throw new Error("問題データが空です");
+          }
           const normalized = parsed.map((item, i) => ({
             id: item.id || `imp-${Date.now()}-${i}`,
             subject: ["計画", "事例", "法規", "構造", "施工"].includes(item.subject) ? item.subject : "法規",
@@ -2776,7 +2825,7 @@
             zhQuestion: item.zhQuestion || "",
             jaOptions: Array.isArray(item.jaOptions) ? item.jaOptions : (Array.isArray(item.options) ? item.options : ["1", "2", "3", "4"]),
             zhOptions: Array.isArray(item.zhOptions) ? item.zhOptions : [],
-            answer: typeof item.answer === "number" ? item.answer : 0,
+            answer: typeof item.answer === "number" ? item.answer : (Number(item.answer) || 0),
             jaSummary: item.jaSummary || item.summary || "",
             zhSummary: item.zhSummary || "",
             jaMnemonic: item.jaMnemonic || item.mnemonic || "",
@@ -2798,6 +2847,10 @@
           showToast(`${normalized.length}問を取り込みました`);
         } catch (err) {
           showToast("JSONエラー");
+          if (errBox) {
+            errBox.style.display = "block";
+            errBox.textContent = "エラー詳細: " + err.message;
+          }
         }
       }
 
