@@ -2238,7 +2238,10 @@
                   <span class="visual-group-title">${gName}</span>
                   <span class="visual-group-sub">${groupedMap[gName].length}</span>
                 </div>
-                <button class="quiet-link-btn" data-add-to-group="${gName}">＋一括追加</button>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button class="quiet-link-btn" data-add-to-group="${gName}">＋一括追加</button>
+                  <button class="micro-btn" data-del-vgroup="${gName}">分類削除</button>
+                </div>
               </div>
               <div class="visual-grid">${cards}</div>
             </div>
@@ -2264,6 +2267,18 @@
 
       container.querySelectorAll("[data-add-to-group]").forEach((btn) => {
         btn.onclick = () => openVocabModal(null, btn.dataset.addToGroup, "batch");
+      });
+
+      container.querySelectorAll("[data-del-vgroup]").forEach((btn) => {
+        btn.onclick = async () => {
+          const targetGroup = btn.dataset.delVgroup;
+          if (!confirm(`「${targetGroup}」分類のカードをすべて削除しますか？`)) return;
+          state.vocab = state.vocab.filter((x) => (x.group || "未分類") !== targetGroup);
+          if (state.vocabGroupFilter === targetGroup) state.vocabGroupFilter = "ALL";
+          await dbSet("vocab", state.vocab);
+          renderVocab();
+          showToast("分類を削除しました");
+        };
       });
 
       container.querySelectorAll("[data-edit-vocab]").forEach((btn) => {
@@ -2574,6 +2589,29 @@
       document.getElementById("vb-raw").oninput = updateVocabBatchPreview;
       document.getElementById("vb-group").oninput = updateVocabBatchPreview;
 
+      function upsertVocabList(newEntries) {
+        let updatedCount = 0;
+        let addedCount = 0;
+        newEntries.forEach((entry) => {
+          const idx = state.vocab.findIndex(
+            (x) => (x.group || "未分類") === entry.group && x.term === entry.term
+          );
+          if (idx !== -1) {
+            state.vocab[idx] = {
+              ...state.vocab[idx],
+              ...entry,
+              id: state.vocab[idx].id,
+              image: entry.image || state.vocab[idx].image || ""
+            };
+            updatedCount += 1;
+          } else {
+            state.vocab.unshift(entry);
+            addedCount += 1;
+          }
+        });
+        return { updatedCount, addedCount };
+      }
+
       document.getElementById("btn-save-vocab-batch").onclick = async () => {
         const raw = document.getElementById("vb-raw").value;
         const group = document.getElementById("vb-group").value.trim() || "防水";
@@ -2582,11 +2620,11 @@
           showToast("リストを貼り付けてください");
           return;
         }
-        state.vocab = [...parsed, ...state.vocab];
+        const { updatedCount, addedCount } = upsertVocabList(parsed);
         await dbSet("vocab", state.vocab);
         document.getElementById("vocab-modal").classList.remove("open");
         renderVocab();
-        showToast(`${parsed.length}語を一括保存しました`);
+        showToast(`追加${addedCount}・上書${updatedCount}`);
       };
 
       document.getElementById("v-upload-trigger").onclick = () => document.getElementById("v-file-input").click();
@@ -2634,7 +2672,7 @@
           const idx = state.vocab.findIndex((x) => x.id === editId);
           if (idx !== -1) state.vocab[idx] = entry;
         } else {
-          state.vocab.unshift(entry);
+          upsertVocabList([entry]);
         }
 
         await dbSet("vocab", state.vocab);
@@ -2677,6 +2715,29 @@
       document.getElementById("nb-split-mode").onchange = updateNoteBatchPreview;
       document.getElementById("nb-is-trap").onchange = updateNoteBatchPreview;
 
+      function upsertNotesList(newEntries) {
+        let updatedCount = 0;
+        let addedCount = 0;
+        newEntries.forEach((entry) => {
+          const idx = state.notes.findIndex(
+            (x) => x.subject === entry.subject && x.title === entry.title
+          );
+          if (idx !== -1) {
+            state.notes[idx] = {
+              ...state.notes[idx],
+              ...entry,
+              id: state.notes[idx].id,
+              image: entry.image || state.notes[idx].image || ""
+            };
+            updatedCount += 1;
+          } else {
+            state.notes.unshift(entry);
+            addedCount += 1;
+          }
+        });
+        return { updatedCount, addedCount };
+      }
+
       document.getElementById("btn-save-note-batch").onclick = async () => {
         const raw = document.getElementById("nb-raw").value;
         const subj = document.getElementById("nb-subject").value;
@@ -2687,11 +2748,11 @@
           showToast("メモを貼り付けてください");
           return;
         }
-        state.notes = [...parsed, ...state.notes];
+        const { updatedCount, addedCount } = upsertNotesList(parsed);
         await dbSet("notes", state.notes);
         document.getElementById("note-modal").classList.remove("open");
         renderNotes();
-        showToast(`${parsed.length}件を一括保存しました`);
+        showToast(`追加${addedCount}・上書${updatedCount}`);
       };
 
       document.getElementById("n-upload-trigger").onclick = () => document.getElementById("n-file-input").click();
@@ -2738,7 +2799,7 @@
           const idx = state.notes.findIndex((x) => x.id === editId);
           if (idx !== -1) state.notes[idx] = noteObj;
         } else {
-          state.notes.unshift(noteObj);
+          upsertNotesList([noteObj]);
         }
 
         await dbSet("notes", state.notes);
@@ -2837,7 +2898,16 @@
           if (replaceMode) {
             state.questions = normalized;
           } else {
-            state.questions = [...normalized, ...state.questions];
+            normalized.forEach((item) => {
+              const idx = state.questions.findIndex(
+                (q) => q.subject === item.subject && q.jaQuestion === item.jaQuestion
+              );
+              if (idx !== -1) {
+                state.questions[idx] = { ...item, id: state.questions[idx].id };
+              } else {
+                state.questions.unshift(item);
+              }
+            });
           }
           await dbSet("questions", state.questions);
           document.getElementById("json-import-input").value = "";
