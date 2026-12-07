@@ -196,7 +196,7 @@
       font-weight: 500;
     }
 
-    /* Minimalist Subpage Switcher (解説 / 問題) */
+    /* Minimalist Subpage Switcher */
     .subpage-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -483,7 +483,7 @@
     .toolbar-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 4px;
     }
 
@@ -496,6 +496,7 @@
       font-size: 11.5px;
       color: var(--ja-main);
       outline: none;
+      min-width: 0;
     }
 
     .search-input::placeholder {
@@ -507,8 +508,8 @@
       background: var(--bg-white);
       color: var(--chrome-active);
       border-radius: var(--radius-md);
-      padding: 6px 10px;
-      font-size: 11px;
+      padding: 6px 9px;
+      font-size: 10.5px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -581,7 +582,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 500;
       color: var(--chrome-muted);
       padding: 12px;
@@ -784,7 +785,7 @@
       font-weight: 500;
     }
 
-    /* Modals & Lightbox */
+    /* Modals & Batch Preview */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -802,12 +803,36 @@
     .modal-sheet {
       width: 100%;
       max-width: 440px;
-      max-height: 88dvh;
+      max-height: 90dvh;
       overflow-y: auto;
       background: var(--bg-white);
       border-top: 1px solid var(--hairline);
       border-radius: 14px 14px 0 0;
-      padding: 18px 20px 26px 20px;
+      padding: 16px 20px 26px 20px;
+    }
+
+    .modal-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 12px;
+    }
+
+    .modal-mode-btn {
+      border: none;
+      border-bottom: 1.5px solid transparent;
+      background: transparent;
+      padding: 6px 2px;
+      margin-bottom: -1px;
+      font-size: 11px;
+      color: var(--chrome-muted);
+      cursor: pointer;
+    }
+
+    .modal-mode-btn.active {
+      color: var(--chrome-active);
+      border-bottom-color: var(--chrome-active);
+      font-weight: 500;
     }
 
     .form-group {
@@ -816,7 +841,7 @@
 
     .form-label {
       display: block;
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--chrome-muted);
       margin-bottom: 4px;
     }
@@ -827,7 +852,7 @@
       background: var(--bg-white);
       border-radius: var(--radius-md);
       padding: 8px 10px;
-      font-size: 13.5px;
+      font-size: 13px;
       color: var(--ja-main);
       outline: none;
       font-family: inherit;
@@ -836,6 +861,54 @@
     .form-textarea {
       min-height: 68px;
       resize: vertical;
+    }
+
+    .batch-textarea {
+      width: 100%;
+      min-height: 150px;
+      border: 1px solid var(--hairline-mid);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ja-main);
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .batch-textarea::placeholder {
+      color: var(--chrome-faint);
+      font-size: 11.5px;
+    }
+
+    .batch-preview-box {
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .batch-preview-head {
+      font-size: 10px;
+      color: var(--chrome-muted);
+      margin-bottom: 5px;
+    }
+
+    .batch-preview-row {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ja-body);
+      padding: 3px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .batch-preview-row:last-child {
+      border-bottom: none;
     }
 
     .upload-zone {
@@ -959,7 +1032,8 @@
       <div class="filter-area">
         <div class="toolbar-row">
           <input type="text" id="vocab-search" class="search-input" placeholder="検索..." />
-          <button class="quiet-add-btn" id="btn-open-vocab-modal">＋ 追加</button>
+          <button class="quiet-add-btn" id="btn-open-vocab-batch">＋ 一括</button>
+          <button class="quiet-add-btn" id="btn-open-vocab-modal">＋ 単体</button>
         </div>
         <div class="pill-row" id="vocab-group-pills"></div>
       </div>
@@ -977,7 +1051,8 @@
       <div class="filter-area">
         <div class="toolbar-row">
           <input type="text" id="note-search" class="search-input" placeholder="検索..." />
-          <button class="quiet-add-btn" id="btn-open-note-modal">＋ 追加</button>
+          <button class="quiet-add-btn" id="btn-open-note-batch">＋ 一括</button>
+          <button class="quiet-add-btn" id="btn-open-note-modal">＋ 単体</button>
         </div>
         <div class="pill-row" id="note-subject-pills">
           <button class="pill active" data-nsub="ALL">すべて</button>
@@ -1032,7 +1107,7 @@
       </div>
     </section>
 
-    <!-- Ultra-Compact Thumb Bar (Global Chinese Subtext Switch + Prev/Next) -->
+    <!-- Ultra-Compact Thumb Bar -->
     <div class="thumb-bar" id="global-thumb-bar">
       <button class="thumb-btn" id="btn-prev-q">← 前</button>
       <button class="thumb-btn lang-btn" id="btn-toggle-zh">中訳 隠す</button>
@@ -1048,108 +1123,182 @@
     </nav>
   </div>
 
-  <!-- Modal: Add/Edit Visual Vocab -->
+  <!-- ==================== MODAL: VOCAB (BATCH + SINGLE) ==================== -->
   <div id="vocab-modal" class="modal-backdrop">
     <div class="modal-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <span style="font-size:12px;color:var(--chrome-active);" id="vocab-modal-title">追加</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:11.5px;color:var(--chrome-active);" id="vocab-modal-title">図鑑・単語</span>
         <button class="quiet-link-btn" style="font-size:14px;" id="close-vocab-modal">✕</button>
       </div>
-      <input type="hidden" id="v-edit-id" />
-      <div class="form-group">
-        <label class="form-label">分類（例：屋根、構造・配筋）</label>
-        <input type="text" id="v-group" class="form-input" list="group-suggestions" placeholder="屋根" />
-        <datalist id="group-suggestions">
-          <option value="屋根"></option>
-          <option value="構造・配筋"></option>
-          <option value="事例・名作"></option>
-          <option value="計画・設備"></option>
-          <option value="施工・管理"></option>
-        </datalist>
+
+      <div class="modal-mode-tabs" id="vocab-mode-tabs">
+        <button type="button" class="modal-mode-btn active" data-vmode="batch">一括貼り付け</button>
+        <button type="button" class="modal-mode-btn" data-vmode="single">単体・画像あり</button>
       </div>
-      <div class="form-group">
-        <label class="form-label">用語（日本語）*</label>
-        <input type="text" id="v-term" class="form-input" placeholder="切妻屋根" />
+
+      <!-- Vocab Batch Pane -->
+      <div id="vocab-batch-pane">
+        <div class="form-group">
+          <label class="form-label">大分類（まとめて登録するカテゴリー名）</label>
+          <input type="text" id="vb-group" class="form-input" list="group-suggestions" placeholder="例：防水、屋根、構造・配筋" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">リストをそのまま貼り付け（1行1語・ふりがな自動抽出）</label>
+          <textarea id="vb-raw" class="batch-textarea" placeholder="・防水層（ぼうすいそう）：防水層。&#10;・水勾配（みずこうばい）：排水坡度。&#10;・パラペット（ぱらぺっと）：女兒牆 / 屋頂周邊矮牆"></textarea>
+        </div>
+        <div class="batch-preview-box" id="vb-preview-box" style="display:none;">
+          <div class="batch-preview-head" id="vb-preview-count">0件</div>
+          <div id="vb-preview-list"></div>
+        </div>
+        <button class="go-test-btn" id="btn-save-vocab-batch">一括保存</button>
       </div>
-      <div class="form-group">
-        <label class="form-label">ふりがな</label>
-        <input type="text" id="v-kana" class="form-input" placeholder="きりづまやね" />
+
+      <!-- Vocab Single Pane -->
+      <div id="vocab-single-pane" style="display:none;">
+        <input type="hidden" id="v-edit-id" />
+        <div class="form-group">
+          <label class="form-label">分類（例：屋根、構造・配筋）</label>
+          <input type="text" id="v-group" class="form-input" list="group-suggestions" placeholder="屋根" />
+          <datalist id="group-suggestions">
+            <option value="屋根"></option>
+            <option value="防水"></option>
+            <option value="構造・配筋"></option>
+            <option value="事例・名作"></option>
+            <option value="計画・設備"></option>
+            <option value="施工・管理"></option>
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">用語（日本語）*</label>
+          <input type="text" id="v-term" class="form-input" placeholder="切妻屋根" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ふりがな</label>
+          <input type="text" id="v-kana" class="form-input" placeholder="きりづまやね" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">意味（日本語）*</label>
+          <input type="text" id="v-meaning" class="form-input" placeholder="二方向に傾斜する切妻造の屋根" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">中国語訳（任意・小字表示）</label>
+          <input type="text" id="v-zh-meaning" class="form-input" placeholder="雙坡人字形屋頂" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">解説メモ（日本語）</label>
+          <textarea id="v-note" class="form-textarea" placeholder="構造や出題ポイント..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">中国語メモ（任意・小字表示）</label>
+          <textarea id="v-zh-note" class="form-textarea" placeholder="中文補充說明..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">画像</label>
+          <div class="upload-zone" id="v-upload-trigger">画像を選択</div>
+          <input type="file" id="v-file-input" accept="image/*" style="display:none;" />
+          <img id="v-img-preview" class="preview-img" alt="" />
+          <button type="button" id="v-remove-img" class="quiet-link-btn" style="display:none;margin-top:4px;">削除</button>
+        </div>
+        <button class="go-test-btn" id="btn-save-vocab">保存</button>
       </div>
-      <div class="form-group">
-        <label class="form-label">意味（日本語）*</label>
-        <input type="text" id="v-meaning" class="form-input" placeholder="二方向に傾斜する切妻造の屋根" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">中国語訳（任意・小字表示）</label>
-        <input type="text" id="v-zh-meaning" class="form-input" placeholder="雙坡人字形屋頂" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">解説メモ（日本語）</label>
-        <textarea id="v-note" class="form-textarea" placeholder="構造や出題ポイント..."></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">中国語メモ（任意・小字表示）</label>
-        <textarea id="v-zh-note" class="form-textarea" placeholder="中文補充說明..."></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">画像</label>
-        <div class="upload-zone" id="v-upload-trigger">画像を選択</div>
-        <input type="file" id="v-file-input" accept="image/*" style="display:none;" />
-        <img id="v-img-preview" class="preview-img" alt="" />
-        <button type="button" id="v-remove-img" class="quiet-link-btn" style="display:none;margin-top:4px;">削除</button>
-      </div>
-      <button class="go-test-btn" id="btn-save-vocab">保存</button>
     </div>
   </div>
 
-  <!-- Modal: Add/Edit Exam Note -->
+  <!-- ==================== MODAL: NOTES (BATCH + SINGLE) ==================== -->
   <div id="note-modal" class="modal-backdrop">
     <div class="modal-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <span style="font-size:12px;color:var(--chrome-active);" id="note-modal-title">追加</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:11.5px;color:var(--chrome-active);" id="note-modal-title">要点ノート</span>
         <button class="quiet-link-btn" style="font-size:14px;" id="close-note-modal">✕</button>
       </div>
-      <input type="hidden" id="n-edit-id" />
-      <div class="form-group">
-        <label class="form-label">科目</label>
-        <select id="n-subject" class="form-select">
-          <option value="法規">法規</option>
-          <option value="構造">構造</option>
-          <option value="計画">計画</option>
-          <option value="事例">事例</option>
-          <option value="施工">施工</option>
-        </select>
+
+      <div class="modal-mode-tabs" id="note-mode-tabs">
+        <button type="button" class="modal-mode-btn active" data-nmode="batch">一括貼り付け</button>
+        <button type="button" class="modal-mode-btn" data-nmode="single">単体・画像あり</button>
       </div>
-      <div class="form-group">
-        <label class="form-label">タイトル（日本語）*</label>
-        <input type="text" id="n-title" class="form-input" placeholder="木造建築物の建築確認申請の規模要件" />
+
+      <!-- Note Batch Pane -->
+      <div id="note-batch-pane">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div>
+            <label class="form-label">科目</label>
+            <select id="nb-subject" class="form-select">
+              <option value="法規">法規</option>
+              <option value="構造">構造</option>
+              <option value="計画">計画</option>
+              <option value="事例">事例</option>
+              <option value="施工">施工</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">分割方法</label>
+            <select id="nb-split-mode" class="form-select">
+              <option value="line">1行 ＝ 1ノート</option>
+              <option value="blank">空行で区切る</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">メモをそのまま貼り付け（「タイトル：内容」形式も自動分割）</label>
+          <textarea id="nb-raw" class="batch-textarea" placeholder="・特定防火設備：遮炎性能1時間（面積区画・竪穴区画）&#10;・防火設備：遮炎性能20分（延焼のおそれのある部分）&#10;・木造確認申請：階数2以上または延べ200㎡超で必要"></textarea>
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--chrome-active);cursor:pointer;">
+            <input type="checkbox" id="nb-is-trap" />
+            <span>すべて「ひっかけ注意」として固定</span>
+          </label>
+        </div>
+        <div class="batch-preview-box" id="nb-preview-box" style="display:none;">
+          <div class="batch-preview-head" id="nb-preview-count">0件</div>
+          <div id="nb-preview-list"></div>
+        </div>
+        <button class="go-test-btn" id="btn-save-note-batch">一括保存</button>
       </div>
-      <div class="form-group">
-        <label class="form-label">中国語タイトル（任意・小字表示）</label>
-        <input type="text" id="n-zh-title" class="form-input" placeholder="木造建築確認申請門檻" />
+
+      <!-- Note Single Pane -->
+      <div id="note-single-pane" style="display:none;">
+        <input type="hidden" id="n-edit-id" />
+        <div class="form-group">
+          <label class="form-label">科目</label>
+          <select id="n-subject" class="form-select">
+            <option value="法規">法規</option>
+            <option value="構造">構造</option>
+            <option value="計画">計画</option>
+            <option value="事例">事例</option>
+            <option value="施工">施工</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">タイトル（日本語）*</label>
+          <input type="text" id="n-title" class="form-input" placeholder="木造建築物の建築確認申請の規模要件" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">中国語タイトル（任意・小字表示）</label>
+          <input type="text" id="n-zh-title" class="form-input" placeholder="木造建築確認申請門檻" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">内容（日本語）*</label>
+          <textarea id="n-content" class="form-textarea" placeholder="数値比較や例外規定..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">中国語訳（任意・小字表示）</label>
+          <textarea id="n-zh-content" class="form-textarea" placeholder="中文白話整理..."></textarea>
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--chrome-active);cursor:pointer;">
+            <input type="checkbox" id="n-is-trap" />
+            <span>ひっかけ注意として固定</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="form-label">画像</label>
+          <div class="upload-zone" id="n-upload-trigger">画像を選択</div>
+          <input type="file" id="n-file-input" accept="image/*" style="display:none;" />
+          <img id="n-img-preview" class="preview-img" alt="" />
+          <button type="button" id="n-remove-img" class="quiet-link-btn" style="display:none;margin-top:4px;">削除</button>
+        </div>
+        <button class="go-test-btn" id="btn-save-note">保存</button>
       </div>
-      <div class="form-group">
-        <label class="form-label">内容（日本語）*</label>
-        <textarea id="n-content" class="form-textarea" placeholder="数値比較や例外規定..."></textarea>
-      </div>
-      <div class="form-group">
-        <label class="form-label">中国語訳（任意・小字表示）</label>
-        <textarea id="n-zh-content" class="form-textarea" placeholder="中文白話整理..."></textarea>
-      </div>
-      <div class="form-group">
-        <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--chrome-active);cursor:pointer;">
-          <input type="checkbox" id="n-is-trap" />
-          <span>ひっかけ注意として固定</span>
-        </label>
-      </div>
-      <div class="form-group">
-        <label class="form-label">画像</label>
-        <div class="upload-zone" id="n-upload-trigger">画像を選択</div>
-        <input type="file" id="n-file-input" accept="image/*" style="display:none;" />
-        <img id="n-img-preview" class="preview-img" alt="" />
-        <button type="button" id="n-remove-img" class="quiet-link-btn" style="display:none;margin-top:4px;">削除</button>
-      </div>
-      <button class="go-test-btn" id="btn-save-note">保存</button>
     </div>
   </div>
 
@@ -1217,7 +1366,7 @@
       <line x1="48" y1="124" x2="192" y2="124" stroke="#2B2B29" stroke-width="1.2"/>
     </svg>`);
 
-    /* ==================== DEFAULT DATASETS (JAPANESE PRIMARY + ZH SUBTEXT) ==================== */
+    /* ==================== DEFAULT DATASETS ==================== */
     const DEFAULT_QUESTIONS = [
       {
         id: "q-toshi-01",
@@ -1668,6 +1817,142 @@
       if (!savedNotes) await dbSet("notes", state.notes);
     }
 
+    /* ==================== BATCH TEXT PARSERS ==================== */
+    function parseBatchVocab(rawText, defaultGroup) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      return lines.map((line, i) => {
+        // Remove leading bullets like ・, -, *, •, 1.
+        let cleaned = line.replace(/^[・•\-\*\u2022\d+\.\)\]]+\s*/, "").trim();
+
+        // Split on first colon or separator (：, :, ＝, =, tab)
+        const sepMatch = cleaned.match(/[：:=＝\t]/);
+        let left = cleaned;
+        let right = "";
+        if (sepMatch) {
+          const idx = sepMatch.index;
+          left = cleaned.slice(0, idx).trim();
+          right = cleaned.slice(idx + 1).trim();
+        }
+
+        // Extract optional kana inside （...） or (...)
+        let term = left;
+        let kana = "";
+        const kanaMatch = left.match(/^(.+?)[（\(]([^）\)]+)[）\)]\s*$/);
+        if (kanaMatch) {
+          term = kanaMatch[1].trim();
+          kana = kanaMatch[2].trim();
+        }
+
+        // Clean trailing Japanese period and split optional note by / or ｜
+        right = right.replace(/[。．]+$/, "").trim();
+        let meaning = right || "—";
+        let note = "";
+        const noteSplit = right.split(/\s*[\/｜|]\s*/);
+        if (noteSplit.length > 1) {
+          meaning = noteSplit[0].trim();
+          note = noteSplit.slice(1).join(" / ").trim();
+        }
+
+        return {
+          id: `v-${Date.now()}-${i}`,
+          group: defaultGroup || "防水",
+          term,
+          kana,
+          meaning,
+          zhMeaning: "",
+          note,
+          zhNote: "",
+          image: ""
+        };
+      }).filter((item) => item.term.length > 0);
+    }
+
+    function parseBatchNotes(rawText, subject, splitMode, isTrap) {
+      let blocks = [];
+      if (splitMode === "blank") {
+        blocks = rawText
+          .split(/\r?\n\s*\r?\n/)
+          .map((b) => b.trim())
+          .filter((b) => b.length > 0);
+      } else {
+        blocks = rawText
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l.length > 0);
+      }
+
+      return blocks.map((block, i) => {
+        if (splitMode === "blank") {
+          const subLines = block.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+          const first = subLines[0].replace(/^[・•\-\*\u2022]+\s*/, "").trim();
+          if (subLines.length === 1) {
+            const sep = first.match(/[：:]/);
+            if (sep) {
+              return {
+                id: `n-${Date.now()}-${i}`,
+                subject,
+                title: first.slice(0, sep.index).trim(),
+                zhTitle: "",
+                content: first.slice(sep.index + 1).trim(),
+                zhContent: "",
+                isTrap,
+                image: ""
+              };
+            }
+            return {
+              id: `n-${Date.now()}-${i}`,
+              subject,
+              title: first.length > 22 ? first.slice(0, 22) + "…" : first,
+              zhTitle: "",
+              content: first,
+              zhContent: "",
+              isTrap,
+              image: ""
+            };
+          }
+          return {
+            id: `n-${Date.now()}-${i}`,
+            subject,
+            title: first,
+            zhTitle: "",
+            content: subLines.slice(1).join("\n"),
+            zhContent: "",
+            isTrap,
+            image: ""
+          };
+        } else {
+          const cleaned = block.replace(/^[・•\-\*\u2022]+\s*/, "").trim();
+          const sep = cleaned.match(/[：:]/);
+          if (sep && sep.index > 0 && sep.index < 36) {
+            return {
+              id: `n-${Date.now()}-${i}`,
+              subject,
+              title: cleaned.slice(0, sep.index).trim(),
+              zhTitle: "",
+              content: cleaned.slice(sep.index + 1).trim(),
+              zhContent: "",
+              isTrap,
+              image: ""
+            };
+          }
+          return {
+            id: `n-${Date.now()}-${i}`,
+            subject,
+            title: cleaned.length > 22 ? cleaned.slice(0, 22) + "…" : cleaned,
+            zhTitle: "",
+            content: cleaned,
+            zhContent: "",
+            isTrap,
+            image: ""
+          };
+        }
+      });
+    }
+
     /* ==================== TAB 0: QUIZ RENDERING ==================== */
     function getFilteredQuestions() {
       return state.questions.filter((q) => {
@@ -1952,7 +2237,7 @@
                   <span class="visual-group-title">${gName}</span>
                   <span class="visual-group-sub">${groupedMap[gName].length}</span>
                 </div>
-                <button class="quiet-link-btn" data-add-to-group="${gName}">＋追加</button>
+                <button class="quiet-link-btn" data-add-to-group="${gName}">＋一括追加</button>
               </div>
               <div class="visual-grid">${cards}</div>
             </div>
@@ -1977,13 +2262,13 @@
       });
 
       container.querySelectorAll("[data-add-to-group]").forEach((btn) => {
-        btn.onclick = () => openVocabModal(null, btn.dataset.addToGroup);
+        btn.onclick = () => openVocabModal(null, btn.dataset.addToGroup, "batch");
       });
 
       container.querySelectorAll("[data-edit-vocab]").forEach((btn) => {
         btn.onclick = () => {
           const item = state.vocab.find((x) => x.id === btn.dataset.editVocab);
-          if (item) openVocabModal(item);
+          if (item) openVocabModal(item, "", "single");
         };
       });
 
@@ -2066,7 +2351,7 @@
       container.querySelectorAll("[data-edit-note]").forEach((btn) => {
         btn.onclick = () => {
           const n = state.notes.find((x) => x.id === btn.dataset.editNote);
-          if (n) openNoteModal(n);
+          if (n) openNoteModal(n, "single");
         };
       });
 
@@ -2089,10 +2374,43 @@
       document.getElementById("lightbox").classList.add("open");
     }
 
-    function openVocabModal(item = null, presetGroup = "") {
-      document.getElementById("vocab-modal-title").textContent = item ? "編集" : "追加";
+    function setVocabModalMode(mode) {
+      document.querySelectorAll("#vocab-mode-tabs .modal-mode-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.vmode === mode);
+      });
+      document.getElementById("vocab-batch-pane").style.display = mode === "batch" ? "block" : "none";
+      document.getElementById("vocab-single-pane").style.display = mode === "single" ? "block" : "none";
+    }
+
+    function updateVocabBatchPreview() {
+      const raw = document.getElementById("vb-raw").value;
+      const group = document.getElementById("vb-group").value.trim() || "防水";
+      const parsed = parseBatchVocab(raw, group);
+      const box = document.getElementById("vb-preview-box");
+      if (parsed.length === 0) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      document.getElementById("vb-preview-count").textContent = `${parsed.length}件を認識（分類：${group}）`;
+      document.getElementById("vb-preview-list").innerHTML = parsed
+        .map((p) => `<div class="batch-preview-row"><strong>${p.term}</strong>${p.kana ? `（${p.kana}）` : ""}：${p.meaning}${p.note ? ` / ${p.note}` : ""}</div>`)
+        .join("");
+    }
+
+    function openVocabModal(item = null, presetGroup = "", mode = "batch") {
+      document.getElementById("vocab-modal-title").textContent = item ? "編集" : "図鑑・単語";
+      document.getElementById("vocab-mode-tabs").style.display = item ? "none" : "grid";
+      setVocabModalMode(item ? "single" : mode);
+
+      // Reset batch fields
+      document.getElementById("vb-group").value = presetGroup || (state.vocabGroupFilter !== "ALL" ? state.vocabGroupFilter : "防水");
+      document.getElementById("vb-raw").value = "";
+      document.getElementById("vb-preview-box").style.display = "none";
+
+      // Populate single fields
       document.getElementById("v-edit-id").value = item ? item.id : "";
-      document.getElementById("v-group").value = item ? item.group : presetGroup || "屋根";
+      document.getElementById("v-group").value = item ? item.group : (presetGroup || "屋根");
       document.getElementById("v-term").value = item ? item.term : "";
       document.getElementById("v-kana").value = item ? item.kana : "";
       document.getElementById("v-meaning").value = item ? item.meaning : "";
@@ -2114,8 +2432,44 @@
       document.getElementById("vocab-modal").classList.add("open");
     }
 
-    function openNoteModal(item = null) {
-      document.getElementById("note-modal-title").textContent = item ? "編集" : "追加";
+    function setNoteModalMode(mode) {
+      document.querySelectorAll("#note-mode-tabs .modal-mode-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.nmode === mode);
+      });
+      document.getElementById("note-batch-pane").style.display = mode === "batch" ? "block" : "none";
+      document.getElementById("note-single-pane").style.display = mode === "single" ? "block" : "none";
+    }
+
+    function updateNoteBatchPreview() {
+      const raw = document.getElementById("nb-raw").value;
+      const subj = document.getElementById("nb-subject").value;
+      const splitMode = document.getElementById("nb-split-mode").value;
+      const isTrap = document.getElementById("nb-is-trap").checked;
+      const parsed = parseBatchNotes(raw, subj, splitMode, isTrap);
+      const box = document.getElementById("nb-preview-box");
+      if (parsed.length === 0) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      document.getElementById("nb-preview-count").textContent = `${parsed.length}件を認識（${subj}）`;
+      document.getElementById("nb-preview-list").innerHTML = parsed
+        .map((p) => `<div class="batch-preview-row"><strong>${p.title}</strong>：${p.content}</div>`)
+        .join("");
+    }
+
+    function openNoteModal(item = null, mode = "batch") {
+      document.getElementById("note-modal-title").textContent = item ? "編集" : "要点ノート";
+      document.getElementById("note-mode-tabs").style.display = item ? "none" : "grid";
+      setNoteModalMode(item ? "single" : mode);
+
+      // Reset batch fields
+      document.getElementById("nb-subject").value = state.noteSubjectFilter !== "ALL" ? state.noteSubjectFilter : "法規";
+      document.getElementById("nb-raw").value = "";
+      document.getElementById("nb-is-trap").checked = false;
+      document.getElementById("nb-preview-box").style.display = "none";
+
+      // Populate single fields
       document.getElementById("n-edit-id").value = item ? item.id : "";
       document.getElementById("n-subject").value = item ? item.subject : "法規";
       document.getElementById("n-title").value = item ? item.title : "";
@@ -2208,10 +2562,33 @@
         state.vocabSearch = e.target.value;
         renderVocab();
       };
-      document.getElementById("btn-open-vocab-modal").onclick = () => openVocabModal();
+      document.getElementById("btn-open-vocab-batch").onclick = () => openVocabModal(null, "", "batch");
+      document.getElementById("btn-open-vocab-modal").onclick = () => openVocabModal(null, "", "single");
       document.getElementById("close-vocab-modal").onclick = () => document.getElementById("vocab-modal").classList.remove("open");
-      document.getElementById("v-upload-trigger").onclick = () => document.getElementById("v-file-input").click();
 
+      document.querySelectorAll("#vocab-mode-tabs .modal-mode-btn").forEach((btn) => {
+        btn.onclick = () => setVocabModalMode(btn.dataset.vmode);
+      });
+
+      document.getElementById("vb-raw").oninput = updateVocabBatchPreview;
+      document.getElementById("vb-group").oninput = updateVocabBatchPreview;
+
+      document.getElementById("btn-save-vocab-batch").onclick = async () => {
+        const raw = document.getElementById("vb-raw").value;
+        const group = document.getElementById("vb-group").value.trim() || "防水";
+        const parsed = parseBatchVocab(raw, group);
+        if (parsed.length === 0) {
+          showToast("リストを貼り付けてください");
+          return;
+        }
+        state.vocab = [...parsed, ...state.vocab];
+        await dbSet("vocab", state.vocab);
+        document.getElementById("vocab-modal").classList.remove("open");
+        renderVocab();
+        showToast(`${parsed.length}語を一括保存しました`);
+      };
+
+      document.getElementById("v-upload-trigger").onclick = () => document.getElementById("v-file-input").click();
       document.getElementById("v-file-input").onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -2286,10 +2663,37 @@
         renderNotes();
       };
 
-      document.getElementById("btn-open-note-modal").onclick = () => openNoteModal();
+      document.getElementById("btn-open-note-batch").onclick = () => openNoteModal(null, "batch");
+      document.getElementById("btn-open-note-modal").onclick = () => openNoteModal(null, "single");
       document.getElementById("close-note-modal").onclick = () => document.getElementById("note-modal").classList.remove("open");
-      document.getElementById("n-upload-trigger").onclick = () => document.getElementById("n-file-input").click();
 
+      document.querySelectorAll("#note-mode-tabs .modal-mode-btn").forEach((btn) => {
+        btn.onclick = () => setNoteModalMode(btn.dataset.nmode);
+      });
+
+      document.getElementById("nb-raw").oninput = updateNoteBatchPreview;
+      document.getElementById("nb-subject").onchange = updateNoteBatchPreview;
+      document.getElementById("nb-split-mode").onchange = updateNoteBatchPreview;
+      document.getElementById("nb-is-trap").onchange = updateNoteBatchPreview;
+
+      document.getElementById("btn-save-note-batch").onclick = async () => {
+        const raw = document.getElementById("nb-raw").value;
+        const subj = document.getElementById("nb-subject").value;
+        const splitMode = document.getElementById("nb-split-mode").value;
+        const isTrap = document.getElementById("nb-is-trap").checked;
+        const parsed = parseBatchNotes(raw, subj, splitMode, isTrap);
+        if (parsed.length === 0) {
+          showToast("メモを貼り付けてください");
+          return;
+        }
+        state.notes = [...parsed, ...state.notes];
+        await dbSet("notes", state.notes);
+        document.getElementById("note-modal").classList.remove("open");
+        renderNotes();
+        showToast(`${parsed.length}件を一括保存しました`);
+      };
+
+      document.getElementById("n-upload-trigger").onclick = () => document.getElementById("n-file-input").click();
       document.getElementById("n-file-input").onchange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
