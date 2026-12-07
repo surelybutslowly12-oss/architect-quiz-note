@@ -9,14 +9,16 @@
       --bg-white: #FFFFFF;
       --hairline: #F0F0EC;
       --hairline-mid: #E2E2DC;
-      /* Content Hierarchy (High Readability) */
-      --content-main: #1C1C1A;
-      --content-body: #2E2E2B;
-      --content-sub: #5C5C58;
-      /* Chrome / UI Text Hierarchy (Whisper Quiet) */
+      /* Primary Japanese Content Hierarchy */
+      --ja-main: #1C1C1A;
+      --ja-body: #2C2C29;
+      --ja-sub: #52524E;
+      /* Secondary Small Chinese Translation Hierarchy */
+      --zh-sub: #8E8E88;
+      /* Whisper-Quiet Chrome / UI Controls */
       --chrome-active: #4A4A46;
       --chrome-muted: #B8B8B2;
-      --chrome-faint: #CBCBC5;
+      --chrome-faint: #CECEC8;
       /* Semantic Highlights */
       --principle-bg: #FCE7ED;
       --principle-fg: #9D174D;
@@ -43,9 +45,23 @@
       margin: 0;
       padding: 0;
       background: var(--bg-white);
-      color: var(--content-main);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      color: var(--ja-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans TC", sans-serif;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* Toggleable Chinese Subtext */
+    .zh-sub {
+      display: block;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--zh-sub);
+      font-weight: 400;
+      margin-top: 3px;
+    }
+
+    body.hide-zh .zh-sub {
+      display: none !important;
     }
 
     .app-shell {
@@ -56,7 +72,7 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      padding-bottom: 96px;
+      padding-bottom: 94px;
     }
 
     /* Ultra-Quiet Compact Header */
@@ -112,7 +128,6 @@
       padding: 6px 1px;
       margin-bottom: -1px;
       cursor: pointer;
-      transition: color 0.15s ease, border-color 0.15s ease;
     }
 
     .pill.active {
@@ -154,7 +169,7 @@
       background: var(--bg-white);
     }
 
-    /* Question Card (Content-First) */
+    /* Question Card (Japanese Content Primary) */
     .q-card {
       background: var(--bg-white);
       border: 1px solid var(--hairline);
@@ -181,7 +196,7 @@
       font-weight: 500;
     }
 
-    /* Minimalist Subpage Switcher */
+    /* Minimalist Subpage Switcher (解説 / 問題) */
     .subpage-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -207,7 +222,7 @@
       font-weight: 500;
     }
 
-    /* Subpage 1: Explanation First (Prominent Content) */
+    /* Subpage 1: Explanation First */
     .legend-bar {
       display: flex;
       gap: 8px;
@@ -223,28 +238,34 @@
       margin-bottom: 4px;
     }
 
-    .exp-summary {
-      font-size: 15px;
-      line-height: 1.72;
-      color: var(--content-main);
+    .exp-summary-box {
       padding: 2px 0 12px 0;
+    }
+
+    .exp-summary-ja {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--ja-main);
     }
 
     .mnemonic-box {
       background: var(--warn-bg);
-      color: var(--content-body);
       border-left: 2px solid var(--hairline-mid);
       padding: 9px 11px;
       border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      font-size: 13px;
-      line-height: 1.6;
       margin-bottom: 14px;
     }
 
+    .mnemonic-ja {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ja-body);
+    }
+
     .mnemonic-tag {
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--chrome-muted);
-      margin-right: 4px;
+      margin-right: 5px;
     }
 
     .opt-breakdown-list {
@@ -258,11 +279,8 @@
       display: flex;
       gap: 8px;
       align-items: flex-start;
-      padding: 7px 6px;
+      padding: 8px 6px;
       border-bottom: 1px solid var(--hairline);
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: var(--content-body);
     }
 
     .opt-bd-item:last-child {
@@ -273,6 +291,15 @@
       background: var(--ok-bg);
       border-bottom-color: transparent;
       border-radius: var(--radius-sm);
+    }
+
+    .opt-bd-ja {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ja-body);
+    }
+
+    .opt-bd-item.is-correct .opt-bd-ja {
       color: var(--ok-fg);
     }
 
@@ -302,11 +329,14 @@
     }
 
     /* Subpage 2: Quiz Practice */
-    .q-stem {
-      font-size: 15.5px;
-      line-height: 1.72;
-      color: var(--content-main);
+    .q-stem-box {
       margin-bottom: 14px;
+    }
+
+    .q-stem-ja {
+      font-size: 15.5px;
+      line-height: 1.75;
+      color: var(--ja-main);
     }
 
     .q-options {
@@ -322,13 +352,16 @@
       border: 1px solid var(--hairline);
       border-radius: var(--radius-md);
       padding: 10px 11px;
-      font-size: 14px;
-      line-height: 1.55;
-      color: var(--content-body);
       display: flex;
       gap: 9px;
       align-items: flex-start;
       cursor: pointer;
+    }
+
+    .q-opt-ja {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ja-body);
     }
 
     .q-opt-num {
@@ -349,6 +382,9 @@
     .q-opt-btn.opt-correct {
       background: var(--ok-bg);
       border-color: var(--ok-border);
+    }
+
+    .q-opt-btn.opt-correct .q-opt-ja {
       color: var(--ok-fg);
     }
 
@@ -361,6 +397,9 @@
     .q-opt-btn.opt-wrong {
       background: var(--err-bg);
       border-color: var(--err-border);
+    }
+
+    .q-opt-btn.opt-wrong .q-opt-ja {
       color: var(--err-fg);
     }
 
@@ -455,7 +494,7 @@
       border-radius: var(--radius-md);
       padding: 6px 10px;
       font-size: 11.5px;
-      color: var(--content-main);
+      color: var(--ja-main);
       outline: none;
     }
 
@@ -560,7 +599,7 @@
       font-size: 14px;
       font-weight: 600;
       line-height: 1.3;
-      color: var(--content-main);
+      color: var(--ja-main);
     }
 
     .v-kana {
@@ -572,15 +611,15 @@
     .v-meaning {
       font-size: 12.5px;
       font-weight: 500;
-      color: var(--content-body);
+      color: var(--ja-body);
       margin-top: 5px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .v-note {
       font-size: 11.5px;
       line-height: 1.5;
-      color: var(--content-sub);
+      color: var(--ja-sub);
       margin-top: 4px;
       flex: 1;
     }
@@ -638,13 +677,13 @@
       font-weight: 600;
       line-height: 1.45;
       margin: 0 0 6px 0;
-      color: var(--content-main);
+      color: var(--ja-main);
     }
 
     .note-body {
       font-size: 13.5px;
       line-height: 1.65;
-      color: var(--content-body);
+      color: var(--ja-body);
       white-space: pre-line;
     }
 
@@ -700,7 +739,7 @@
       font-family: ui-monospace, "SF Mono", Menlo, monospace;
       font-size: 11px;
       line-height: 1.45;
-      color: var(--content-body);
+      color: var(--ja-body);
       resize: vertical;
       outline: none;
     }
@@ -789,13 +828,13 @@
       border-radius: var(--radius-md);
       padding: 8px 10px;
       font-size: 13.5px;
-      color: var(--content-main);
+      color: var(--ja-main);
       outline: none;
       font-family: inherit;
     }
 
     .form-textarea {
-      min-height: 72px;
+      min-height: 68px;
       resize: vertical;
     }
 
@@ -908,12 +947,6 @@
       </div>
 
       <div class="section-pad" id="quiz-container"></div>
-
-      <div class="thumb-bar" id="quiz-thumb-bar">
-        <button class="thumb-btn" id="btn-prev-q">← 前</button>
-        <button class="thumb-btn lang-btn" id="btn-toggle-lang">原文</button>
-        <button class="thumb-btn" id="btn-next-q">次 →</button>
-      </div>
     </section>
 
     <!-- ==================== TAB 1: 図鑑・単語 ==================== -->
@@ -970,7 +1003,7 @@
       <div class="section-pad">
         <div class="box-card">
           <h3 class="box-title">1. AI変換プロンプト</h3>
-          <p class="box-desc">過去問と一緒にAIへ送信し、JSONを生成します。</p>
+          <p class="box-desc">過去問と一緒にAIへ送信し、日本語主体のJSONを生成します。</p>
           <textarea id="ai-prompt-text" class="code-textarea" readonly></textarea>
           <div class="btn-row">
             <button class="go-test-btn" id="btn-copy-prompt">コピー</button>
@@ -999,6 +1032,13 @@
       </div>
     </section>
 
+    <!-- Ultra-Compact Thumb Bar (Global Chinese Subtext Switch + Prev/Next) -->
+    <div class="thumb-bar" id="global-thumb-bar">
+      <button class="thumb-btn" id="btn-prev-q">← 前</button>
+      <button class="thumb-btn lang-btn" id="btn-toggle-zh">中訳 隠す</button>
+      <button class="thumb-btn" id="btn-next-q">次 →</button>
+    </div>
+
     <!-- Ultra-Quiet Bottom Navigation -->
     <nav class="bottom-nav">
       <button class="nav-item active" data-tab="0">過去問</button>
@@ -1012,7 +1052,7 @@
   <div id="vocab-modal" class="modal-backdrop">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <span style="font-size:12px;color:var(--chrome-active);" id="vocab-modal-title">図鑑・単語を追加</span>
+        <span style="font-size:12px;color:var(--chrome-active);" id="vocab-modal-title">追加</span>
         <button class="quiet-link-btn" style="font-size:14px;" id="close-vocab-modal">✕</button>
       </div>
       <input type="hidden" id="v-edit-id" />
@@ -1028,7 +1068,7 @@
         </datalist>
       </div>
       <div class="form-group">
-        <label class="form-label">用語 *</label>
+        <label class="form-label">用語（日本語）*</label>
         <input type="text" id="v-term" class="form-input" placeholder="切妻屋根" />
       </div>
       <div class="form-group">
@@ -1036,12 +1076,20 @@
         <input type="text" id="v-kana" class="form-input" placeholder="きりづまやね" />
       </div>
       <div class="form-group">
-        <label class="form-label">意味 *</label>
+        <label class="form-label">意味（日本語）*</label>
         <input type="text" id="v-meaning" class="form-input" placeholder="二方向に傾斜する切妻造の屋根" />
       </div>
       <div class="form-group">
-        <label class="form-label">メモ</label>
+        <label class="form-label">中国語訳（任意・小字表示）</label>
+        <input type="text" id="v-zh-meaning" class="form-input" placeholder="雙坡人字形屋頂" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">解説メモ（日本語）</label>
         <textarea id="v-note" class="form-textarea" placeholder="構造や出題ポイント..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">中国語メモ（任意・小字表示）</label>
+        <textarea id="v-zh-note" class="form-textarea" placeholder="中文補充說明..."></textarea>
       </div>
       <div class="form-group">
         <label class="form-label">画像</label>
@@ -1058,7 +1106,7 @@
   <div id="note-modal" class="modal-backdrop">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <span style="font-size:12px;color:var(--chrome-active);" id="note-modal-title">要点ノートを追加</span>
+        <span style="font-size:12px;color:var(--chrome-active);" id="note-modal-title">追加</span>
         <button class="quiet-link-btn" style="font-size:14px;" id="close-note-modal">✕</button>
       </div>
       <input type="hidden" id="n-edit-id" />
@@ -1073,12 +1121,20 @@
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">タイトル *</label>
-        <input type="text" id="n-title" class="form-input" placeholder="建築確認申請の規模要件" />
+        <label class="form-label">タイトル（日本語）*</label>
+        <input type="text" id="n-title" class="form-input" placeholder="木造建築物の建築確認申請の規模要件" />
       </div>
       <div class="form-group">
-        <label class="form-label">内容 *</label>
+        <label class="form-label">中国語タイトル（任意・小字表示）</label>
+        <input type="text" id="n-zh-title" class="form-input" placeholder="木造建築確認申請門檻" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">内容（日本語）*</label>
         <textarea id="n-content" class="form-textarea" placeholder="数値比較や例外規定..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">中国語訳（任意・小字表示）</label>
+        <textarea id="n-zh-content" class="form-textarea" placeholder="中文白話整理..."></textarea>
       </div>
       <div class="form-group">
         <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--chrome-active);cursor:pointer;">
@@ -1161,111 +1217,181 @@
       <line x1="48" y1="124" x2="192" y2="124" stroke="#2B2B29" stroke-width="1.2"/>
     </svg>`);
 
-    /* ==================== DEFAULT DATASETS ==================== */
+    /* ==================== DEFAULT DATASETS (JAPANESE PRIMARY + ZH SUBTEXT) ==================== */
     const DEFAULT_QUESTIONS = [
       {
         id: "q-toshi-01",
         subject: "法規",
-        zhQuestion: "關於都市計畫法中「準工業地域」內的建築物用途限制，下列哪一項敘述是【錯誤】的（即原則上不能蓋）？",
         jaQuestion: "都市計画法に基づく準工業地域内において、建築してはならない建築物は次のうちどれか。",
-        options: [
-          "供客人住宿的飯店或旅館",
-          "面積 300㎡ 的汽車修理廠",
-          "使用火藥類製造玩具煙火的危險工廠",
-          "保齡球館與滑冰場等運動設施"
+        zhQuestion: "依都市計畫法規定，在「準工業地域」內，下列何者為不得建築之建築物？",
+        jaOptions: [
+          "ホテル又は旅館",
+          "床面積の合計が300㎡の自動車修理工場",
+          "火薬類取締法の火薬類を使用して玩具煙火を製造する工場",
+          "ボウリング場及びスケート場"
+        ],
+        zhOptions: [
+          "飯店或旅館",
+          "總樓地板面積 300㎡ 之汽車修理廠",
+          "使用火藥類製造玩具煙火之工廠",
+          "保齡球館及滑冰場"
         ],
         answer: 2,
-        summary: "準工業地域是工業區中管制最寬鬆的，飯店、汽車修理廠、保齡球館都能蓋；<mark class='hl-principle'>唯獨危險性極高或公害嚴重的工廠</mark>（如玩具煙火製造、火藥、石油精煉）<mark class='hl-exception'>禁止建築</mark>。",
-        mnemonic: "「準工業什麼都准，只有『火藥毒氣』不准進！」看到玩具煙火製造直接選它。",
-        optionNotes: [
-          "○ 可蓋：準工業地域允許飯店、旅館（工業地域與工業專用地域才禁止）。",
-          "○ 可蓋：汽車修理廠在準工業地域不受面積限制皆可建築。",
-          "× 禁止（正解）：製造玩具煙火屬於危險性大的工廠，準工業地域嚴格禁止。",
-          "○ 可蓋：保齡球館、劇場、電影院在準工業地域皆可自由設置。"
+        jaSummary: "準工業地域では、ホテル・自動車修理工場・ボウリング場等は建築できる。<mark class='hl-exception'>ただし、火薬類・石油類等の危険物の貯蔵・処理量が大きい工場（玩具煙火製造工場など）</mark>は<mark class='hl-principle'>建築してはならない</mark>。",
+        zhSummary: "準工業地域允許旅館、汽車修理廠、保齡球館；但製造玩具煙火等使用火藥的危險工廠嚴格禁止建築。",
+        jaMnemonic: "準工業は何でもOK、ただし「火薬・毒ガス系工場」だけはNG。",
+        zhMnemonic: "口訣：準工業什麼都准，只有『火藥毒氣』不准進！",
+        jaOptionNotes: [
+          "○ 建築可：ホテル・旅館は準工業地域で建築可能（工業地域・工業専用地域は不可）。",
+          "○ 建築可：自動車修理工場は準工業地域では面積制限なく建築可能。",
+          "× 建築不可（正答）：玩具煙火製造工場は危険性が大きいため準工業地域でも禁止。",
+          "○ 建築可：ボウリング場・劇場・映画館等は準工業地域で建築可能。"
+        ],
+        zhOptionNotes: [
+          "可蓋：飯店旅館在準工業地域可建（工業地域與工業專用地域才禁止）。",
+          "可蓋：汽車修理廠在準工業地域不受面積限制。",
+          "禁止（正解）：製造玩具煙火屬危險性大工廠，準工業地域嚴格禁止。",
+          "可蓋：保齡球館、電影院等運動娛樂設施皆可設置。"
         ]
       },
       {
         id: "q-kijun-02",
         subject: "法規",
-        zhQuestion: "關於建築基準法中的「道路斜線制限」與「天空率」，下列敘述何者【正確】？",
         jaQuestion: "建築基準法における道路斜線制限及び天空率に関する次の記述のうち、正しいものはどれか。",
-        options: [
-          "即使建築物的天空率大於道路斜線適合建築物，仍須同時滿足道路斜線高度限制",
-          "當建築物各部分的天空率「不小於（以上）」基準適合建築物的天空率時，不適用道路斜線制限",
-          "天空率檢討僅適用於商業地域，住宅區一律不得使用天空率緩和",
-          "計算天空率時，建築物屋頂的樓梯間與電梯機房可完全不計入投影面積"
+        zhQuestion: "關於建築基準法中之「道路斜線限制」與「天空率」，下列敘述何者正確？",
+        jaOptions: [
+          "天空率が適合建築物の天空率より大きくても、道路斜線制限の高さ限度を満たす必要がある",
+          "建築物の各部分の天空率が、基準適合建築物の天空率以上である場合、道路斜線制限は適用されない",
+          "天空率による緩和は商業地域に限り適用され、住居系用途地域では適用されない",
+          "天空率の算定において、屋上の階段室や昇降機塔は投影面積に算入しない"
+        ],
+        zhOptions: [
+          "即使建築物天空率大於基準建築物，仍須同時滿足道路斜線高度限制",
+          "當建築物各部分天空率在基準適合建築物之天空率「以上」時，不適用道路斜線制限",
+          "天空率緩和僅適用於商業地域，住宅區一概不適用",
+          "計算天空率時，屋頂樓梯間與電梯機房不計入投影面積"
         ],
         answer: 1,
-        summary: "只要建築物確保了與斜線規定同等以上的採光與開放感，即<mark class='hl-principle'>天空率 ≧ 基準適合建築物之天空率</mark>，則<mark class='hl-exception'>不適用道路斜線制限</mark>（斜線可免除）。",
-        mnemonic: "「天空比標準開闊（天空率大於等於基準），道路斜線就放行！」",
-        optionNotes: [
-          "× 錯誤：天空率通過後即可免除道路斜線限制，不需重複受限。",
-          "○ 正確：天空率「以上（≧）」基準建築物時，不適用道路斜線制限。",
-          "× 錯誤：天空率制度適用於所有用途地域，並非僅限商業地域。",
-          "× 錯誤：計算天空率時，屋頂突出物（樓梯間等）仍須計入建築物投影。"
+        jaSummary: "建築物の各部分の天空率が、道路斜線制限に適合する基準建築物の天空率<mark class='hl-principle'>以上である場合</mark>は、<mark class='hl-exception'>道路斜線制限は適用されない</mark>（全用途地域で適用可）。",
+        zhSummary: "只要建築物各部分天空率「不小於（以上）」基準適合建築物，即不適用道路斜線限制（所有用途地域皆可適用）。",
+        jaMnemonic: "天空率が基準「以上（≧）」なら、道路斜線制限は不適用。",
+        zhMnemonic: "口訣：天空比標準開闊（天空率大於等於基準），道路斜線就放行！",
+        jaOptionNotes: [
+          "× 誤り：天空率の基準を満たせば道路斜線制限そのものが適用除外となる。",
+          "○ 正しい（正答）：天空率が適合建築物の天空率「以上」であれば適用されない。",
+          "× 誤り：天空率制度はすべての用途地域で適用可能である。",
+          "× 誤り：天空率算定時は、階段室等の屋上突出物も建築物として算入する。"
+        ],
+        zhOptionNotes: [
+          "錯誤：天空率通過後即可免除道路斜線限制，不需重複受限。",
+          "正確（正解）：天空率「以上（≧）」基準建築物時，不適用道路斜線制限。",
+          "錯誤：天空率制度適用於所有用途地域，並非僅限商業地域。",
+          "錯誤：計算天空率時，屋頂突出物仍須計入建築物投影。"
         ]
       },
       {
         id: "q-kouzou-03",
         subject: "構造",
-        zhQuestion: "關於鋼筋混凝土造（RC）柱的「帯筋（箍筋）」配置規定，下列敘述何者【錯誤】？",
         jaQuestion: "鉄筋コンクリート造の柱における帯筋の配筋に関する次の記述のうち、最も不適当なものはどれか。",
-        options: [
+        zhQuestion: "關於鋼筋混凝土造（RC）柱之「帯筋（箍筋）」配筋規定，下列敘述何者最不適當？",
+        jaOptions: [
+          "柱の帯筋比は、0.2%以上としなければならない",
+          "一般部分の帯筋間隔は、15cm以下で、かつ、最も細い主筋の径の15倍以下とする",
+          "柱頭及び柱脚部分は、せん断力が集中するため帯筋間隔を10cm以下とする",
+          "帯筋端部のフックを90度折り曲げとした場合、135度フックと同等の拘束効果が得られる"
+        ],
+        zhOptions: [
           "柱的箍筋比（帯筋比）必須在 0.2% 以上",
-          "一般情況下，箍筋間距應在 15cm 以下，且不超過主筋最小徑的 15 倍",
-          "柱頂與柱腳（柱頭・柱脚）因剪力集中，箍筋間距應縮小為 10cm 以下",
-          "箍筋末端彎鉤若採 90 度彎折，在地震時防爆裂效果與 135 度彎鉤完全相同"
+          "一般區間之箍筋間距應在 15cm 以下，且不超過最細主筋徑之 15 倍",
+          "柱頭及柱腳部分因剪力集中，箍筋間距應縮小至 10cm 以下",
+          "箍筋末端彎鉤採 90 度彎折時，與 135 度彎鉤具有同等束制效果"
         ],
         answer: 3,
-        summary: "RC 柱箍筋必須遵守<mark class='hl-principle'>帯筋比 0.2% 以上、一般間距 ≦ 15cm、柱頭柱腳 ≦ 10cm</mark>，且末端必須作<mark class='hl-principle'>135 度以上彎鉤</mark>深埋入核心混凝土，<mark class='hl-exception'>不可只做 90 度直角彎鉤</mark>（地震保護層剝落會直接彈開）。",
-        mnemonic: "「柱箍 0.2、15 10、135 度勾緊緊！」看到 90 度彎鉤一樣有效就是陷阱。",
-        optionNotes: [
-          "○ 正確：法規規定 RC 柱帯筋比至少 0.2% 以上。",
-          "○ 正確：一般區間箍筋間距上限為 15cm 且 ≦ 15d。",
-          "○ 正確：柱頭與柱腳 1.5D 範圍內需加密至 10cm 以下。",
-          "× 錯誤（正解）：90 度彎鉤在保護層剝落後容易鬆脫，必須使用 135 度彎鉤。"
+        jaSummary: "RC柱の帯筋は、<mark class='hl-principle'>帯筋比0.2%以上、間隔15cm以下（柱頭・柱脚は10cm以下）</mark>とし、末端は<mark class='hl-principle'>135度以上のフック</mark>を設ける。<mark class='hl-exception'>90度フックはかぶりコンクリート剥落時に開くため不可</mark>。",
+        zhSummary: "RC 柱箍筋比需 0.2% 以上、間距 15cm 以下（柱頭柱腳 10cm 以下），且末端必須做 135 度以上彎鉤（不可用 90 度彎鉤）。",
+        jaMnemonic: "帯筋は「0.2%・15cm・柱頭柱脚10cm・135度フック」。",
+        zhMnemonic: "口訣：柱箍 0.2、15 10、135 度勾緊緊！",
+        jaOptionNotes: [
+          "○ 適当：令第77条により、柱の帯筋比は0.2%以上と規定されている。",
+          "○ 適当：一般部分の帯筋間隔は15cm以下かつ主筋最小径の15倍以下。",
+          "○ 適当：柱頭・柱脚（柱径の1.5倍の範囲）は10cm以下に密配筋する。",
+          "× 不適当（正答）：地震時にかぶりコンクリートが剥落すると90度フックは外れるため、135度フックとする。"
+        ],
+        zhOptionNotes: [
+          "正確：法規規定 RC 柱帯筋比至少 0.2% 以上。",
+          "正確：一般區間箍筋間距上限為 15cm 且 ≦ 15d。",
+          "正確：柱頭與柱腳 1.5D 範圍內需加密至 10cm 以下。",
+          "錯誤（正解）：90 度彎鉤在保護層剝落後容易鬆脫，必須使用 135 度彎鉤。"
         ]
       },
       {
         id: "q-keikaku-04",
         subject: "計画",
-        zhQuestion: "關於高齡者與輪椅使用者無障礙設施尺寸計畫，下列數值何者【最不適當】？",
         jaQuestion: "高齢者・車椅子使用者配慮の建築計画における寸法に関する次の記述のうち、最も不適当なものはどれか。",
-        options: [
-          "供輪椅單向通行的走廊有效淨寬應在 90cm 以上（雙向會車需 180cm 以上）",
-          "輪椅原地 360 度迴轉所需的淨空間直徑至少為 150cm",
-          "室內無障礙坡道的坡度（勾配）原則上應控制在 1/12 以下",
-          "無障礙廁所的門扇若採用內開式平開門，最方便輪椅使用者進出"
+        zhQuestion: "關於高齡者與輪椅使用者無障礙建築計畫尺寸，下列敘述何者最不適當？",
+        jaOptions: [
+          "車椅子が単独で通行する廊下の有効幅員は、90cm以上（すれ違いは180cm以上）とする",
+          "車椅子が360度回転するために必要なスペースの直径は、150cm以上とする",
+          "屋内における車椅子用傾斜路の勾配は、原則として1/12以下とする",
+          "車椅子使用者用便房の出入口の戸は、内開き戸とすることが最も望ましい"
+        ],
+        zhOptions: [
+          "供輪椅單向通行之走廊有效淨寬應在 90cm 以上（雙向會車 180cm 以上）",
+          "輪椅原地 360 度迴轉所需空間直徑應在 150cm 以上",
+          "室內輪椅坡道之坡度原則上應控制在 1/12 以下",
+          "無障礙廁所出入口之門扇採用內開門最為理想"
         ],
         answer: 3,
-        summary: "輪椅空間三大黃金數字：<mark class='hl-principle'>單向寬 90cm、雙向 180cm、迴轉直徑 150cm、室內坡度 1/12 以下</mark>。廁所門扇<mark class='hl-exception'>嚴禁使用內開門</mark>（萬一使用者在內跌倒會頂住門無法救援），應採用拉門（引戸）或外開門。",
-        mnemonic: "「單9雙18、轉圈150、坡度1/12、廁所用拉門！」",
-        optionNotes: [
-          "○ 正確：輪椅單行最小淨寬 90cm，雙向交會需 180cm。",
-          "○ 正確：輪椅 360 度迴轉直徑基準為 150cm。",
-          "○ 正確：室內坡道 1/12 以下（室外坡道則要求更緩的 1/15 以下）。",
-          "× 錯誤（正解）：內開門會占用輪椅迴轉空間且緊急時無法從外部推開救援。"
+        jaSummary: "車椅子対応寸法の基本は、<mark class='hl-principle'>廊下幅90cm（すれ違い180cm）、回転直径150cm、屋内勾配1/12以下</mark>。便所の出入口は<mark class='hl-exception'>内開き戸としてはならない</mark>（内部で倒れた際に扉が開かず救助不能となるため）。",
+        zhSummary: "輪椅走廊單向淨寬 90cm（會車 180cm）、迴轉直徑 150cm、室內坡度 1/12 以下；廁所門嚴禁內開門（應採拉門或外開門）。",
+        jaMnemonic: "車椅子は「幅90・すれ違い180・回転150・勾配1/12・トイレは引戸」。",
+        zhMnemonic: "口訣：單9雙18、轉圈150、坡度1/12、廁所用拉門！",
+        jaOptionNotes: [
+          "○ 適当：単独通行は90cm以上、すれ違いは180cm以上が基準。",
+          "○ 適当：車椅子の360度回転直径は150cm以上を確保する。",
+          "○ 適当：屋内傾斜路は1/12以下（屋外は1/15以下）とする。",
+          "× 不適当（正答）：内開き戸は回転スペースを狭め、緊急時の救助も妨げるため引戸又は外開き戸とする。"
+        ],
+        zhOptionNotes: [
+          "正確：輪椅單行最小淨寬 90cm，雙向交會需 180cm。",
+          "正確：輪椅 360 度迴轉直徑基準為 150cm。",
+          "正確：室內坡道 1/12 以下（室外坡道要求 1/15 以下）。",
+          "錯誤（正解）：內開門會占用迴轉空間且緊急時無法從外部推開救援。"
         ]
       },
       {
         id: "q-sekou-05",
         subject: "施工",
-        zhQuestion: "關於混凝土澆置後的「濕潤養生（湿潤養生）」期間，下列敘述何者【正確】？",
         jaQuestion: "コンクリートの打込み後の湿潤養生期間に関する次の記述のうち、最も適当なものはどれか。",
-        options: [
-          "使用普通波特蘭水泥時，濕潤養生期間原則上至少需 5 日以上",
-          "使用早強波特蘭水泥時，因強度發展快，完全不需要進行濕潤養生",
-          "使用高爐水泥 B 種時，濕潤養生期間可比普通水泥縮短至 2 日",
-          "氣溫高於 25℃ 的夏季施工時，表面乾燥快，可提前於 24 小時結束養生"
+        zhQuestion: "關於混凝土澆置後之「濕潤養生」期間，下列敘述何者最適當？",
+        jaOptions: [
+          "普通ポルトランドセメントを用いた場合、湿潤養生期間は原則として5日以上とする",
+          "早強ポルトランドセメントを用いた場合、初期強度が高いため湿潤養生は不要である",
+          "高炉セメントB種を用いた場合、普通セメントより短い2日以上の湿潤養生とする",
+          "気温が25℃を超える暑中コンクリートでは、打込み後24時間で湿潤養生を終了してよい"
+        ],
+        zhOptions: [
+          "使用普通波特蘭水泥時，濕潤養生期間原則上應在 5 日以上",
+          "使用早強波特蘭水泥時，因初期強度高，不需進行濕潤養生",
+          "使用高爐水泥 B 種時，濕潤養生期間可比普通水泥縮短為 2 日以上",
+          "氣溫超過 25℃ 之暑期混凝土施工，澆置後 24 小時即可結束濕潤養生"
         ],
         answer: 0,
-        summary: "混凝土初期水分蒸發會導致強度不足與乾縮裂縫。標準濕潤養生天數：<mark class='hl-principle'>普通水泥 5 日以上、早強水泥 3 日以上</mark>、<mark class='hl-exception'>高爐／飛灰混合水泥水化較慢，反而要延長至 7 日以上</mark>。",
-        mnemonic: "「早三、普五、混合七！」數字隨水化速度變慢而遞增。",
-        optionNotes: [
-          "○ 正確：普通波特蘭水泥濕潤養生標準為 5 日以上。",
-          "× 錯誤：早強水泥仍需至少 3 日以上的濕潤養生。",
-          "× 錯誤：高爐水泥 B 種水化反應較慢，需更長的 7 日以上養生。",
-          "× 錯誤：夏季高溫水分蒸發劇烈，更需加強覆蓋與灑水濕潤養生。"
+        jaSummary: "湿潤養生期間の原則は、<mark class='hl-principle'>普通ポルトランドセメントで5日以上、早強ポルトランドセメントで3日以上</mark>。<mark class='hl-exception'>高炉セメントB種等の混合セメントは初期強度発現が遅いため7日以上</mark>必要となる。",
+        zhSummary: "濕潤養生天數原則：普通水泥 5 日以上、早強水泥 3 日以上；高爐水泥 B 種等混合水泥水化較慢，需 7 日以上。",
+        jaMnemonic: "湿潤養生は「早強3日・普通5日・混合7日」。",
+        zhMnemonic: "口訣：早三、普五、混合七！",
+        jaOptionNotes: [
+          "○ 適当（正答）：JASS 5により普通ポルトランドセメントは5日以上の湿潤養生が必要。",
+          "× 不適当：早強ポルトランドセメントでも原則3日以上の湿潤養生が必要。",
+          "× 不適当：高炉セメントB種は水和反応が遅いため、より長い7日以上が必要。",
+          "× 不適当：暑中コンクリートは急激な水分蒸発を防ぐため、特に丁寧な湿潤養生が必要。"
+        ],
+        zhOptionNotes: [
+          "正確（正解）：普通波特蘭水泥濕潤養生標準為 5 日以上。",
+          "錯誤：早強水泥仍需至少 3 日以上的濕潤養生。",
+          "錯誤：高爐水泥 B 種水化反應較慢，需更長的 7 日以上養生。",
+          "錯誤：夏季高溫水分蒸發劇烈，更需加強覆蓋與灑水濕潤養生。"
         ]
       }
     ];
@@ -1276,8 +1402,10 @@
         group: "屋根",
         term: "切妻屋根",
         kana: "きりづまやね",
-        meaning: "雙坡人字形屋頂（Gable Roof）",
-        note: "最常見的雙向排水屋頂，兩側三角形牆面稱為「妻側（山牆）」，利於設置高窗通風與採光。",
+        meaning: "二方向に傾斜する最も一般的な屋根形式",
+        zhMeaning: "雙坡人字形屋頂（Gable Roof）",
+        note: "両端の三角形の壁面を「妻側」といい、高窓による換気・採光がとりやすい。",
+        zhNote: "兩側三角形牆面稱為「妻側（山牆）」，利於設置高窗通風與採光。",
         image: SVG_ROOF_KIRIZUMA
       },
       {
@@ -1285,8 +1413,10 @@
         group: "屋根",
         term: "寄棟屋根",
         kana: "よせむねやね",
-        meaning: "四坡廡殿頂（Hip Roof）",
-        note: "屋頂四個方向皆有斜坡排水，無山牆面，抗風壓能力優於切妻屋根，簷口四周高度一致。",
+        meaning: "四方向に傾斜面をもつ屋根形式",
+        zhMeaning: "四坡廡殿頂（Hip Roof）",
+        note: "妻壁がなく全周に軒が回るため、台風等の強風に対する耐風圧性能が高い。",
+        zhNote: "屋頂四面皆有斜坡排水、無山牆面，抗風壓能力優於切妻屋根。",
         image: SVG_ROOF_YOSEMUNE
       },
       {
@@ -1294,8 +1424,10 @@
         group: "屋根",
         term: "片流れ屋根",
         kana: "かたながれやね",
-        meaning: "單斜屋頂（Shed / Mono-pitch Roof）",
-        note: "僅朝單一方向傾斜排水，有利於大面積架設太陽能板，但最高側牆壁受風雨侵襲面積大，需加強防水。",
+        meaning: "一方向のみに傾斜する屋根形式",
+        zhMeaning: "單斜屋頂（Mono-pitch Roof）",
+        note: "太陽光パネルの設置に有利だが、棟側の高い外壁は風雨を受けやすく防水配慮が必要。",
+        zhNote: "有利於大面積架設太陽能板，但最高側牆壁受風雨侵襲面積大，需加強防水。",
         image: SVG_ROOF_KATANAGARE
       },
       {
@@ -1303,8 +1435,10 @@
         group: "屋根",
         term: "陸屋根",
         kana: "ろくやね",
-        meaning: "平屋頂（Flat Roof）",
-        note: "常見於 RC 建築，表面並非完全水平，需設 1/50～1/100 排水坡度與女兒牆（パラペット）防水壓磚。",
+        meaning: "勾配のほとんどない平面状の屋根（RC造に多い）",
+        zhMeaning: "平屋頂（Flat Roof）",
+        note: "完全な水平ではなく1/50〜1/100程度の水勾配を設け、周囲にパラペット（立ち上がり壁）を設ける。",
+        zhNote: "表面並非完全水平，需設 1/50～1/100 排水坡度與女兒牆防水收頭。",
         image: SVG_ROOF_ROKUYANE
       },
       {
@@ -1312,8 +1446,10 @@
         group: "構造・配筋",
         term: "帯筋（フープ筋）",
         kana: "おびきん",
-        meaning: "柱箍筋（Column Hoop）",
-        note: "抵抗剪力並束制核心混凝土防爆裂。端部落實 135° 彎鉤，一般間距 ≦ 15cm，柱頭柱腳 ≦ 10cm。",
+        meaning: "柱の主筋を取り囲むせん断補強筋",
+        zhMeaning: "RC 柱箍筋（Column Hoop）",
+        note: "帯筋比0.2%以上、間隔15cm以下（柱頭・柱脚10cm以下）、端部135度フック。",
+        zhNote: "抵抗剪力並束制核心混凝土防爆裂，端部落實 135° 彎鉤。",
         image: SVG_REBAR_HOOP
       },
       {
@@ -1321,8 +1457,10 @@
         group: "構造・配筋",
         term: "曲げモーメント図（M図）",
         kana: "まげもーめんとず",
-        meaning: "彎矩圖",
-        note: "受均布載重的簡支梁 M 圖為二次拋物線，跨中最大彎矩 M = wL² / 8，畫在受拉側（下側）。",
+        meaning: "部材に生じる曲げモーメントの分布図",
+        zhMeaning: "彎矩圖（Bending Moment Diagram）",
+        note: "等分布荷重を受ける単純梁のM図は二次放物線となり、中央最大値は wL²/8（引張側に描く）。",
+        zhNote: "均布載重簡支梁 M 圖為二次拋物線，跨中最大彎矩 wL²/8，畫在受拉側。",
         image: SVG_BEAM_MQ
       }
     ];
@@ -1331,51 +1469,66 @@
       {
         id: "n-trap-1",
         subject: "法規",
-        title: "木造建築 確認申請門檻（舊4號建築物縮小）",
-        content: "新法改正後，木造 2 層樓或延面積超過 200㎡（不再是舊制的 500㎡！）即屬「新2號建築物」，都市計畫區外也要申請建築確認與結構審查！",
+        title: "木造建築物の建築確認申請の規模要件（新2号建築物）",
+        zhTitle: "木造建築確認申請門檻（舊4號建築物縮小）",
+        content: "法改正により、木造であっても「階数2以上」又は「延べ面積200㎡超」の建築物は新2号建築物となり、都市計画区域外でも建築確認・構造審査が必要となる。",
+        zhContent: "新法改正後，木造只要 2 層樓以上或延面積超過 200㎡（不再是舊制 500㎡），即使在都市計畫區外也要申請建築確認與結構審查。",
         isTrap: true,
         image: ""
       },
       {
         id: "n-trap-2",
         subject: "法規",
-        title: "防火設備（20分）vs 特定防火設備（1小時）",
-        content: "・特定防火設備（甲種防火門）：遮炎性能 1 小時（面積區劃、豎穴區劃必用）。\n・防火設備（乙種防火門）：遮炎性能 20 分鐘（延燒恐れ部分開口部）。\n看到面積區劃寫「20分鐘防火設備」直接判錯！",
+        title: "特定防火設備（1時間）と防火設備（20分）の使い分け",
+        zhTitle: "特定防火設備（1小時）vs 防火設備（20分鐘）",
+        content: "・特定防火設備：遮炎性能1時間（面積区画・竪穴区画の開口部に必須）。\n・防火設備：遮炎性能20分（延焼のおそれのある部分の開口部等）。\n※面積区画に「防火設備を設けた」とあれば誤り！",
+        zhContent: "面積區劃與豎穴區劃必須用「特定防火設備（1小時）」；延燒恐れ部分開口部用「防火設備（20分鐘）」。看到面積區劃寫 20 分鐘防火設備直接判錯！",
         isTrap: true,
         image: ""
       },
       {
         id: "n-trap-3",
         subject: "構造",
-        title: "軟弱地盤的地震力係數與液狀化對策",
-        content: "・地盤種別為軟弱地盤（第3種地盤）時，建築物固有週期長，設計用地震力係數（Rt）在長週期區段衰減較慢，地震力反而較大。\n・防液狀化：採用地盤改良（固結工法、締固め工法）或打設貫穿液狀化層的基礎樁。",
+        title: "軟弱地盤（第3種地盤）の振動特性係数Rtと液状化対策",
+        zhTitle: "軟弱地盤地震力係數與液狀化對策",
+        content: "・軟弱地盤では地盤の卓越周期が長いため、設計用地震力係数Rtの低減開始周期が長くなり、長周期建築物の地震力が大きくなる。\n・液状化対策：締固め工法・固結工法による地盤改良、または非液状化層まで到達する杭基礎の採用。",
+        zhContent: "第 3 種軟弱地盤固有週期長，Rt 在長週期區段衰減較慢，地震力反而較大；防液狀化採地盤改良或打設貫穿液狀化層的基礎樁。",
         isTrap: false,
         image: ""
       }
     ];
 
-    const AI_PROMPT_TEMPLATE = `請將我提供的日本建築士考古題或重點，轉換為以下 JSON 陣列格式（只輸出純 JSON，不要加任何說明文字）：
+    const AI_PROMPT_TEMPLATE = `以下の日本建築士試験の過去問・要点（画像またはテキスト）を、日本語主体＋中国語小字併記のJSON配列に変換してください（JSONのみ出力し、説明文は不要です）：
 [
   {
     "subject": "法規",
-    "zhQuestion": "用台灣建築人好懂的白話文改寫題幹，重點數字與原則用 <mark class='hl-principle'>原則或數字</mark> 標記，例外規定用 <mark class='hl-exception'>ただし例外</mark> 標記",
-    "jaQuestion": "日文原題題幹",
-    "options": ["選項1白話", "選項2白話", "選項3白話", "選項4白話"],
+    "jaQuestion": "日本語の過去問問題文",
+    "zhQuestion": "繁体字中国語の問題文訳",
+    "jaOptions": ["選択肢1（日本語）", "選択肢2（日本語）", "選択肢3（日本語）", "選択肢4（日本語）"],
+    "zhOptions": ["選項1（繁體中文）", "選項2（繁體中文）", "選項3（繁體中文）", "選項4（繁體中文）"],
     "answer": 0,
-    "summary": "一句話點破核心考點結論（同樣可加紅藍雙色 mark 標籤）",
-    "mnemonic": "給台灣考生的簡短防呆諧音口訣",
-    "optionNotes": [
-      "○ 或 × 選項1一句話排雷解析",
-      "○ 或 × 選項2一句話排雷解析",
-      "○ 或 × 選項3一句話排雷解析",
-      "○ 或 × 選項4一句話排雷解析"
+    "jaSummary": "日本語の結論解説（原則・数値は <mark class='hl-principle'>原則・数値</mark>、例外は <mark class='hl-exception'>ただし例外</mark> で強調）",
+    "zhSummary": "繁體中文白話結論翻譯",
+    "jaMnemonic": "日本語の覚え方・語呂合わせ",
+    "zhMnemonic": "繁體中文防呆口訣",
+    "jaOptionNotes": [
+      "○ または × 選択肢1の日本語解説",
+      "○ または × 選択肢2の日本語解説",
+      "○ または × 選択肢3の日本語解説",
+      "○ または × 選択肢4の日本語解説"
+    ],
+    "zhOptionNotes": [
+      "選項1繁體中文簡短排雷",
+      "選項2繁體中文簡短排雷",
+      "選項3繁體中文簡短排雷",
+      "選項4繁體中文簡短排雷"
     ]
   }
 ]
-注意：subject 只能填 "計画"、"事例"、"法規"、"構造"、"施工" 其中之一；answer 為 0~3 的整數（0代表第1個選項）。`;
+注意：subject は "計画"・"事例"・"法規"・"構造"・"施工" のいずれか、answer は 0〜3 の整数（0が1番目）にしてください。`;
 
     /* ==================== INDEXEDDB + LOCALSTORAGE ENGINE ==================== */
-    const DB_NAME = "KenchikushiStudyDB_v2";
+    const DB_NAME = "KenchikushiStudyDB_v4";
     const STORE_NAME = "kv_store";
 
     function openIDB() {
@@ -1408,7 +1561,7 @@
         });
       } catch (err) {
         try {
-          const raw = localStorage.getItem("k_fallback_" + key);
+          const raw = localStorage.getItem("k4_fallback_" + key);
           return raw ? JSON.parse(raw) : undefined;
         } catch (e) {
           return undefined;
@@ -1429,11 +1582,11 @@
         });
         savedOK = true;
       } catch (err) {
-        console.warn("IDB write fallback to localStorage:", err);
+        console.warn("IDB write fallback:", err);
       }
 
       try {
-        localStorage.setItem("k_fallback_" + key, JSON.stringify(val));
+        localStorage.setItem("k4_fallback_" + key, JSON.stringify(val));
         savedOK = true;
       } catch (e) {}
 
@@ -1449,11 +1602,11 @@
       wrongIds: [],
       vocab: [],
       notes: [],
+      showZh: true,
       quizSubject: "ALL",
       wrongOnly: false,
       qIndex: 0,
       qSubpage: "exp", // "exp" (解説) | "test" (問題)
-      qLang: "zh",     // "zh" | "ja"
       qPickedOption: null,
       vocabGroupFilter: "ALL",
       vocabSearch: "",
@@ -1469,7 +1622,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove("show"), 2200);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2000);
     }
 
     function compressImage(file, maxWidth = 720, quality = 0.8) {
@@ -1499,11 +1652,16 @@
       const savedWrong = await dbGet("wrongIds");
       const savedVocab = await dbGet("vocab");
       const savedNotes = await dbGet("notes");
+      const savedShowZh = await dbGet("showZh");
 
       state.questions = Array.isArray(savedQ) && savedQ.length ? savedQ : [...DEFAULT_QUESTIONS];
       state.wrongIds = Array.isArray(savedWrong) ? savedWrong : [];
       state.vocab = Array.isArray(savedVocab) && savedVocab.length ? savedVocab : [...DEFAULT_VOCAB];
       state.notes = Array.isArray(savedNotes) && savedNotes.length ? savedNotes : [...DEFAULT_NOTES];
+      state.showZh = typeof savedShowZh === "boolean" ? savedShowZh : true;
+
+      document.body.classList.toggle("hide-zh", !state.showZh);
+      document.getElementById("btn-toggle-zh").textContent = state.showZh ? "中訳 隠す" : "中訳 表示";
 
       if (!savedQ) await dbSet("questions", state.questions);
       if (!savedVocab) await dbSet("vocab", state.vocab);
@@ -1524,8 +1682,6 @@
 
       const list = getFilteredQuestions();
       const container = document.getElementById("quiz-container");
-      const langBtn = document.getElementById("btn-toggle-lang");
-      langBtn.textContent = state.qLang === "zh" ? "原文" : "解説訳";
 
       if (list.length === 0) {
         container.innerHTML = `<div class="empty-state">該当なし</div>`;
@@ -1540,12 +1696,24 @@
 
       let bodyHtml = "";
       if (state.qSubpage === "exp") {
-        const notesHtml = (q.optionNotes || []).map((txt, idx) => {
+        const jaSum = q.jaSummary || q.summary || "";
+        const zhSum = q.zhSummary || "";
+        const jaMnem = q.jaMnemonic || q.mnemonic || "";
+        const zhMnem = q.zhMnemonic || "";
+
+        const jaNotes = Array.isArray(q.jaOptionNotes) && q.jaOptionNotes.length ? q.jaOptionNotes : (q.optionNotes || []);
+        const zhNotes = Array.isArray(q.zhOptionNotes) ? q.zhOptionNotes : [];
+
+        const notesHtml = jaNotes.map((jaTxt, idx) => {
           const isAns = idx === q.answer;
+          const zhTxt = zhNotes[idx] || "";
           return `
             <div class="opt-bd-item ${isAns ? "is-correct" : ""}">
               <span class="opt-bd-mark">${idx + 1}</span>
-              <div>${txt}</div>
+              <div>
+                <div class="opt-bd-ja">${jaTxt}</div>
+                ${zhTxt ? `<span class="zh-sub">${zhTxt}</span>` : ""}
+              </div>
             </div>
           `;
         }).join("");
@@ -1556,24 +1724,40 @@
             <span><mark class="hl-exception">ただし・例外</mark></span>
           </div>
           <div class="exp-label">結論</div>
-          <div class="exp-summary">${q.summary || ""}</div>
-          ${q.mnemonic ? `<div class="mnemonic-box"><span class="mnemonic-tag">語呂</span>${q.mnemonic}</div>` : ""}
-          <div class="exp-label">肢別</div>
+          <div class="exp-summary-box">
+            <div class="exp-summary-ja">${jaSum}</div>
+            ${zhSum ? `<span class="zh-sub">${zhSum}</span>` : ""}
+          </div>
+          ${jaMnem ? `
+            <div class="mnemonic-box">
+              <div class="mnemonic-ja"><span class="mnemonic-tag">語呂</span>${jaMnem}</div>
+              ${zhMnem ? `<span class="zh-sub">${zhMnem}</span>` : ""}
+            </div>
+          ` : ""}
+          <div class="exp-label">肢別解説</div>
           <div class="opt-breakdown-list">${notesHtml}</div>
           <button class="go-test-btn" id="btn-go-test-page">問題へ →</button>
         `;
       } else {
-        const stemText = state.qLang === "ja" && q.jaQuestion ? q.jaQuestion : q.zhQuestion;
-        const optsHtml = (q.options || []).map((opt, idx) => {
+        const jaStem = q.jaQuestion || q.zhQuestion || "";
+        const zhStem = q.jaQuestion && q.zhQuestion ? q.zhQuestion : "";
+        const jaOpts = Array.isArray(q.jaOptions) && q.jaOptions.length ? q.jaOptions : (q.options || []);
+        const zhOpts = Array.isArray(q.zhOptions) ? q.zhOptions : [];
+
+        const optsHtml = jaOpts.map((jaOpt, idx) => {
           let cls = "";
           if (state.qPickedOption !== null) {
             if (idx === q.answer) cls = "opt-correct";
             else if (idx === state.qPickedOption) cls = "opt-wrong";
           }
+          const zhOpt = zhOpts[idx] || "";
           return `
             <button class="q-opt-btn ${cls}" data-opt-idx="${idx}">
               <span class="q-opt-num">${idx + 1}</span>
-              <span>${opt}</span>
+              <div>
+                <div class="q-opt-ja">${jaOpt}</div>
+                ${zhOpt ? `<span class="zh-sub">${zhOpt}</span>` : ""}
+              </div>
             </button>
           `;
         }).join("");
@@ -1590,7 +1774,10 @@
         }
 
         bodyHtml = `
-          <div class="q-stem">${stemText}</div>
+          <div class="q-stem-box">
+            <div class="q-stem-ja">${jaStem}</div>
+            ${zhStem ? `<span class="zh-sub">${zhStem}</span>` : ""}
+          </div>
           <div class="q-options">${optsHtml}</div>
           ${fbHtml}
         `;
@@ -1707,7 +1894,9 @@
           (v.term || "").toLowerCase().includes(kw) ||
           (v.kana || "").toLowerCase().includes(kw) ||
           (v.meaning || "").toLowerCase().includes(kw) ||
+          (v.zhMeaning || "").toLowerCase().includes(kw) ||
           (v.note || "").toLowerCase().includes(kw) ||
+          (v.zhNote || "").toLowerCase().includes(kw) ||
           g.toLowerCase().includes(kw)
         );
       });
@@ -1742,7 +1931,9 @@
                   <div class="v-term">${item.term}</div>
                   ${item.kana ? `<div class="v-kana">${item.kana}</div>` : ""}
                   <div class="v-meaning">${item.meaning}</div>
+                  ${item.zhMeaning ? `<span class="zh-sub">${item.zhMeaning}</span>` : ""}
                   ${item.note ? `<div class="v-note">${item.note}</div>` : ""}
+                  ${item.zhNote ? `<span class="zh-sub">${item.zhNote}</span>` : ""}
                   <div class="v-actions">
                     <button class="micro-btn" data-speak="${item.kana || item.term}">音声</button>
                     <button class="micro-btn" data-edit-vocab="${item.id}">編集</button>
@@ -1780,7 +1971,7 @@
         el.onclick = () => {
           const item = state.vocab.find((x) => x.id === el.dataset.zoomId);
           if (item && item.image) {
-            openLightbox(item.image, `${item.term} ${item.kana ? `(${item.kana})` : ""}`, `${item.meaning} — ${item.note || ""}`);
+            openLightbox(item.image, `${item.term} ${item.kana ? `(${item.kana})` : ""}`, `${item.meaning}${item.zhMeaning ? ` / ${item.zhMeaning}` : ""}`);
           }
         };
       });
@@ -1820,7 +2011,9 @@
           if (!kw) return true;
           return (
             (n.title || "").toLowerCase().includes(kw) ||
+            (n.zhTitle || "").toLowerCase().includes(kw) ||
             (n.content || "").toLowerCase().includes(kw) ||
+            (n.zhContent || "").toLowerCase().includes(kw) ||
             (n.subject || "").toLowerCase().includes(kw)
           );
         })
@@ -1841,7 +2034,9 @@
               <button class="micro-btn" data-copy-note="${n.id}">コピー</button>
             </div>
             <h3 class="note-title">${n.title}</h3>
+            ${n.zhTitle ? `<span class="zh-sub" style="margin-bottom:6px;">${n.zhTitle}</span>` : ""}
             <div class="note-body">${n.content}</div>
+            ${n.zhContent ? `<span class="zh-sub" style="margin-top:6px;">${n.zhContent}</span>` : ""}
             ${n.image ? `<img src="${n.image}" class="note-img" data-zoom-note="${n.id}" alt="" />` : ""}
             <div class="note-foot">
               <button class="micro-btn" data-edit-note="${n.id}">編集</button>
@@ -1901,7 +2096,9 @@
       document.getElementById("v-term").value = item ? item.term : "";
       document.getElementById("v-kana").value = item ? item.kana : "";
       document.getElementById("v-meaning").value = item ? item.meaning : "";
+      document.getElementById("v-zh-meaning").value = item ? (item.zhMeaning || "") : "";
       document.getElementById("v-note").value = item ? item.note : "";
+      document.getElementById("v-zh-note").value = item ? (item.zhNote || "") : "";
       state.tempVocabImg = item ? item.image || "" : "";
 
       const prev = document.getElementById("v-img-preview");
@@ -1922,7 +2119,9 @@
       document.getElementById("n-edit-id").value = item ? item.id : "";
       document.getElementById("n-subject").value = item ? item.subject : "法規";
       document.getElementById("n-title").value = item ? item.title : "";
+      document.getElementById("n-zh-title").value = item ? (item.zhTitle || "") : "";
       document.getElementById("n-content").value = item ? item.content : "";
+      document.getElementById("n-zh-content").value = item ? (item.zhContent || "") : "";
       document.getElementById("n-is-trap").checked = item ? !!item.isTrap : false;
       state.tempNoteImg = item ? item.image || "" : "";
 
@@ -1952,10 +2151,20 @@
           btn.classList.add("active");
           document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
           document.getElementById("tab-" + tabIdx).classList.add("active");
-          document.getElementById("quiz-thumb-bar").style.display = tabIdx === "0" ? "grid" : "none";
+          const isQuiz = tabIdx === "0";
+          document.getElementById("btn-prev-q").style.visibility = isQuiz ? "visible" : "hidden";
+          document.getElementById("btn-next-q").style.visibility = isQuiz ? "visible" : "hidden";
           window.scrollTo({ top: 0, behavior: "smooth" });
         };
       });
+
+      // Global Chinese Subtext Toggle
+      document.getElementById("btn-toggle-zh").onclick = async function () {
+        state.showZh = !state.showZh;
+        document.body.classList.toggle("hide-zh", !state.showZh);
+        this.textContent = state.showZh ? "中訳 隠す" : "中訳 表示";
+        await dbSet("showZh", state.showZh);
+      };
 
       // Quiz Subject Pills
       document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((btn) => {
@@ -1979,7 +2188,7 @@
         renderQuiz();
       };
 
-      // Thumb-zone Quiz Buttons
+      // Prev / Next Question
       document.getElementById("btn-prev-q").onclick = () => {
         state.qIndex -= 1;
         state.qSubpage = "exp";
@@ -1991,12 +2200,6 @@
         state.qIndex += 1;
         state.qSubpage = "exp";
         state.qPickedOption = null;
-        renderQuiz();
-      };
-
-      document.getElementById("btn-toggle-lang").onclick = () => {
-        state.qLang = state.qLang === "zh" ? "ja" : "zh";
-        if (state.qSubpage === "exp") state.qSubpage = "test";
         renderQuiz();
       };
 
@@ -2043,7 +2246,9 @@
           term,
           kana: document.getElementById("v-kana").value.trim(),
           meaning,
+          zhMeaning: document.getElementById("v-zh-meaning").value.trim(),
           note: document.getElementById("v-note").value.trim(),
+          zhNote: document.getElementById("v-zh-note").value.trim(),
           image: state.tempVocabImg
         };
 
@@ -2117,7 +2322,9 @@
           id: editId || "n-" + Date.now(),
           subject: document.getElementById("n-subject").value,
           title,
+          zhTitle: document.getElementById("n-zh-title").value.trim(),
           content,
+          zhContent: document.getElementById("n-zh-content").value.trim(),
           isTrap: document.getElementById("n-is-trap").checked,
           image: state.tempNoteImg
         };
@@ -2161,13 +2368,17 @@
           const normalized = parsed.map((item, i) => ({
             id: item.id || `imp-${Date.now()}-${i}`,
             subject: ["計画", "事例", "法規", "構造", "施工"].includes(item.subject) ? item.subject : "法規",
-            zhQuestion: item.zhQuestion || item.question || "問題",
-            jaQuestion: item.jaQuestion || "",
-            options: Array.isArray(item.options) ? item.options : ["1", "2", "3", "4"],
+            jaQuestion: item.jaQuestion || item.zhQuestion || item.question || "問題",
+            zhQuestion: item.zhQuestion || "",
+            jaOptions: Array.isArray(item.jaOptions) ? item.jaOptions : (Array.isArray(item.options) ? item.options : ["1", "2", "3", "4"]),
+            zhOptions: Array.isArray(item.zhOptions) ? item.zhOptions : [],
             answer: typeof item.answer === "number" ? item.answer : 0,
-            summary: item.summary || "",
-            mnemonic: item.mnemonic || "",
-            optionNotes: Array.isArray(item.optionNotes) ? item.optionNotes : []
+            jaSummary: item.jaSummary || item.summary || "",
+            zhSummary: item.zhSummary || "",
+            jaMnemonic: item.jaMnemonic || item.mnemonic || "",
+            zhMnemonic: item.zhMnemonic || "",
+            jaOptionNotes: Array.isArray(item.jaOptionNotes) ? item.jaOptionNotes : (Array.isArray(item.optionNotes) ? item.optionNotes : []),
+            zhOptionNotes: Array.isArray(item.zhOptionNotes) ? item.zhOptionNotes : []
           }));
 
           if (replaceMode) {
