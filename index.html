@@ -1,36 +1,37 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>建築士 精讀刷題與圖鑑筆記</title>
+  <title>建築士 過去問・図鑑・ノート</title>
   <style>
     :root {
-      --bg-outer: #EAE9E4;
-      --bg-paper: #F8F8F7;
-      --bg-card: #FFFFFF;
-      --bg-subtle: #F1F1EE;
-      --hairline: #E4E4E0;
-      --hairline-strong: #D0D0CA;
-      --text-main: #181817;
-      --text-sub: #5E5E5A;
-      --text-muted: #A8A8A3;
-      --accent-dark: #1C1C1A;
+      --bg-white: #FFFFFF;
+      --hairline: #F0F0EC;
+      --hairline-mid: #E2E2DC;
+      /* Content Hierarchy (High Readability) */
+      --content-main: #1C1C1A;
+      --content-body: #2E2E2B;
+      --content-sub: #5C5C58;
+      /* Chrome / UI Text Hierarchy (Whisper Quiet) */
+      --chrome-active: #4A4A46;
+      --chrome-muted: #B8B8B2;
+      --chrome-faint: #CBCBC5;
+      /* Semantic Highlights */
       --principle-bg: #FCE7ED;
       --principle-fg: #9D174D;
       --exception-bg: #E3F0FC;
       --exception-fg: #1E40AF;
-      --ok-bg: #E7F5EC;
-      --ok-fg: #166534;
-      --ok-border: #86EFAC;
-      --err-bg: #FDECEC;
-      --err-fg: #991B1B;
-      --err-border: #FCA5A5;
-      --warn-bg: #FEF6E4;
-      --warn-fg: #92400E;
-      --radius-lg: 14px;
-      --radius-md: 10px;
-      --radius-sm: 7px;
+      --ok-bg: #F3FAF5;
+      --ok-fg: #1E5631;
+      --ok-border: #C6E6D0;
+      --err-bg: #FDF5F5;
+      --err-fg: #8A2B2B;
+      --err-border: #ECCACA;
+      --warn-bg: #FAF9F5;
+      --radius-lg: 10px;
+      --radius-md: 7px;
+      --radius-sm: 5px;
     }
 
     * {
@@ -41,9 +42,9 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg-outer);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Noto Sans TC", "Segoe UI", sans-serif;
+      background: var(--bg-white);
+      color: var(--content-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -51,99 +52,49 @@
       max-width: 440px;
       min-height: 100dvh;
       margin: 0 auto;
-      background: var(--bg-paper);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+      background: var(--bg-white);
       display: flex;
       flex-direction: column;
       position: relative;
-      padding-bottom: 132px;
+      padding-bottom: 96px;
     }
 
-    /* Editorial Top Header (AirWeb Minimalism) */
+    /* Ultra-Quiet Compact Header */
     .ed-header {
-      padding: 22px 22px 0 22px;
-    }
-
-    .ed-meta {
+      padding: 14px 20px 6px 20px;
+      background: var(--bg-white);
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: var(--text-sub);
-      margin-bottom: 16px;
+      align-items: baseline;
     }
 
     .ed-title {
-      font-size: 29px;
+      font-size: 13px;
       font-weight: 500;
-      line-height: 1.18;
-      letter-spacing: -0.03em;
-      margin: 0 0 18px 0;
-      color: var(--text-main);
-    }
-
-    .ed-title .muted {
-      color: var(--text-muted);
-    }
-
-    .hairline-x {
-      height: 1px;
-      background: var(--hairline);
-      width: 100%;
-    }
-
-    .ed-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 14px 0;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .metric-cell {
-      padding: 0 10px;
-      border-right: 1px solid var(--hairline);
-    }
-
-    .metric-cell:first-child {
-      padding-left: 0;
-    }
-
-    .metric-cell:last-child {
-      border-right: none;
-      padding-right: 0;
-    }
-
-    .metric-num {
-      font-size: 21px;
-      font-weight: 500;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      margin-bottom: 4px;
-      color: var(--text-main);
-    }
-
-    .metric-label {
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 9.5px;
-      line-height: 1.35;
       letter-spacing: 0.04em;
-      color: var(--text-sub);
-      text-transform: uppercase;
+      margin: 0;
+      color: var(--chrome-active);
     }
 
-    /* Filter Strips */
+    .ed-stat {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--chrome-muted);
+    }
+
+    /* Whisper-Quiet Filter Strip */
     .filter-area {
-      padding: 12px 22px 4px 22px;
+      padding: 2px 20px 0 20px;
+      background: var(--bg-white);
     }
 
     .pill-row {
       display: flex;
-      gap: 6px;
+      gap: 14px;
       overflow-x: auto;
       scrollbar-width: none;
-      padding-bottom: 6px;
+      border-bottom: 1px solid var(--hairline);
     }
 
     .pill-row::-webkit-scrollbar {
@@ -152,43 +103,38 @@
 
     .pill {
       flex: 0 0 auto;
-      border: 1px solid var(--hairline);
-      background: var(--bg-card);
-      color: var(--text-sub);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 999px;
+      border: none;
+      border-bottom: 1px solid transparent;
+      background: transparent;
+      color: var(--chrome-muted);
+      font-size: 11px;
+      font-weight: 400;
+      padding: 6px 1px;
+      margin-bottom: -1px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: color 0.15s ease, border-color 0.15s ease;
     }
 
     .pill.active {
-      background: var(--accent-dark);
-      color: #FFFFFF;
-      border-color: var(--accent-dark);
-    }
-
-    .pill.wrong-pill.active {
-      background: var(--err-fg);
-      border-color: var(--err-fg);
-      color: #FFFFFF;
+      color: var(--chrome-active);
+      border-bottom-color: var(--chrome-active);
+      font-weight: 500;
     }
 
     /* Highlights */
     mark.hl-principle {
       background: var(--principle-bg);
       color: var(--principle-fg);
-      padding: 1px 5px;
-      border-radius: 4px;
+      padding: 1px 4px;
+      border-radius: 3px;
       font-weight: 600;
     }
 
     mark.hl-exception {
       background: var(--exception-bg);
       color: var(--exception-fg);
-      padding: 1px 5px;
-      border-radius: 4px;
+      padding: 1px 4px;
+      border-radius: 3px;
       font-weight: 600;
     }
 
@@ -196,6 +142,7 @@
     .tab-panel {
       display: none;
       flex: 1;
+      background: var(--bg-white);
     }
 
     .tab-panel.active {
@@ -203,210 +150,200 @@
     }
 
     .section-pad {
-      padding: 12px 22px 20px 22px;
+      padding: 12px 20px 16px 20px;
+      background: var(--bg-white);
     }
 
-    /* Question Card & 2-Page Switcher */
+    /* Question Card (Content-First) */
     .q-card {
-      background: var(--bg-card);
+      background: var(--bg-white);
       border: 1px solid var(--hairline);
       border-radius: var(--radius-lg);
-      padding: 18px;
-      margin-top: 8px;
+      padding: 14px 15px;
     }
 
     .q-card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 6px;
     }
 
-    .q-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .tag-chip {
+    .q-meta-line {
       font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--bg-subtle);
-      color: var(--text-sub);
+      font-size: 10px;
+      color: var(--chrome-muted);
+      letter-spacing: 0.03em;
     }
 
-    .tag-wrong {
-      background: var(--err-bg);
-      color: var(--err-fg);
-      font-weight: 600;
+    .q-meta-wrong {
+      color: var(--chrome-active);
+      font-weight: 500;
     }
 
+    /* Minimalist Subpage Switcher */
     .subpage-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: var(--bg-subtle);
-      padding: 3px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      border: 1px solid var(--hairline);
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
     }
 
     .subpage-btn {
       border: none;
+      border-bottom: 1px solid transparent;
       background: transparent;
-      padding: 8px 6px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text-sub);
+      padding: 6px 2px;
+      margin-bottom: -1px;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--chrome-muted);
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .subpage-btn.active {
-      background: var(--bg-card);
-      color: var(--text-main);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-      font-weight: 600;
+      color: var(--chrome-active);
+      border-bottom-color: var(--chrome-active);
+      font-weight: 500;
     }
 
-    /* Subpage 1: Explanation First */
+    /* Subpage 1: Explanation First (Prominent Content) */
     .legend-bar {
       display: flex;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--text-sub);
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .exp-block {
-      margin-bottom: 14px;
+      gap: 8px;
+      font-size: 9.5px;
+      margin-bottom: 10px;
+      opacity: 0.85;
     }
 
     .exp-label {
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 10.5px;
-      letter-spacing: 0.06em;
-      color: var(--text-sub);
-      margin-bottom: 6px;
-      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--chrome-faint);
+      margin-bottom: 4px;
     }
 
     .exp-summary {
       font-size: 15px;
-      line-height: 1.65;
-      color: var(--text-main);
-      background: var(--bg-paper);
-      padding: 13px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--hairline);
+      line-height: 1.72;
+      color: var(--content-main);
+      padding: 2px 0 12px 0;
     }
 
     .mnemonic-box {
       background: var(--warn-bg);
-      color: var(--warn-fg);
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      font-size: 13.5px;
-      line-height: 1.55;
+      color: var(--content-body);
+      border-left: 2px solid var(--hairline-mid);
+      padding: 9px 11px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13px;
+      line-height: 1.6;
       margin-bottom: 14px;
+    }
+
+    .mnemonic-tag {
+      font-size: 10px;
+      color: var(--chrome-muted);
+      margin-right: 4px;
     }
 
     .opt-breakdown-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 4px;
+      margin-bottom: 14px;
     }
 
     .opt-bd-item {
       display: flex;
-      gap: 9px;
+      gap: 8px;
       align-items: flex-start;
-      padding: 9px 11px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-paper);
-      border: 1px solid var(--hairline);
-      font-size: 13px;
-      line-height: 1.5;
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--content-body);
+    }
+
+    .opt-bd-item:last-child {
+      border-bottom: none;
     }
 
     .opt-bd-item.is-correct {
       background: var(--ok-bg);
-      border-color: var(--ok-border);
+      border-bottom-color: transparent;
+      border-radius: var(--radius-sm);
+      color: var(--ok-fg);
     }
 
     .opt-bd-mark {
-      font-weight: 700;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
       flex: 0 0 auto;
-      margin-top: 1px;
+      margin-top: 2px;
+      color: var(--chrome-muted);
+    }
+
+    .opt-bd-item.is-correct .opt-bd-mark {
+      color: var(--ok-fg);
+      font-weight: 600;
     }
 
     .go-test-btn {
       width: 100%;
-      padding: 12px;
+      padding: 8px;
       border-radius: var(--radius-md);
-      border: 1px solid var(--accent-dark);
-      background: var(--accent-dark);
-      color: #FFFFFF;
-      font-size: 13.5px;
-      font-weight: 500;
+      border: 1px solid var(--hairline-mid);
+      background: var(--bg-white);
+      color: var(--chrome-active);
+      font-size: 11px;
+      font-weight: 400;
       cursor: pointer;
     }
 
     /* Subpage 2: Quiz Practice */
     .q-stem {
       font-size: 15.5px;
-      line-height: 1.68;
-      color: var(--text-main);
-      margin-bottom: 16px;
+      line-height: 1.72;
+      color: var(--content-main);
+      margin-bottom: 14px;
     }
 
     .q-options {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
     }
 
     .q-opt-btn {
       width: 100%;
       text-align: left;
-      background: var(--bg-paper);
+      background: var(--bg-white);
       border: 1px solid var(--hairline);
       border-radius: var(--radius-md);
-      padding: 12px 13px;
+      padding: 10px 11px;
       font-size: 14px;
-      line-height: 1.5;
-      color: var(--text-main);
+      line-height: 1.55;
+      color: var(--content-body);
       display: flex;
-      gap: 10px;
+      gap: 9px;
       align-items: flex-start;
       cursor: pointer;
-      transition: all 0.12s ease;
-    }
-
-    .q-opt-btn:active {
-      transform: scale(0.99);
     }
 
     .q-opt-num {
       font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 12px;
-      width: 22px;
-      height: 22px;
+      font-size: 10.5px;
+      width: 19px;
+      height: 19px;
       border-radius: 50%;
-      background: var(--bg-card);
-      border: 1px solid var(--hairline-strong);
+      border: 1px solid var(--hairline-mid);
+      color: var(--chrome-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .q-opt-btn.opt-correct {
@@ -416,9 +353,9 @@
     }
 
     .q-opt-btn.opt-correct .q-opt-num {
-      background: var(--ok-fg);
-      color: #FFF;
       border-color: var(--ok-fg);
+      color: var(--ok-fg);
+      font-weight: 600;
     }
 
     .q-opt-btn.opt-wrong {
@@ -428,147 +365,155 @@
     }
 
     .q-opt-btn.opt-wrong .q-opt-num {
-      background: var(--err-fg);
-      color: #FFF;
       border-color: var(--err-fg);
+      color: var(--err-fg);
+      font-weight: 600;
     }
 
     .q-feedback-bar {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      background: var(--bg-subtle);
+      margin-top: 12px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 13px;
+      font-size: 11px;
+      color: var(--chrome-active);
     }
 
-    .mini-link-btn {
-      border: 1px solid var(--hairline-strong);
-      background: var(--bg-card);
-      color: var(--text-main);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
+    .quiet-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--chrome-muted);
+      padding: 2px 4px;
+      font-size: 10px;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .mastered-row {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--hairline);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .quiet-link-btn:active {
+      color: var(--chrome-active);
     }
 
-    /* Thumb-zone Quiz Floating Controls */
+    .mastered-row {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Ultra-Compact Thumb Bar */
     .thumb-bar {
       position: fixed;
-      bottom: 62px;
+      bottom: 44px;
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
       max-width: 440px;
-      background: rgba(248, 248, 247, 0.94);
-      backdrop-filter: blur(10px);
+      height: 38px;
+      background: var(--bg-white);
       border-top: 1px solid var(--hairline);
-      padding: 8px 18px;
-      display: flex;
-      gap: 8px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      align-items: center;
       z-index: 30;
     }
 
     .thumb-btn {
-      flex: 1;
-      padding: 9px 8px;
-      border-radius: 9px;
-      border: 1px solid var(--hairline-strong);
-      background: var(--bg-card);
-      color: var(--text-main);
-      font-size: 12.5px;
-      font-weight: 500;
+      border: none;
+      background: transparent;
+      color: var(--chrome-muted);
+      font-size: 11px;
+      font-weight: 400;
+      height: 100%;
       cursor: pointer;
       text-align: center;
     }
 
     .thumb-btn.lang-btn {
-      flex: 1.35;
-      background: var(--accent-dark);
-      color: #FFFFFF;
-      border-color: var(--accent-dark);
+      color: var(--chrome-active);
+      font-weight: 500;
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
     }
 
     /* Visual Archive & Vocab (Tab 1) */
     .toolbar-row {
       display: flex;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 4px;
     }
 
     .search-input {
       flex: 1;
       border: 1px solid var(--hairline);
-      background: var(--bg-card);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      color: var(--text-main);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: var(--content-main);
       outline: none;
     }
 
-    .primary-add-btn {
-      border: none;
-      background: var(--accent-dark);
-      color: #FFFFFF;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 12.5px;
-      font-weight: 500;
+    .search-input::placeholder {
+      color: var(--chrome-faint);
+    }
+
+    .quiet-add-btn {
+      border: 1px solid var(--hairline);
+      background: var(--bg-white);
+      color: var(--chrome-active);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      font-size: 11px;
       cursor: pointer;
       white-space: nowrap;
     }
 
     .visual-group {
-      margin-top: 20px;
+      margin-top: 16px;
+    }
+
+    .visual-group:first-child {
+      margin-top: 4px;
     }
 
     .visual-group-head {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      padding-bottom: 8px;
+      padding-bottom: 5px;
       border-bottom: 1px solid var(--hairline);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .visual-group-title {
-      font-size: 22px;
+      font-size: 12.5px;
       font-weight: 500;
-      letter-spacing: -0.02em;
-      margin: 0;
+      color: var(--chrome-active);
     }
 
     .visual-group-sub {
       font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 10.5px;
-      color: var(--text-muted);
-      margin-left: 6px;
+      font-size: 9.5px;
+      color: var(--chrome-faint);
+      margin-left: 4px;
     }
 
     .visual-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
     }
 
     .v-card {
-      background: var(--bg-card);
+      background: var(--bg-white);
       border: 1px solid var(--hairline);
-      border-radius: 12px;
+      border-radius: var(--radius-lg);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -577,7 +522,8 @@
     .v-thumb-wrap {
       width: 100%;
       aspect-ratio: 1 / 1;
-      background: var(--bg-subtle);
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--hairline);
       position: relative;
       cursor: zoom-in;
       overflow: hidden;
@@ -596,105 +542,109 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: 18px;
       font-weight: 500;
-      color: var(--text-muted);
+      color: var(--chrome-muted);
       padding: 12px;
       text-align: center;
     }
 
     .v-body {
-      padding: 10px 11px 12px 11px;
+      padding: 9px 10px 8px 10px;
       flex: 1;
       display: flex;
       flex-direction: column;
-    }
-
-    .v-term-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 4px;
     }
 
     .v-term {
       font-size: 14px;
       font-weight: 600;
       line-height: 1.3;
-      color: var(--text-main);
+      color: var(--content-main);
     }
 
     .v-kana {
-      font-size: 11px;
-      color: var(--text-sub);
-      margin-top: 2px;
+      font-size: 10px;
+      color: var(--chrome-muted);
+      margin-top: 1px;
     }
 
     .v-meaning {
       font-size: 12.5px;
       font-weight: 500;
-      color: var(--text-main);
-      margin-top: 6px;
+      color: var(--content-body);
+      margin-top: 5px;
+      line-height: 1.4;
     }
 
     .v-note {
       font-size: 11.5px;
-      line-height: 1.45;
-      color: var(--text-sub);
+      line-height: 1.5;
+      color: var(--content-sub);
       margin-top: 4px;
       flex: 1;
     }
 
     .v-actions {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
-      padding-top: 6px;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 4px;
       border-top: 1px solid var(--hairline);
     }
 
-    .icon-btn {
+    .micro-btn {
       border: none;
       background: transparent;
-      color: var(--text-sub);
-      font-size: 12px;
-      padding: 2px 5px;
+      color: var(--chrome-faint);
+      font-size: 9.5px;
+      padding: 1px 2px;
       cursor: pointer;
+    }
+
+    .micro-btn:active {
+      color: var(--chrome-active);
     }
 
     /* Exam Notes (Tab 2) */
     .note-card {
-      background: var(--bg-card);
+      background: var(--bg-white);
       border: 1px solid var(--hairline);
       border-radius: var(--radius-lg);
-      padding: 15px 16px;
-      margin-bottom: 11px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
     }
 
     .note-card.is-trap {
-      border-left: 3.5px solid var(--err-fg);
+      border-left: 2px solid var(--chrome-active);
     }
 
     .note-head {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .note-meta {
+      font-size: 9.5px;
+      color: var(--chrome-muted);
+      letter-spacing: 0.03em;
     }
 
     .note-title {
-      font-size: 15.5px;
+      font-size: 14.5px;
       font-weight: 600;
-      line-height: 1.4;
-      margin: 4px 0 0 0;
+      line-height: 1.45;
+      margin: 0 0 6px 0;
+      color: var(--content-main);
     }
 
     .note-body {
       font-size: 13.5px;
-      line-height: 1.6;
-      color: var(--text-main);
+      line-height: 1.65;
+      color: var(--content-body);
       white-space: pre-line;
     }
 
@@ -702,54 +652,55 @@
       width: 100%;
       max-height: 200px;
       object-fit: cover;
-      border-radius: 9px;
-      margin-top: 10px;
+      border-radius: var(--radius-md);
+      margin-top: 9px;
       border: 1px solid var(--hairline);
       cursor: zoom-in;
     }
 
     .note-foot {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-      padding-top: 8px;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 5px;
       border-top: 1px solid var(--hairline);
     }
 
     /* Import & Backup (Tab 3) */
     .box-card {
-      background: var(--bg-card);
+      background: var(--bg-white);
       border: 1px solid var(--hairline);
       border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
     }
 
     .box-title {
-      font-size: 15px;
-      font-weight: 600;
-      margin: 0 0 6px 0;
+      font-size: 12px;
+      font-weight: 500;
+      margin: 0 0 4px 0;
+      color: var(--chrome-active);
     }
 
     .box-desc {
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--text-sub);
-      margin: 0 0 12px 0;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--chrome-muted);
+      margin: 0 0 9px 0;
     }
 
     .code-textarea {
       width: 100%;
-      min-height: 120px;
+      min-height: 96px;
       border: 1px solid var(--hairline);
-      background: var(--bg-paper);
-      border-radius: 10px;
-      padding: 10px 12px;
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
       font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 11.5px;
+      font-size: 11px;
       line-height: 1.45;
-      color: var(--text-main);
+      color: var(--content-body);
       resize: vertical;
       outline: none;
     }
@@ -757,10 +708,10 @@
     .btn-row {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
-    /* Bottom Navigation */
+    /* Ultra-Quiet Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -768,8 +719,8 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 440px;
-      height: 62px;
-      background: var(--bg-card);
+      height: 44px;
+      background: var(--bg-white);
       border-top: 1px solid var(--hairline);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -780,27 +731,18 @@
       border: none;
       background: transparent;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      color: var(--text-muted);
+      color: var(--chrome-faint);
+      font-size: 10.5px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
       cursor: pointer;
-      padding: 4px 0;
     }
 
     .nav-item.active {
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
-    .nav-num {
-      font-family: ui-monospace, "SF Mono", Menlo, monospace;
-      font-size: 10px;
-    }
-
-    .nav-label {
-      font-size: 12px;
+      color: var(--chrome-active);
+      font-weight: 500;
     }
 
     /* Modals & Lightbox */
@@ -808,8 +750,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(24, 24, 23, 0.45);
-      backdrop-filter: blur(4px);
+      background: rgba(43, 43, 41, 0.25);
       z-index: 60;
       align-items: flex-end;
       justify-content: center;
@@ -824,56 +765,56 @@
       max-width: 440px;
       max-height: 88dvh;
       overflow-y: auto;
-      background: var(--bg-card);
-      border-radius: 18px 18px 0 0;
-      padding: 20px 20px 28px 20px;
+      background: var(--bg-white);
+      border-top: 1px solid var(--hairline);
+      border-radius: 14px 14px 0 0;
+      padding: 18px 20px 26px 20px;
     }
 
     .form-group {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .form-label {
       display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-sub);
-      margin-bottom: 5px;
+      font-size: 10.5px;
+      color: var(--chrome-muted);
+      margin-bottom: 4px;
     }
 
     .form-input, .form-select, .form-textarea {
       width: 100%;
-      border: 1px solid var(--hairline-strong);
-      background: var(--bg-paper);
-      border-radius: 9px;
-      padding: 9px 11px;
+      border: 1px solid var(--hairline-mid);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
       font-size: 13.5px;
-      color: var(--text-main);
+      color: var(--content-main);
       outline: none;
       font-family: inherit;
     }
 
     .form-textarea {
-      min-height: 76px;
+      min-height: 72px;
       resize: vertical;
     }
 
     .upload-zone {
-      border: 1px dashed var(--hairline-strong);
-      border-radius: 10px;
-      padding: 14px;
+      border: 1px dashed var(--hairline-mid);
+      border-radius: var(--radius-md);
+      padding: 11px;
       text-align: center;
-      background: var(--bg-paper);
+      background: var(--bg-white);
       cursor: pointer;
-      font-size: 12.5px;
-      color: var(--text-sub);
+      font-size: 11px;
+      color: var(--chrome-muted);
     }
 
     .preview-img {
       width: 100%;
-      max-height: 180px;
+      max-height: 170px;
       object-fit: contain;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       margin-top: 8px;
       display: none;
     }
@@ -883,7 +824,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(18, 18, 17, 0.92);
+      background: rgba(24, 24, 23, 0.94);
       z-index: 80;
       flex-direction: column;
       align-items: center;
@@ -897,29 +838,30 @@
 
     .lightbox img {
       max-width: 100%;
-      max-height: 72dvh;
-      border-radius: 10px;
+      max-height: 74dvh;
+      border-radius: 6px;
       background: #FFF;
     }
 
     .lightbox-caption {
-      color: #F8F8F7;
+      color: #FFFFFF;
       text-align: center;
-      margin-top: 14px;
+      margin-top: 12px;
       max-width: 380px;
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      top: 18px;
+      top: 14px;
       left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: var(--accent-dark);
-      color: #FFFFFF;
-      padding: 9px 16px;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--bg-white);
+      color: var(--chrome-active);
+      border: 1px solid var(--hairline-mid);
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 11px;
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
@@ -935,10 +877,10 @@
 
     .empty-state {
       text-align: center;
-      padding: 40px 16px;
-      color: var(--text-sub);
-      font-size: 13.5px;
-      line-height: 1.6;
+      padding: 36px 16px;
+      color: var(--chrome-muted);
+      font-size: 11.5px;
+      line-height: 1.65;
     }
   </style>
 </head>
@@ -946,81 +888,45 @@
   <div id="toast" class="toast"></div>
 
   <div class="app-shell">
-    <!-- ==================== TAB 0: PRACTICE & EXPLANATION ==================== -->
+    <!-- ==================== TAB 0: 過去問 ==================== -->
     <section id="tab-0" class="tab-panel active">
       <div class="ed-header">
-        <div class="ed-meta">
-          <span>(00)</span>
-          <span>EXPLANATION-FIRST STUDY</span>
-        </div>
-        <h1 class="ed-title">先讀解析再測驗，<br>建立日文建築<span class="muted">語感。</span></h1>
-        <div class="hairline-x"></div>
-        <div class="ed-metrics">
-          <div class="metric-cell">
-            <div class="metric-num" id="stat-total-q">0</div>
-            <div class="metric-label">TOTAL<br>題庫總數</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-num" id="stat-wrong-q">0</div>
-            <div class="metric-label">REVIEW<br>待複習錯題</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-num">2-Page</div>
-            <div class="metric-label">STUDY FLOW<br>解析優先切換</div>
-          </div>
-        </div>
+        <h1 class="ed-title">過去問</h1>
+        <span class="ed-stat" id="quiz-header-stat">0問 · 復習0</span>
       </div>
 
       <div class="filter-area">
         <div class="pill-row" id="quiz-subject-pills">
-          <button class="pill active" data-subj="ALL">全部科目</button>
+          <button class="pill active" data-subj="ALL">すべて</button>
           <button class="pill" data-subj="計画">計画</button>
           <button class="pill" data-subj="事例">事例</button>
           <button class="pill" data-subj="法規">法規</button>
           <button class="pill" data-subj="構造">構造</button>
           <button class="pill" data-subj="施工">施工</button>
-          <button class="pill wrong-pill" id="toggle-wrong-only">只看錯題</button>
+          <button class="pill" id="toggle-wrong-only">復習のみ</button>
         </div>
       </div>
 
       <div class="section-pad" id="quiz-container"></div>
 
       <div class="thumb-bar" id="quiz-thumb-bar">
-        <button class="thumb-btn" id="btn-prev-q">← 上一題</button>
-        <button class="thumb-btn lang-btn" id="btn-toggle-lang">切日文原文</button>
-        <button class="thumb-btn" id="btn-next-q">下一題 →</button>
+        <button class="thumb-btn" id="btn-prev-q">← 前</button>
+        <button class="thumb-btn lang-btn" id="btn-toggle-lang">原文</button>
+        <button class="thumb-btn" id="btn-next-q">次 →</button>
       </div>
     </section>
 
-    <!-- ==================== TAB 1: VISUAL ARCHIVE & VOCAB ==================== -->
+    <!-- ==================== TAB 1: 図鑑・単語 ==================== -->
     <section id="tab-1" class="tab-panel">
       <div class="ed-header">
-        <div class="ed-meta">
-          <span>(01)</span>
-          <span>VISUAL ARCHIVE &amp; VOCAB</span>
-        </div>
-        <h1 class="ed-title">建築構造與屋根，<br>看圖記住日文<span class="muted">專有名詞。</span></h1>
-        <div class="hairline-x"></div>
-        <div class="ed-metrics">
-          <div class="metric-cell">
-            <div class="metric-num" id="stat-vocab-count">0</div>
-            <div class="metric-label">ENTRIES<br>圖鑑詞彙數</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-num" id="stat-group-count">0</div>
-            <div class="metric-label">CATEGORIES<br>大標分類組</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-num">ja-JP</div>
-            <div class="metric-label">VOICE + IMG<br>發音與構造圖</div>
-          </div>
-        </div>
+        <h1 class="ed-title">図鑑・単語</h1>
+        <span class="ed-stat" id="vocab-header-stat">0語 · 0分類</span>
       </div>
 
       <div class="filter-area">
         <div class="toolbar-row">
-          <input type="text" id="vocab-search" class="search-input" placeholder="搜尋屋根、詞彙、假名或構造..." />
-          <button class="primary-add-btn" id="btn-open-vocab-modal">+ 新增圖鑑</button>
+          <input type="text" id="vocab-search" class="search-input" placeholder="検索..." />
+          <button class="quiet-add-btn" id="btn-open-vocab-modal">＋ 追加</button>
         </div>
         <div class="pill-row" id="vocab-group-pills"></div>
       </div>
@@ -1028,139 +934,91 @@
       <div class="section-pad" id="vocab-container"></div>
     </section>
 
-    <!-- ==================== TAB 2: EXAM NOTES & SENIOR TIPS ==================== -->
+    <!-- ==================== TAB 2: 要点ノート ==================== -->
     <section id="tab-2" class="tab-panel">
       <div class="ed-header">
-        <div class="ed-meta">
-          <span>(02)</span>
-          <span>KEY TAKEAWAYS &amp; TRAPS</span>
-        </div>
-        <h1 class="ed-title">前輩考點提醒，<br>集中收納易錯<span class="muted">陷阱。</span></h1>
-        <div class="hairline-x"></div>
-        <div class="ed-metrics">
-          <div class="metric-cell">
-            <div class="metric-num" id="stat-notes-count">0</div>
-            <div class="metric-label">NOTES<br>考點筆記總數</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-num" id="stat-traps-count">0</div>
-            <div class="metric-label">HIGH RISK<br>高頻陷阱標記</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-num">1-Tap</div>
-            <div class="metric-label">ISOLATED<br>與單字完全分流</div>
-          </div>
-        </div>
+        <h1 class="ed-title">要点ノート</h1>
+        <span class="ed-stat" id="note-header-stat">0件 · 注意0</span>
       </div>
 
       <div class="filter-area">
         <div class="toolbar-row">
-          <input type="text" id="note-search" class="search-input" placeholder="搜尋考點、法條頁碼、口訣..." />
-          <button class="primary-add-btn" id="btn-open-note-modal">+ 新增筆記</button>
+          <input type="text" id="note-search" class="search-input" placeholder="検索..." />
+          <button class="quiet-add-btn" id="btn-open-note-modal">＋ 追加</button>
         </div>
         <div class="pill-row" id="note-subject-pills">
-          <button class="pill active" data-nsub="ALL">全部科目</button>
+          <button class="pill active" data-nsub="ALL">すべて</button>
           <button class="pill" data-nsub="計画">計画</button>
           <button class="pill" data-nsub="事例">事例</button>
           <button class="pill" data-nsub="法規">法規</button>
           <button class="pill" data-nsub="構造">構造</button>
           <button class="pill" data-nsub="施工">施工</button>
-          <button class="pill wrong-pill" id="toggle-trap-only">⚠️ 僅看高頻陷阱</button>
+          <button class="pill" id="toggle-trap-only">注意のみ</button>
         </div>
       </div>
 
       <div class="section-pad" id="notes-container"></div>
     </section>
 
-    <!-- ==================== TAB 3: AI IMPORT & BACKUP ==================== -->
+    <!-- ==================== TAB 3: 取込・保存 ==================== -->
     <section id="tab-3" class="tab-panel">
       <div class="ed-header">
-        <div class="ed-meta">
-          <span>(03)</span>
-          <span>IMPORT &amp; STORAGE</span>
-        </div>
-        <h1 class="ed-title">擴充專屬題庫，<br>永久保存你的<span class="muted">累積。</span></h1>
-        <div class="hairline-x"></div>
-        <div class="ed-metrics">
-          <div class="metric-cell">
-            <div class="metric-num">IDB</div>
-            <div class="metric-label">LARGE STORAGE<br>大容量本地儲存</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-num">JSON</div>
-            <div class="metric-label">AUTO CLEAN<br>自動過濾多餘字</div>
-          </div>
-          <div class="metric-cell">
-            <div class="metric-num">100%</div>
-            <div class="metric-label">OFFLINE<br>離線單機可用</div>
-          </div>
-        </div>
+        <h1 class="ed-title">取込・保存</h1>
+        <span class="ed-stat">IDB · OFFLINE</span>
       </div>
 
       <div class="section-pad">
         <div class="box-card">
-          <h3 class="box-title">步驟 1：複製 AI 轉題 Prompt 模板</h3>
-          <p class="box-desc">把考古題截圖或文字丟給 AI，貼上這段指令即可自動生成「白話解析＋紅藍雙色重點＋四選項排雷」格式。</p>
+          <h3 class="box-title">1. AI変換プロンプト</h3>
+          <p class="box-desc">過去問と一緒にAIへ送信し、JSONを生成します。</p>
           <textarea id="ai-prompt-text" class="code-textarea" readonly></textarea>
           <div class="btn-row">
-            <button class="primary-add-btn" style="flex:1;" id="btn-copy-prompt">📋 一鍵複製 Prompt</button>
+            <button class="go-test-btn" id="btn-copy-prompt">コピー</button>
           </div>
         </div>
 
         <div class="box-card">
-          <h3 class="box-title">步驟 2：貼上 AI 生成的 JSON 題庫</h3>
-          <p class="box-desc">直接貼上整段回覆即可，系統會自動抓取 <code>[ ... ]</code> 陣列並永久存入。</p>
-          <textarea id="json-import-input" class="code-textarea" placeholder='在此貼上 [ { "subject": "法規", ... } ]'></textarea>
+          <h3 class="box-title">2. JSON取込</h3>
+          <p class="box-desc">生成された <code>[ ... ]</code> を貼り付けて保存します。</p>
+          <textarea id="json-import-input" class="code-textarea" placeholder='[ { "subject": "法規", ... } ]'></textarea>
           <div class="btn-row">
-            <button class="primary-add-btn" style="flex:1;" id="btn-import-append">＋ 追加匯入題庫</button>
-            <button class="thumb-btn" style="flex:0.7;" id="btn-import-replace">覆蓋題庫</button>
+            <button class="go-test-btn" style="flex:1;" id="btn-import-append">追加</button>
+            <button class="go-test-btn" style="flex:0.6;" id="btn-import-replace">上書き</button>
           </div>
         </div>
 
         <div class="box-card">
-          <h3 class="box-title">資料安全備份與還原（含所有照片）</h3>
-          <p class="box-desc">換手機或更新網頁前，可一鍵匯出完整 JSON 備份檔，隨時無損還原。</p>
+          <h3 class="box-title">3. バックアップ・復元</h3>
+          <p class="box-desc">画像を含む全データの書き出し・読み込み。</p>
           <div class="btn-row">
-            <button class="thumb-btn" id="btn-export-backup">⬇️ 匯出全部備份檔</button>
-            <button class="thumb-btn" id="btn-trigger-restore">⬆️ 還原備份檔</button>
+            <button class="go-test-btn" id="btn-export-backup">書き出し</button>
+            <button class="go-test-btn" id="btn-trigger-restore">復元</button>
             <input type="file" id="restore-file-input" accept=".json" style="display:none;" />
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Bottom Tab Navigation -->
+    <!-- Ultra-Quiet Bottom Navigation -->
     <nav class="bottom-nav">
-      <button class="nav-item active" data-tab="0">
-        <span class="nav-num">00</span>
-        <span class="nav-label">刷題解析</span>
-      </button>
-      <button class="nav-item" data-tab="1">
-        <span class="nav-num">01</span>
-        <span class="nav-label">圖鑑單字</span>
-      </button>
-      <button class="nav-item" data-tab="2">
-        <span class="nav-num">02</span>
-        <span class="nav-label">考點筆記</span>
-      </button>
-      <button class="nav-item" data-tab="3">
-        <span class="nav-num">03</span>
-        <span class="nav-label">匯入備份</span>
-      </button>
+      <button class="nav-item active" data-tab="0">過去問</button>
+      <button class="nav-item" data-tab="1">図鑑・単語</button>
+      <button class="nav-item" data-tab="2">要点ノート</button>
+      <button class="nav-item" data-tab="3">取込・保存</button>
     </nav>
   </div>
 
   <!-- Modal: Add/Edit Visual Vocab -->
   <div id="vocab-modal" class="modal-backdrop">
     <div class="modal-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <strong style="font-size:16px;" id="vocab-modal-title">新增建築圖鑑 / 單字</strong>
-        <button class="icon-btn" style="font-size:18px;" id="close-vocab-modal">✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-size:12px;color:var(--chrome-active);" id="vocab-modal-title">図鑑・単語を追加</span>
+        <button class="quiet-link-btn" style="font-size:14px;" id="close-vocab-modal">✕</button>
       </div>
       <input type="hidden" id="v-edit-id" />
       <div class="form-group">
-        <label class="form-label">大標分類（可選預設或自訂，例如：屋根、構造・配筋、事例・名作）</label>
-        <input type="text" id="v-group" class="form-input" list="group-suggestions" placeholder="輸入大標，例如：屋根" />
+        <label class="form-label">分類（例：屋根、構造・配筋）</label>
+        <input type="text" id="v-group" class="form-input" list="group-suggestions" placeholder="屋根" />
         <datalist id="group-suggestions">
           <option value="屋根"></option>
           <option value="構造・配筋"></option>
@@ -1170,42 +1028,42 @@
         </datalist>
       </div>
       <div class="form-group">
-        <label class="form-label">詞彙（日文漢字 / 建築名稱）*</label>
-        <input type="text" id="v-term" class="form-input" placeholder="例如：切妻屋根" />
+        <label class="form-label">用語 *</label>
+        <input type="text" id="v-term" class="form-input" placeholder="切妻屋根" />
       </div>
       <div class="form-group">
-        <label class="form-label">平假名（讀音）</label>
-        <input type="text" id="v-kana" class="form-input" placeholder="例如：きりづまやね" />
+        <label class="form-label">ふりがな</label>
+        <input type="text" id="v-kana" class="form-input" placeholder="きりづまやね" />
       </div>
       <div class="form-group">
-        <label class="form-label">意思（白話說明）*</label>
-        <input type="text" id="v-meaning" class="form-input" placeholder="例如：雙坡人字形屋頂" />
+        <label class="form-label">意味 *</label>
+        <input type="text" id="v-meaning" class="form-input" placeholder="二方向に傾斜する切妻造の屋根" />
       </div>
       <div class="form-group">
-        <label class="form-label">備註 / 構造特徵說明</label>
-        <textarea id="v-note" class="form-textarea" placeholder="寫下排水方向、山牆面通風或考點細節..."></textarea>
+        <label class="form-label">メモ</label>
+        <textarea id="v-note" class="form-textarea" placeholder="構造や出題ポイント..."></textarea>
       </div>
       <div class="form-group">
-        <label class="form-label">案例或構造照片（選填，自動壓縮儲存）</label>
-        <div class="upload-zone" id="v-upload-trigger">📷 點擊拍照或從相簿選擇照片</div>
+        <label class="form-label">画像</label>
+        <div class="upload-zone" id="v-upload-trigger">画像を選択</div>
         <input type="file" id="v-file-input" accept="image/*" style="display:none;" />
-        <img id="v-img-preview" class="preview-img" alt="預覽" />
-        <button type="button" id="v-remove-img" class="icon-btn" style="display:none;color:var(--err-fg);margin-top:4px;">移除目前照片</button>
+        <img id="v-img-preview" class="preview-img" alt="" />
+        <button type="button" id="v-remove-img" class="quiet-link-btn" style="display:none;margin-top:4px;">削除</button>
       </div>
-      <button class="go-test-btn" id="btn-save-vocab">儲存圖鑑卡片</button>
+      <button class="go-test-btn" id="btn-save-vocab">保存</button>
     </div>
   </div>
 
   <!-- Modal: Add/Edit Exam Note -->
   <div id="note-modal" class="modal-backdrop">
     <div class="modal-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <strong style="font-size:16px;" id="note-modal-title">新增前輩考點筆記</strong>
-        <button class="icon-btn" style="font-size:18px;" id="close-note-modal">✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-size:12px;color:var(--chrome-active);" id="note-modal-title">要点ノートを追加</span>
+        <button class="quiet-link-btn" style="font-size:14px;" id="close-note-modal">✕</button>
       </div>
       <input type="hidden" id="n-edit-id" />
       <div class="form-group">
-        <label class="form-label">所屬科目</label>
+        <label class="form-label">科目</label>
         <select id="n-subject" class="form-select">
           <option value="法規">法規</option>
           <option value="構造">構造</option>
@@ -1215,27 +1073,27 @@
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">考點標題（一句話主題）*</label>
-        <input type="text" id="n-title" class="form-input" placeholder="例如：木造建築 確認申請門檻（4號建築物縮小）" />
+        <label class="form-label">タイトル *</label>
+        <input type="text" id="n-title" class="form-input" placeholder="建築確認申請の規模要件" />
       </div>
       <div class="form-group">
-        <label class="form-label">提醒結論 / 口訣 / 法令集頁碼*</label>
-        <textarea id="n-content" class="form-textarea" placeholder="寫下前輩提醒的陷阱差異、數字對比或口訣..."></textarea>
+        <label class="form-label">内容 *</label>
+        <textarea id="n-content" class="form-textarea" placeholder="数値比較や例外規定..."></textarea>
       </div>
       <div class="form-group">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--chrome-active);cursor:pointer;">
           <input type="checkbox" id="n-is-trap" />
-          <span>⚠️ 標記為「高頻陷阱」（左側紅線置頂提醒）</span>
+          <span>ひっかけ注意として固定</span>
         </label>
       </div>
       <div class="form-group">
-        <label class="form-label">附加比較表截圖或手繪圖（選填）</label>
-        <div class="upload-zone" id="n-upload-trigger">📷 點擊上傳截圖或照片</div>
+        <label class="form-label">画像</label>
+        <div class="upload-zone" id="n-upload-trigger">画像を選択</div>
         <input type="file" id="n-file-input" accept="image/*" style="display:none;" />
-        <img id="n-img-preview" class="preview-img" alt="預覽" />
-        <button type="button" id="n-remove-img" class="icon-btn" style="display:none;color:var(--err-fg);margin-top:4px;">移除目前照片</button>
+        <img id="n-img-preview" class="preview-img" alt="" />
+        <button type="button" id="n-remove-img" class="quiet-link-btn" style="display:none;margin-top:4px;">削除</button>
       </div>
-      <button class="go-test-btn" id="btn-save-note">儲存考點筆記</button>
+      <button class="go-test-btn" id="btn-save-note">保存</button>
     </div>
   </div>
 
@@ -1243,9 +1101,8 @@
   <div id="lightbox" class="lightbox">
     <img id="lightbox-img" src="" alt="" />
     <div class="lightbox-caption">
-      <div id="lightbox-title" style="font-size:16px;font-weight:600;"></div>
-      <div id="lightbox-desc" style="font-size:12.5px;color:#D0D0CA;margin-top:4px;"></div>
-      <div style="margin-top:12px;font-size:11px;color:#A8A8A3;">點擊任意處關閉</div>
+      <div id="lightbox-title" style="font-size:14px;font-weight:500;"></div>
+      <div id="lightbox-desc" style="font-size:12px;color:#D8D8D4;margin-top:4px;"></div>
     </div>
   </div>
 
@@ -1256,58 +1113,52 @@
     }
 
     const SVG_ROOF_KIRIZUMA = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
-      <rect width="240" height="240" fill="#F2F2EF"/>
-      <polygon points="120,58 46,118 194,118" stroke="#181817" stroke-width="2.4" fill="#FFFFFF"/>
-      <rect x="64" y="118" width="112" height="68" stroke="#181817" stroke-width="2" fill="#FAFAF8"/>
-      <line x1="120" y1="58" x2="120" y2="118" stroke="#A8A8A3" stroke-width="1.3" stroke-dasharray="4 4"/>
-      <text x="120" y="212" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5E5E5A">KIRIZUMA / 雙坡人字頂</text>
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <polygon points="120,62 48,120 192,120" stroke="#2B2B29" stroke-width="2" fill="#FFFFFF"/>
+      <rect x="66" y="120" width="108" height="66" stroke="#2B2B29" stroke-width="1.6" fill="#FFFFFF"/>
+      <line x1="120" y1="62" x2="120" y2="120" stroke="#C8C8C3" stroke-width="1" stroke-dasharray="3 3"/>
     </svg>`);
 
     const SVG_ROOF_YOSEMUNE = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
-      <rect width="240" height="240" fill="#F2F2EF"/>
-      <polygon points="84,66 156,66 202,118 38,118" stroke="#181817" stroke-width="2.4" fill="#FFFFFF"/>
-      <line x1="84" y1="66" x2="64" y2="118" stroke="#181817" stroke-width="1.8"/>
-      <line x1="156" y1="66" x2="176" y2="118" stroke="#181817" stroke-width="1.8"/>
-      <rect x="64" y="118" width="112" height="68" stroke="#181817" stroke-width="2" fill="#FAFAF8"/>
-      <text x="120" y="212" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5E5E5A">YOSEMUNE / 四坡廡殿頂</text>
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <polygon points="84,70 156,70 200,120 40,120" stroke="#2B2B29" stroke-width="2" fill="#FFFFFF"/>
+      <line x1="84" y1="70" x2="66" y2="120" stroke="#2B2B29" stroke-width="1.5"/>
+      <line x1="156" y1="70" x2="174" y2="120" stroke="#2B2B29" stroke-width="1.5"/>
+      <rect x="66" y="120" width="108" height="66" stroke="#2B2B29" stroke-width="1.6" fill="#FFFFFF"/>
     </svg>`);
 
     const SVG_ROOF_KATANAGARE = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
-      <rect width="240" height="240" fill="#F2F2EF"/>
-      <line x1="42" y1="62" x2="198" y2="116" stroke="#181817" stroke-width="3"/>
-      <polygon points="62,69 178,109 178,184 62,184" stroke="#181817" stroke-width="2" fill="#FFFFFF"/>
-      <path d="M168 92 L192 100" stroke="#9D174D" stroke-width="2"/>
-      <text x="120" y="212" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5E5E5A">KATANAGARE / 單斜屋頂</text>
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <line x1="44" y1="66" x2="196" y2="118" stroke="#2B2B29" stroke-width="2.4"/>
+      <polygon points="64,73 176,111 176,184 64,184" stroke="#2B2B29" stroke-width="1.6" fill="#FFFFFF"/>
+      <path d="M168 94 L190 102" stroke="#9D174D" stroke-width="1.8"/>
     </svg>`);
 
     const SVG_ROOF_ROKUYANE = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
-      <rect width="240" height="240" fill="#F2F2EF"/>
-      <rect x="54" y="76" width="132" height="12" stroke="#181817" stroke-width="2" fill="#E4E4E0"/>
-      <rect x="60" y="88" width="120" height="96" stroke="#181817" stroke-width="2" fill="#FFFFFF"/>
-      <line x1="60" y1="88" x2="180" y2="88" stroke="#1E40AF" stroke-width="2"/>
-      <text x="120" y="212" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5E5E5A">ROKUYANE / 平屋頂・女兒牆</text>
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <rect x="56" y="80" width="128" height="11" stroke="#2B2B29" stroke-width="1.6" fill="#F8F8F6"/>
+      <rect x="62" y="91" width="116" height="94" stroke="#2B2B29" stroke-width="1.6" fill="#FFFFFF"/>
+      <line x1="62" y1="91" x2="178" y2="91" stroke="#1E40AF" stroke-width="1.8"/>
     </svg>`);
 
     const SVG_REBAR_HOOP = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
-      <rect width="240" height="240" fill="#F2F2EF"/>
-      <rect x="58" y="54" width="124" height="124" rx="8" stroke="#181817" stroke-width="2" fill="#FFFFFF"/>
-      <rect x="74" y="70" width="92" height="92" rx="10" stroke="#9D174D" stroke-width="2.4"/>
-      <circle cx="82" cy="78" r="5" fill="#181817"/>
-      <circle cx="158" cy="78" r="5" fill="#181817"/>
-      <circle cx="82" cy="154" r="5" fill="#181817"/>
-      <circle cx="158" cy="154" r="5" fill="#181817"/>
-      <path d="M82 78 L98 94 M82 78 L94 98" stroke="#9D174D" stroke-width="2.2"/>
-      <text x="120" y="212" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5E5E5A">HOOP / RC柱箍筋135°彎鉤</text>
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <rect x="60" y="60" width="120" height="120" rx="6" stroke="#2B2B29" stroke-width="1.6" fill="#FFFFFF"/>
+      <rect x="76" y="76" width="88" height="88" rx="8" stroke="#9D174D" stroke-width="2"/>
+      <circle cx="84" cy="84" r="4.5" fill="#2B2B29"/>
+      <circle cx="156" cy="84" r="4.5" fill="#2B2B29"/>
+      <circle cx="84" cy="156" r="4.5" fill="#2B2B29"/>
+      <circle cx="156" cy="156" r="4.5" fill="#2B2B29"/>
+      <path d="M84 84 L99 99 M84 84 L95 103" stroke="#9D174D" stroke-width="1.8"/>
     </svg>`);
 
     const SVG_BEAM_MQ = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
-      <rect width="240" height="240" fill="#F2F2EF"/>
-      <line x1="48" y1="74" x2="192" y2="74" stroke="#181817" stroke-width="2.4"/>
-      <polygon points="48,74 42,86 54,86" stroke="#181817" stroke-width="1.6" fill="#FFF"/>
-      <polygon points="192,74 186,86 198,86" stroke="#181817" stroke-width="1.6" fill="#FFF"/>
-      <path d="M48 122 Q120 184 192 122" stroke="#1E40AF" stroke-width="2.4" fill="#E3F0FC"/>
-      <line x1="48" y1="122" x2="192" y2="122" stroke="#181817" stroke-width="1.4"/>
-      <text x="120" y="212" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5E5E5A">M-DIAGRAM / 簡支梁彎矩拋物線</text>
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <line x1="48" y1="78" x2="192" y2="78" stroke="#2B2B29" stroke-width="2"/>
+      <polygon points="48,78 42,89 54,89" stroke="#2B2B29" stroke-width="1.4" fill="#FFF"/>
+      <polygon points="192,78 186,89 198,89" stroke="#2B2B29" stroke-width="1.4" fill="#FFF"/>
+      <path d="M48 124 Q120 184 192 124" stroke="#1E40AF" stroke-width="2" fill="#E3F0FC"/>
+      <line x1="48" y1="124" x2="192" y2="124" stroke="#2B2B29" stroke-width="1.2"/>
     </svg>`);
 
     /* ==================== DEFAULT DATASETS ==================== */
@@ -1325,7 +1176,7 @@
         ],
         answer: 2,
         summary: "準工業地域是工業區中管制最寬鬆的，飯店、汽車修理廠、保齡球館都能蓋；<mark class='hl-principle'>唯獨危險性極高或公害嚴重的工廠</mark>（如玩具煙火製造、火藥、石油精煉）<mark class='hl-exception'>禁止建築</mark>。",
-        mnemonic: "口訣：「準工業什麼都准，只有『火藥毒氣』不准進！」看到玩具煙火製造直接選它。",
+        mnemonic: "「準工業什麼都准，只有『火藥毒氣』不准進！」看到玩具煙火製造直接選它。",
         optionNotes: [
           "○ 可蓋：準工業地域允許飯店、旅館（工業地域與工業專用地域才禁止）。",
           "○ 可蓋：汽車修理廠在準工業地域不受面積限制皆可建築。",
@@ -1346,7 +1197,7 @@
         ],
         answer: 1,
         summary: "只要建築物確保了與斜線規定同等以上的採光與開放感，即<mark class='hl-principle'>天空率 ≧ 基準適合建築物之天空率</mark>，則<mark class='hl-exception'>不適用道路斜線制限</mark>（斜線可免除）。",
-        mnemonic: "口訣：「天空比標準開闊（天空率大於等於基準），道路斜線就放行！」",
+        mnemonic: "「天空比標準開闊（天空率大於等於基準），道路斜線就放行！」",
         optionNotes: [
           "× 錯誤：天空率通過後即可免除道路斜線限制，不需重複受限。",
           "○ 正確：天空率「以上（≧）」基準建築物時，不適用道路斜線制限。",
@@ -1367,7 +1218,7 @@
         ],
         answer: 3,
         summary: "RC 柱箍筋必須遵守<mark class='hl-principle'>帯筋比 0.2% 以上、一般間距 ≦ 15cm、柱頭柱腳 ≦ 10cm</mark>，且末端必須作<mark class='hl-principle'>135 度以上彎鉤</mark>深埋入核心混凝土，<mark class='hl-exception'>不可只做 90 度直角彎鉤</mark>（地震保護層剝落會直接彈開）。",
-        mnemonic: "口訣：「柱箍 0.2、15 10、135 度勾緊緊！」看到 90 度彎鉤一樣有效就是陷阱。",
+        mnemonic: "「柱箍 0.2、15 10、135 度勾緊緊！」看到 90 度彎鉤一樣有效就是陷阱。",
         optionNotes: [
           "○ 正確：法規規定 RC 柱帯筋比至少 0.2% 以上。",
           "○ 正確：一般區間箍筋間距上限為 15cm 且 ≦ 15d。",
@@ -1388,7 +1239,7 @@
         ],
         answer: 3,
         summary: "輪椅空間三大黃金數字：<mark class='hl-principle'>單向寬 90cm、雙向 180cm、迴轉直徑 150cm、室內坡度 1/12 以下</mark>。廁所門扇<mark class='hl-exception'>嚴禁使用內開門</mark>（萬一使用者在內跌倒會頂住門無法救援），應採用拉門（引戸）或外開門。",
-        mnemonic: "口訣：「單9雙18、轉圈150、坡度1/12、廁所用拉門！」",
+        mnemonic: "「單9雙18、轉圈150、坡度1/12、廁所用拉門！」",
         optionNotes: [
           "○ 正確：輪椅單行最小淨寬 90cm，雙向交會需 180cm。",
           "○ 正確：輪椅 360 度迴轉直徑基準為 150cm。",
@@ -1409,7 +1260,7 @@
         ],
         answer: 0,
         summary: "混凝土初期水分蒸發會導致強度不足與乾縮裂縫。標準濕潤養生天數：<mark class='hl-principle'>普通水泥 5 日以上、早強水泥 3 日以上</mark>、<mark class='hl-exception'>高爐／飛灰混合水泥水化較慢，反而要延長至 7 日以上</mark>。",
-        mnemonic: "口訣：「早三、普五、混合七！」數字隨水化速度變慢而遞增。",
+        mnemonic: "「早三、普五、混合七！」數字隨水化速度變慢而遞增。",
         optionNotes: [
           "○ 正確：普通波特蘭水泥濕潤養生標準為 5 日以上。",
           "× 錯誤：早強水泥仍需至少 3 日以上的濕潤養生。",
@@ -1584,12 +1435,10 @@
       try {
         localStorage.setItem("k_fallback_" + key, JSON.stringify(val));
         savedOK = true;
-      } catch (e) {
-        // Ignore quota error on localStorage if IDB succeeded
-      }
+      } catch (e) {}
 
       if (!savedOK) {
-        showToast("⚠️ 儲存空間受限！請改用 Safari 正常分頁開啟或先匯出備份");
+        showToast("保存に失敗しました");
         throw new Error("Storage failed");
       }
     }
@@ -1603,7 +1452,7 @@
       quizSubject: "ALL",
       wrongOnly: false,
       qIndex: 0,
-      qSubpage: "exp", // "exp" (01 考點解析) | "test" (02 實戰題目)
+      qSubpage: "exp", // "exp" (解説) | "test" (問題)
       qLang: "zh",     // "zh" | "ja"
       qPickedOption: null,
       vocabGroupFilter: "ALL",
@@ -1620,7 +1469,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove("show"), 2600);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
     function compressImage(file, maxWidth = 720, quality = 0.8) {
@@ -1671,16 +1520,15 @@
     }
 
     function renderQuiz() {
-      document.getElementById("stat-total-q").textContent = state.questions.length;
-      document.getElementById("stat-wrong-q").textContent = state.wrongIds.length;
+      document.getElementById("quiz-header-stat").textContent = `${state.questions.length}問 · 復習${state.wrongIds.length}`;
 
       const list = getFilteredQuestions();
       const container = document.getElementById("quiz-container");
       const langBtn = document.getElementById("btn-toggle-lang");
-      langBtn.textContent = state.qLang === "zh" ? "切日文原文" : "切人話白話";
+      langBtn.textContent = state.qLang === "zh" ? "原文" : "解説訳";
 
       if (list.length === 0) {
-        container.innerHTML = `<div class="empty-state">目前篩選條件下沒有題目。<br>可切換其他科目，或取消「只看錯題」。</div>`;
+        container.innerHTML = `<div class="empty-state">該当なし</div>`;
         return;
       }
 
@@ -1696,7 +1544,7 @@
           const isAns = idx === q.answer;
           return `
             <div class="opt-bd-item ${isAns ? "is-correct" : ""}">
-              <span class="opt-bd-mark">${idx + 1}.</span>
+              <span class="opt-bd-mark">${idx + 1}</span>
               <div>${txt}</div>
             </div>
           `;
@@ -1704,17 +1552,15 @@
 
         bodyHtml = `
           <div class="legend-bar">
-            <span><mark class="hl-principle">原則・必須・數字</mark></span>
-            <span><mark class="hl-exception">ただし例外・除外</mark></span>
+            <span><mark class="hl-principle">原則・数値</mark></span>
+            <span><mark class="hl-exception">ただし・例外</mark></span>
           </div>
-          <div class="exp-block">
-            <div class="exp-label">CORE TAKEAWAY / 核心結論</div>
-            <div class="exp-summary">${q.summary || ""}</div>
-          </div>
-          ${q.mnemonic ? `<div class="mnemonic-box"><strong>💡 防呆口訣：</strong>${q.mnemonic}</div>` : ""}
-          <div class="exp-label">OPTION BREAKDOWN / 四選項排雷拆解</div>
+          <div class="exp-label">結論</div>
+          <div class="exp-summary">${q.summary || ""}</div>
+          ${q.mnemonic ? `<div class="mnemonic-box"><span class="mnemonic-tag">語呂</span>${q.mnemonic}</div>` : ""}
+          <div class="exp-label">肢別</div>
           <div class="opt-breakdown-list">${notesHtml}</div>
-          <button class="go-test-btn" id="btn-go-test-page">進到實戰題目測驗 →</button>
+          <button class="go-test-btn" id="btn-go-test-page">問題へ →</button>
         `;
       } else {
         const stemText = state.qLang === "ja" && q.jaQuestion ? q.jaQuestion : q.zhQuestion;
@@ -1737,8 +1583,8 @@
           const gotIt = state.qPickedOption === q.answer;
           fbHtml = `
             <div class="q-feedback-bar">
-              <span>${gotIt ? "✅ 答對了！" : "❌ 答錯，已自動收入錯題清單"}</span>
-              <button class="mini-link-btn" id="btn-back-to-exp">回 01 看解析</button>
+              <span>${gotIt ? "正解" : "不正解"}</span>
+              <button class="quiet-link-btn" id="btn-back-to-exp">解説へ</button>
             </div>
           `;
         }
@@ -1753,27 +1599,18 @@
       container.innerHTML = `
         <div class="q-card">
           <div class="q-card-top">
-            <div class="q-badges">
-              <span class="tag-chip">${state.qIndex + 1} / ${list.length}</span>
-              <span class="tag-chip">${q.subject}</span>
-              ${isWrong ? `<span class="tag-chip tag-wrong">錯題待複習</span>` : ""}
-            </div>
+            <span class="q-meta-line">${state.qIndex + 1}/${list.length} · ${q.subject}${isWrong ? ` · <span class="q-meta-wrong">復習</span>` : ""}</span>
           </div>
 
           <div class="subpage-switch">
-            <button class="subpage-btn ${state.qSubpage === "exp" ? "active" : ""}" data-subpage="exp">01 考點解析</button>
-            <button class="subpage-btn ${state.qSubpage === "test" ? "active" : ""}" data-subpage="test">02 實戰題目</button>
+            <button class="subpage-btn ${state.qSubpage === "exp" ? "active" : ""}" data-subpage="exp">解説</button>
+            <button class="subpage-btn ${state.qSubpage === "test" ? "active" : ""}" data-subpage="test">問題</button>
           </div>
 
           ${bodyHtml}
 
           <div class="mastered-row">
-            <span style="font-size:11.5px;color:var(--text-sub);">${isWrong ? "讀透這題後可手動移出錯題" : "目前不在錯題清單中"}</span>
-            ${
-              isWrong
-                ? `<button class="mini-link-btn" id="btn-toggle-wrong-status">✓ 標記已掌握</button>`
-                : `<button class="mini-link-btn" id="btn-toggle-wrong-status">+ 加入錯題</button>`
-            }
+            <button class="quiet-link-btn" id="btn-toggle-wrong-status">${isWrong ? "復習解除" : "＋復習"}</button>
           </div>
         </div>
       `;
@@ -1818,10 +1655,10 @@
         toggleWrongBtn.onclick = async () => {
           if (state.wrongIds.includes(q.id)) {
             state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
-            showToast("已標記為掌握，移出錯題清單");
+            showToast("解除しました");
           } else {
             state.wrongIds.push(q.id);
-            showToast("已手動加入錯題清單");
+            showToast("追加しました");
           }
           await dbSet("wrongIds", state.wrongIds);
           renderQuiz();
@@ -1831,10 +1668,7 @@
 
     /* ==================== TAB 1: VISUAL ARCHIVE & VOCAB ==================== */
     function speakJapanese(text) {
-      if (!window.speechSynthesis) {
-        showToast("此裝置不支援語音朗讀");
-        return;
-      }
+      if (!window.speechSynthesis) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "ja-JP";
@@ -1844,8 +1678,7 @@
 
     function renderVocab() {
       const groups = [...new Set(state.vocab.map((v) => v.group || "未分類"))];
-      document.getElementById("stat-vocab-count").textContent = state.vocab.length;
-      document.getElementById("stat-group-count").textContent = groups.length;
+      document.getElementById("vocab-header-stat").textContent = `${state.vocab.length}語 · ${groups.length}分類`;
 
       const pillsEl = document.getElementById("vocab-group-pills");
       const allPills = ["ALL", ...groups];
@@ -1853,7 +1686,7 @@
         .map(
           (g) =>
             `<button class="pill ${state.vocabGroupFilter === g ? "active" : ""}" data-vgroup="${g}">${
-              g === "ALL" ? "全部大標" : g
+              g === "ALL" ? "すべて" : g
             }</button>`
         )
         .join("");
@@ -1881,7 +1714,7 @@
 
       const container = document.getElementById("vocab-container");
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-state">找不到符合的圖鑑或單字。<br>點擊右上角「+ 新增圖鑑」建立你的第一張卡片！</div>`;
+        container.innerHTML = `<div class="empty-state">該当なし</div>`;
         return;
       }
 
@@ -1906,18 +1739,14 @@
                   }
                 </div>
                 <div class="v-body">
-                  <div class="v-term-row">
-                    <div>
-                      <div class="v-term">${item.term}</div>
-                      ${item.kana ? `<div class="v-kana">${item.kana}</div>` : ""}
-                    </div>
-                    <button class="icon-btn" data-speak="${item.kana || item.term}" title="發音">🔊</button>
-                  </div>
+                  <div class="v-term">${item.term}</div>
+                  ${item.kana ? `<div class="v-kana">${item.kana}</div>` : ""}
                   <div class="v-meaning">${item.meaning}</div>
                   ${item.note ? `<div class="v-note">${item.note}</div>` : ""}
                   <div class="v-actions">
-                    <button class="icon-btn" data-edit-vocab="${item.id}">編輯</button>
-                    <button class="icon-btn" data-del-vocab="${item.id}" style="color:var(--err-fg);">刪除</button>
+                    <button class="micro-btn" data-speak="${item.kana || item.term}">音声</button>
+                    <button class="micro-btn" data-edit-vocab="${item.id}">編集</button>
+                    <button class="micro-btn" data-del-vocab="${item.id}">削除</button>
                   </div>
                 </div>
               </div>
@@ -1930,9 +1759,9 @@
               <div class="visual-group-head">
                 <div>
                   <span class="visual-group-title">${gName}</span>
-                  <span class="visual-group-sub">(${groupedMap[gName].length})</span>
+                  <span class="visual-group-sub">${groupedMap[gName].length}</span>
                 </div>
-                <button class="mini-link-btn" data-add-to-group="${gName}">＋ 加入此類</button>
+                <button class="quiet-link-btn" data-add-to-group="${gName}">＋追加</button>
               </div>
               <div class="visual-grid">${cards}</div>
             </div>
@@ -1969,11 +1798,11 @@
 
       container.querySelectorAll("[data-del-vocab]").forEach((btn) => {
         btn.onclick = async () => {
-          if (!confirm("確定要刪除這張圖鑑卡片嗎？")) return;
+          if (!confirm("削除しますか？")) return;
           state.vocab = state.vocab.filter((x) => x.id !== btn.dataset.delVocab);
           await dbSet("vocab", state.vocab);
           renderVocab();
-          showToast("已刪除圖鑑卡片");
+          showToast("削除しました");
         };
       });
     }
@@ -1981,8 +1810,7 @@
     /* ==================== TAB 2: EXAM NOTES ==================== */
     function renderNotes() {
       const trapCount = state.notes.filter((n) => n.isTrap).length;
-      document.getElementById("stat-notes-count").textContent = state.notes.length;
-      document.getElementById("stat-traps-count").textContent = trapCount;
+      document.getElementById("note-header-stat").textContent = `${state.notes.length}件 · 注意${trapCount}`;
 
       const kw = state.noteSearch.trim().toLowerCase();
       const filtered = state.notes
@@ -2000,7 +1828,7 @@
 
       const container = document.getElementById("notes-container");
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-state">尚無符合的考點筆記。<br>看到前輩分享的易錯提醒或口訣，點右上角「+ 新增筆記」存下來！</div>`;
+        container.innerHTML = `<div class="empty-state">該当なし</div>`;
         return;
       }
 
@@ -2009,23 +1837,15 @@
           (n) => `
           <div class="note-card ${n.isTrap ? "is-trap" : ""}">
             <div class="note-head">
-              <div>
-                <div class="q-badges">
-                  <span class="tag-chip">${n.subject}</span>
-                  ${n.isTrap ? `<span class="tag-chip tag-wrong">⚠️ 高頻陷阱</span>` : ""}
-                </div>
-                <h3 class="note-title">${n.title}</h3>
-              </div>
-              <button class="mini-link-btn" data-copy-note="${n.id}">複製</button>
+              <span class="note-meta">${n.subject}${n.isTrap ? " · 注意" : ""}</span>
+              <button class="micro-btn" data-copy-note="${n.id}">コピー</button>
             </div>
+            <h3 class="note-title">${n.title}</h3>
             <div class="note-body">${n.content}</div>
-            ${n.image ? `<img src="${n.image}" class="note-img" data-zoom-note="${n.id}" alt="筆記附圖" />` : ""}
+            ${n.image ? `<img src="${n.image}" class="note-img" data-zoom-note="${n.id}" alt="" />` : ""}
             <div class="note-foot">
-              <span style="font-size:11px;color:var(--text-muted);">考前速讀便利貼</span>
-              <div>
-                <button class="icon-btn" data-edit-note="${n.id}">編輯</button>
-                <button class="icon-btn" data-del-note="${n.id}" style="color:var(--err-fg);">刪除</button>
-              </div>
+              <button class="micro-btn" data-edit-note="${n.id}">編集</button>
+              <button class="micro-btn" data-del-note="${n.id}">削除</button>
             </div>
           </div>
         `
@@ -2037,7 +1857,7 @@
           const n = state.notes.find((x) => x.id === btn.dataset.copyNote);
           if (!n) return;
           navigator.clipboard?.writeText(`【${n.subject}】${n.title}\n${n.content}`);
-          showToast("已複製考點筆記內容");
+          showToast("コピーしました");
         };
       });
 
@@ -2057,11 +1877,11 @@
 
       container.querySelectorAll("[data-del-note]").forEach((btn) => {
         btn.onclick = async () => {
-          if (!confirm("確定要刪除這則考點筆記嗎？")) return;
+          if (!confirm("削除しますか？")) return;
           state.notes = state.notes.filter((x) => x.id !== btn.dataset.delNote);
           await dbSet("notes", state.notes);
           renderNotes();
-          showToast("已刪除筆記");
+          showToast("削除しました");
         };
       });
     }
@@ -2075,7 +1895,7 @@
     }
 
     function openVocabModal(item = null, presetGroup = "") {
-      document.getElementById("vocab-modal-title").textContent = item ? "編輯建築圖鑑" : "新增建築圖鑑 / 單字";
+      document.getElementById("vocab-modal-title").textContent = item ? "編集" : "追加";
       document.getElementById("v-edit-id").value = item ? item.id : "";
       document.getElementById("v-group").value = item ? item.group : presetGroup || "屋根";
       document.getElementById("v-term").value = item ? item.term : "";
@@ -2098,7 +1918,7 @@
     }
 
     function openNoteModal(item = null) {
-      document.getElementById("note-modal-title").textContent = item ? "編輯考點筆記" : "新增前輩考點筆記";
+      document.getElementById("note-modal-title").textContent = item ? "編集" : "追加";
       document.getElementById("n-edit-id").value = item ? item.id : "";
       document.getElementById("n-subject").value = item ? item.subject : "法規";
       document.getElementById("n-title").value = item ? item.title : "";
@@ -2132,7 +1952,7 @@
           btn.classList.add("active");
           document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
           document.getElementById("tab-" + tabIdx).classList.add("active");
-          document.getElementById("quiz-thumb-bar").style.display = tabIdx === "0" ? "flex" : "none";
+          document.getElementById("quiz-thumb-bar").style.display = tabIdx === "0" ? "grid" : "none";
           window.scrollTo({ top: 0, behavior: "smooth" });
         };
       });
@@ -2198,9 +2018,8 @@
           prev.src = state.tempVocabImg;
           prev.style.display = "block";
           document.getElementById("v-remove-img").style.display = "inline-block";
-          showToast("照片已壓縮載入");
         } catch (err) {
-          showToast("照片讀取失敗，請重試");
+          showToast("読込エラー");
         }
       };
 
@@ -2214,7 +2033,7 @@
         const term = document.getElementById("v-term").value.trim();
         const meaning = document.getElementById("v-meaning").value.trim();
         if (!term || !meaning) {
-          showToast("請至少填寫「詞彙」與「意思」");
+          showToast("用語と意味を入力してください");
           return;
         }
         const editId = document.getElementById("v-edit-id").value;
@@ -2238,7 +2057,7 @@
         await dbSet("vocab", state.vocab);
         document.getElementById("vocab-modal").classList.remove("open");
         renderVocab();
-        showToast("✅ 圖鑑卡片已永久儲存！");
+        showToast("保存しました");
       };
 
       // Note Events
@@ -2275,9 +2094,8 @@
           prev.src = state.tempNoteImg;
           prev.style.display = "block";
           document.getElementById("n-remove-img").style.display = "inline-block";
-          showToast("截圖已壓縮載入");
         } catch (err) {
-          showToast("圖片讀取失敗");
+          showToast("読込エラー");
         }
       };
 
@@ -2291,7 +2109,7 @@
         const title = document.getElementById("n-title").value.trim();
         const content = document.getElementById("n-content").value.trim();
         if (!title || !content) {
-          showToast("請填寫「考點標題」與「內容」");
+          showToast("タイトルと内容を入力してください");
           return;
         }
         const editId = document.getElementById("n-edit-id").value;
@@ -2314,7 +2132,7 @@
         await dbSet("notes", state.notes);
         document.getElementById("note-modal").classList.remove("open");
         renderNotes();
-        showToast("✅ 考點筆記已永久儲存！");
+        showToast("保存しました");
       };
 
       // Lightbox Close
@@ -2325,35 +2143,29 @@
       // Import & Backup Events
       document.getElementById("btn-copy-prompt").onclick = () => {
         navigator.clipboard?.writeText(AI_PROMPT_TEMPLATE);
-        showToast("📋 已複製 AI 轉題 Prompt！");
+        showToast("コピーしました");
       };
 
       async function handleJsonImport(replaceMode) {
         const raw = document.getElementById("json-import-input").value.trim();
-        if (!raw) {
-          showToast("請先貼上 JSON 內容");
-          return;
-        }
+        if (!raw) return;
         const startIdx = raw.indexOf("[");
         const endIdx = raw.lastIndexOf("]");
         if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) {
-          showToast("❌ 格式錯誤：找不到 [ ... ] 題庫陣列");
+          showToast("形式エラー");
           return;
         }
         try {
           const parsed = JSON.parse(raw.slice(startIdx, endIdx + 1));
-          if (!Array.isArray(parsed) || parsed.length === 0) {
-            showToast("❌ 陣列內沒有題目資料");
-            return;
-          }
+          if (!Array.isArray(parsed) || parsed.length === 0) return;
           const normalized = parsed.map((item, i) => ({
             id: item.id || `imp-${Date.now()}-${i}`,
             subject: ["計画", "事例", "法規", "構造", "施工"].includes(item.subject) ? item.subject : "法規",
-            zhQuestion: item.zhQuestion || item.question || "未命名題目",
+            zhQuestion: item.zhQuestion || item.question || "問題",
             jaQuestion: item.jaQuestion || "",
-            options: Array.isArray(item.options) ? item.options : ["選項1", "選項2", "選項3", "選項4"],
+            options: Array.isArray(item.options) ? item.options : ["1", "2", "3", "4"],
             answer: typeof item.answer === "number" ? item.answer : 0,
-            summary: item.summary || "請參考選項排雷拆解。",
+            summary: item.summary || "",
             mnemonic: item.mnemonic || "",
             optionNotes: Array.isArray(item.optionNotes) ? item.optionNotes : []
           }));
@@ -2368,15 +2180,15 @@
           state.qIndex = 0;
           state.qSubpage = "exp";
           renderQuiz();
-          showToast(`✅ 成功匯入 ${normalized.length} 題！`);
+          showToast(`${normalized.length}問を取り込みました`);
         } catch (err) {
-          showToast("❌ JSON 解析失敗：" + err.message);
+          showToast("JSONエラー");
         }
       }
 
       document.getElementById("btn-import-append").onclick = () => handleJsonImport(false);
       document.getElementById("btn-import-replace").onclick = () => {
-        if (confirm("確定要用新題庫覆蓋現有題庫嗎？")) handleJsonImport(true);
+        if (confirm("上書きしますか？")) handleJsonImport(true);
       };
 
       document.getElementById("btn-export-backup").onclick = () => {
@@ -2394,7 +2206,7 @@
         a.download = `kenchikushi-backup-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast("⬇️ 已下載完整備份檔");
+        showToast("書き出しました");
       };
 
       document.getElementById("btn-trigger-restore").onclick = () => document.getElementById("restore-file-input").click();
@@ -2416,9 +2228,9 @@
             renderQuiz();
             renderVocab();
             renderNotes();
-            showToast("✅ 備份資料已完整還原！");
+            showToast("復元しました");
           } catch (err) {
-            showToast("❌ 備份檔格式無效");
+            showToast("読込エラー");
           }
         };
         reader.readAsText(file);
