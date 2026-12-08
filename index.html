@@ -1038,8 +1038,8 @@
       <div class="filter-area">
         <div class="toolbar-row">
           <input type="text" id="vocab-search" class="search-input" placeholder="検索..." />
-          <button class="quiet-add-btn" id="btn-open-vocab-batch">＋ 一括</button>
-          <button class="quiet-add-btn" id="btn-open-vocab-modal">＋ 単体</button>
+          <button class="quiet-add-btn" id="btn-open-vocab-batch">＋ 固定入力</button>
+          <button class="quiet-add-btn" id="btn-open-vocab-modal">＋ 画像</button>
         </div>
         <div class="pill-row" id="vocab-group-pills"></div>
       </div>
@@ -1148,7 +1148,7 @@
     </nav>
   </div>
 
-  <!-- ==================== MODAL: VOCAB (BATCH + SINGLE) ==================== -->
+  <!-- ==================== MODAL: VOCAB (FIXED FORMAT + SEPARATE IMAGE) ==================== -->
   <div id="vocab-modal" class="modal-backdrop">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -1157,33 +1157,16 @@
       </div>
 
       <div class="modal-mode-tabs" id="vocab-mode-tabs">
-        <button type="button" class="modal-mode-btn active" data-vmode="batch">一括貼り付け</button>
-        <button type="button" class="modal-mode-btn" data-vmode="single">単体・画像あり</button>
+        <button type="button" class="modal-mode-btn active" data-vmode="batch">固定フォーマット一括</button>
+        <button type="button" class="modal-mode-btn" data-vmode="single">画像のみ追加・変更</button>
       </div>
 
-      <!-- Vocab Batch Pane -->
+      <!-- Vocab Fixed-Format Batch / Edit Pane -->
       <div id="vocab-batch-pane">
-        <div class="form-group">
-          <label class="form-label">大分類（まとめて登録するカテゴリー名）</label>
-          <input type="text" id="vb-group" class="form-input" list="group-suggestions" placeholder="例：防水、屋根、構造・配筋" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">リストをそのまま貼り付け（1行1語・ふりがな自動抽出）</label>
-          <textarea id="vb-raw" class="batch-textarea" placeholder="・防水層（ぼうすいそう）：防水層。&#10;・水勾配（みずこうばい）：排水坡度。&#10;・パラペット（ぱらぺっと）：女兒牆 / 屋頂周邊矮牆"></textarea>
-        </div>
-        <div class="batch-preview-box" id="vb-preview-box" style="display:none;">
-          <div class="batch-preview-head" id="vb-preview-count">0件</div>
-          <div id="vb-preview-list"></div>
-        </div>
-        <button class="go-test-btn" id="btn-save-vocab-batch">一括保存</button>
-      </div>
-
-      <!-- Vocab Single Pane -->
-      <div id="vocab-single-pane" style="display:none;">
         <input type="hidden" id="v-edit-id" />
         <div class="form-group">
-          <label class="form-label">分類（例：屋根、構造・配筋）</label>
-          <input type="text" id="v-group" class="form-input" list="group-suggestions" placeholder="屋根" />
+          <label class="form-label">デフォルト分類（行頭で分類を省略した場合に適用）</label>
+          <input type="text" id="vb-group" class="form-input" list="group-suggestions" placeholder="例：屋根、防水、構造・配筋" />
           <datalist id="group-suggestions">
             <option value="屋根"></option>
             <option value="防水"></option>
@@ -1194,37 +1177,33 @@
           </datalist>
         </div>
         <div class="form-group">
-          <label class="form-label">用語（日本語）*</label>
-          <input type="text" id="v-term" class="form-input" placeholder="切妻屋根" />
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label class="form-label" style="margin:0;">固定フォーマット貼り付け（1行1語）</label>
+            <button type="button" class="quiet-link-btn" id="btn-copy-vocab-template">書式コピー</button>
+          </div>
+          <textarea id="vb-raw" class="batch-textarea" placeholder="分類 | 用語 | ふりがな | 意味 | 中国語訳 | 解説メモ | 中国語メモ&#10;例：&#10;屋根 | 切妻屋根 | きりづまやね | 二方向に傾斜する切妻造の屋根 | 雙坡人字形屋頂 | 妻側に高窓を設けやすい | 兩側山牆利於設高窗&#10;・防水層（ぼうすいそう）：防水層。"></textarea>
+        </div>
+        <div class="batch-preview-box" id="vb-preview-box" style="display:none;">
+          <div class="batch-preview-head" id="vb-preview-count">0件</div>
+          <div id="vb-preview-list"></div>
+        </div>
+        <button class="go-test-btn" id="btn-save-vocab-batch">一括保存</button>
+      </div>
+
+      <!-- Vocab Separate Image Pane -->
+      <div id="vocab-single-pane" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">画像を紐づける単語を選択</label>
+          <select id="v-img-target-select" class="form-select"></select>
         </div>
         <div class="form-group">
-          <label class="form-label">ふりがな</label>
-          <input type="text" id="v-kana" class="form-input" placeholder="きりづまやね" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">意味（日本語）*</label>
-          <input type="text" id="v-meaning" class="form-input" placeholder="二方向に傾斜する切妻造の屋根" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">中国語訳（任意・小字表示）</label>
-          <input type="text" id="v-zh-meaning" class="form-input" placeholder="雙坡人字形屋頂" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">解説メモ（日本語）</label>
-          <textarea id="v-note" class="form-textarea" placeholder="構造や出題ポイント..."></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">中国語メモ（任意・小字表示）</label>
-          <textarea id="v-zh-note" class="form-textarea" placeholder="中文補充說明..."></textarea>
-        </div>
-        <div class="form-group">
-          <label class="form-label">画像</label>
+          <label class="form-label">画像（未設定ならカードに画像枠は表示されません）</label>
           <div class="upload-zone" id="v-upload-trigger">画像を選択</div>
           <input type="file" id="v-file-input" accept="image/*" style="display:none;" />
           <img id="v-img-preview" class="preview-img" alt="" />
-          <button type="button" id="v-remove-img" class="quiet-link-btn" style="display:none;margin-top:4px;">削除</button>
+          <button type="button" id="v-remove-img" class="quiet-link-btn" style="display:none;margin-top:4px;">画像を削除</button>
         </div>
-        <button class="go-test-btn" id="btn-save-vocab">保存</button>
+        <button class="go-test-btn" id="btn-save-vocab">画像を保存</button>
       </div>
     </div>
   </div>
@@ -1769,6 +1748,7 @@
         throw new Error("Storage failed");
       }
     }
+
     /* ==================== APP STATE ==================== */
     const state = {
       questions: [],
@@ -2021,6 +2001,24 @@
 
       return lines.map((line, i) => {
         let cleaned = line.replace(/^[・•\-\*\u2022\d+\.\)\]]+\s*/, "").trim();
+
+        // Fixed pipe format: 分類 | 用語 | ふりがな | 意味 | 中国語訳 | 解説メモ | 中国語メモ
+        if (cleaned.includes("|") || cleaned.includes("｜")) {
+          const parts = cleaned.split(/[|｜]/).map((s) => s.trim());
+          return {
+            id: `v-${Date.now()}-${i}`,
+            group: parts[0] || defaultGroup || "屋根",
+            term: parts[1] || "",
+            kana: parts[2] || "",
+            meaning: parts[3] || "—",
+            zhMeaning: parts[4] || "",
+            note: parts[5] || "",
+            zhNote: parts[6] || "",
+            image: ""
+          };
+        }
+
+        // Legacy fallback: ・用語（ふりがな）：意味 / メモ
         const sepMatch = cleaned.match(/[：:=＝\t]/);
         let left = cleaned;
         let right = "";
@@ -2039,14 +2037,14 @@
         right = right.replace(/[。．]+$/, "").trim();
         let meaning = right || "—";
         let note = "";
-        const noteSplit = right.split(/\s*[\/｜|]\s*/);
+        const noteSplit = right.split(/\s*[\/]\s*/);
         if (noteSplit.length > 1) {
           meaning = noteSplit[0].trim();
           note = noteSplit.slice(1).join(" / ").trim();
         }
         return {
           id: `v-${Date.now()}-${i}`,
-          group: defaultGroup || "防水",
+          group: defaultGroup || "屋根",
           term,
           kana,
           meaning,
@@ -2438,6 +2436,8 @@
       window.speechSynthesis.speak(utter);
     }
 
+
+
     function renderVocab() {
       const groups = [...new Set(state.vocab.map((v) => v.group || "未分類"))];
       document.getElementById("vocab-header-stat").textContent = `${state.vocab.length}語 · ${groups.length}分類`;
@@ -2495,13 +2495,11 @@
             .map(
               (item) => `
               <div class="v-card">
-                <div class="v-thumb-wrap" data-zoom-id="${item.id}">
-                  ${
-                    item.image
-                      ? `<img src="${item.image}" alt="${item.term}" />`
-                      : `<div class="v-no-img">${item.term}</div>`
-                  }
-                </div>
+                ${
+                  item.image
+                    ? `<div class="v-thumb-wrap" data-zoom-id="${item.id}"><img src="${item.image}" alt="${item.term}" /></div>`
+                    : ""
+                }
                 <div class="v-body">
                   <div class="v-term">${item.term}</div>
                   ${item.kana ? `<div class="v-kana">${item.kana}</div>` : ""}
@@ -2511,6 +2509,7 @@
                   ${item.zhNote ? `<span class="zh-sub">${item.zhNote}</span>` : ""}
                   <div class="v-actions">
                     <button class="micro-btn" data-speak="${item.kana || item.term}">音声</button>
+                    <button class="micro-btn" data-img-vocab="${item.id}">画像</button>
                     <button class="micro-btn" data-edit-vocab="${item.id}">編集</button>
                     <button class="micro-btn" data-del-vocab="${item.id}">削除</button>
                   </div>
@@ -2571,10 +2570,17 @@
         };
       });
 
+      container.querySelectorAll("[data-img-vocab]").forEach((btn) => {
+        btn.onclick = () => {
+          const item = state.vocab.find((x) => x.id === btn.dataset.imgVocab);
+          if (item) openVocabModal(item, "", "single");
+        };
+      });
+
       container.querySelectorAll("[data-edit-vocab]").forEach((btn) => {
         btn.onclick = () => {
           const item = state.vocab.find((x) => x.id === btn.dataset.editVocab);
-          if (item) openVocabModal(item, "", "single");
+          if (item) openVocabModal(item, "", "batch");
         };
       });
 
@@ -2701,9 +2707,21 @@
       document.getElementById("vocab-single-pane").style.display = mode === "single" ? "block" : "none";
     }
 
+    function formatVocabToFixedLine(item) {
+      return [
+        item.group || "屋根",
+        item.term || "",
+        item.kana || "",
+        item.meaning || "",
+        item.zhMeaning || "",
+        item.note || "",
+        item.zhNote || ""
+      ].join(" | ");
+    }
+
     function updateVocabBatchPreview() {
       const raw = document.getElementById("vb-raw").value;
-      const group = document.getElementById("vb-group").value.trim() || "防水";
+      const group = document.getElementById("vb-group").value.trim() || "屋根";
       const parsed = parseBatchVocab(raw, group);
       const box = document.getElementById("vb-preview-box");
       if (parsed.length === 0) {
@@ -2711,31 +2729,15 @@
         return;
       }
       box.style.display = "block";
-      document.getElementById("vb-preview-count").textContent = `${parsed.length}件を認識（分類：${group}）`;
+      document.getElementById("vb-preview-count").textContent = `${parsed.length}件を認識`;
       document.getElementById("vb-preview-list").innerHTML = parsed
-        .map((p) => `<div class="batch-preview-row"><strong>${p.term}</strong>${p.kana ? `（${p.kana}）` : ""}：${p.meaning}${p.note ? ` / ${p.note}` : ""}</div>`)
+        .map((p) => `<div class="batch-preview-row">[${p.group}] <strong>${p.term}</strong>${p.kana ? `（${p.kana}）` : ""}：${p.meaning}${p.zhMeaning ? ` / ${p.zhMeaning}` : ""}</div>`)
         .join("");
     }
 
-    function openVocabModal(item = null, presetGroup = "", mode = "batch") {
-      document.getElementById("vocab-modal-title").textContent = item ? "編集" : "図鑑・単語";
-      document.getElementById("vocab-mode-tabs").style.display = item ? "none" : "grid";
-      setVocabModalMode(item ? "single" : mode);
-
-      document.getElementById("vb-group").value = presetGroup || (state.vocabGroupFilter !== "ALL" ? state.vocabGroupFilter : "防水");
-      document.getElementById("vb-raw").value = "";
-      document.getElementById("vb-preview-box").style.display = "none";
-
-      document.getElementById("v-edit-id").value = item ? item.id : "";
-      document.getElementById("v-group").value = item ? item.group : (presetGroup || "屋根");
-      document.getElementById("v-term").value = item ? item.term : "";
-      document.getElementById("v-kana").value = item ? item.kana : "";
-      document.getElementById("v-meaning").value = item ? item.meaning : "";
-      document.getElementById("v-zh-meaning").value = item ? (item.zhMeaning || "") : "";
-      document.getElementById("v-note").value = item ? item.note : "";
-      document.getElementById("v-zh-note").value = item ? (item.zhNote || "") : "";
-      state.tempVocabImg = item ? item.image || "" : "";
-
+    function syncVocabImagePreviewForId(targetId) {
+      const target = state.vocab.find((x) => x.id === targetId);
+      state.tempVocabImg = target ? (target.image || "") : "";
       const prev = document.getElementById("v-img-preview");
       const remBtn = document.getElementById("v-remove-img");
       if (state.tempVocabImg) {
@@ -2746,6 +2748,31 @@
         prev.style.display = "none";
         remBtn.style.display = "none";
       }
+    }
+
+    function openVocabModal(item = null, presetGroup = "", mode = "batch") {
+      document.getElementById("vocab-modal-title").textContent = item ? "編集（固定フォーマット）" : "図鑑・単語";
+      document.getElementById("vocab-mode-tabs").style.display = item ? "none" : "grid";
+      setVocabModalMode(mode);
+
+      document.getElementById("v-edit-id").value = item ? item.id : "";
+      document.getElementById("vb-group").value = item ? (item.group || "屋根") : (presetGroup || (state.vocabGroupFilter !== "ALL" ? state.vocabGroupFilter : "屋根"));
+      document.getElementById("vb-raw").value = item ? formatVocabToFixedLine(item) : "";
+      if (item) {
+        updateVocabBatchPreview();
+      } else {
+        document.getElementById("vb-preview-box").style.display = "none";
+      }
+
+      const sel = document.getElementById("v-img-target-select");
+      if (sel) {
+        sel.innerHTML = state.vocab.length
+          ? state.vocab.map((v) => `<option value="${v.id}">[${v.group || "未分類"}] ${v.term}${v.image ? "（画像あり）" : ""}</option>`).join("")
+          : `<option value="">先に単語を登録してください</option>`;
+        if (item) sel.value = item.id;
+        syncVocabImagePreviewForId(sel.value);
+      }
+
       document.getElementById("vocab-modal").classList.add("open");
     }
 
@@ -2780,11 +2807,13 @@
       document.getElementById("note-mode-tabs").style.display = item ? "none" : "grid";
       setNoteModalMode(item ? "single" : mode);
 
+      // Reset batch fields
       document.getElementById("nb-subject").value = state.noteSubjectFilter !== "ALL" ? state.noteSubjectFilter : "法規";
       document.getElementById("nb-raw").value = "";
       document.getElementById("nb-is-trap").checked = false;
       document.getElementById("nb-preview-box").style.display = "none";
 
+      // Populate single fields
       document.getElementById("n-edit-id").value = item ? item.id : "";
       document.getElementById("n-subject").value = item ? item.subject : "法規";
       document.getElementById("n-title").value = item ? item.title : "";
@@ -2812,6 +2841,7 @@
       await initStorage();
       document.getElementById("ai-prompt-text").value = AI_PROMPT_TEMPLATE;
 
+      // Tab Switching
       document.querySelectorAll(".nav-item").forEach((btn) => {
         btn.onclick = () => {
           const tabIdx = btn.dataset.tab;
@@ -2827,6 +2857,7 @@
         };
       });
 
+      // Global Chinese Subtext Toggle
       document.getElementById("btn-toggle-zh").onclick = async function () {
         state.showZh = !state.showZh;
         document.body.classList.toggle("hide-zh", !state.showZh);
@@ -2834,6 +2865,7 @@
         await dbSet("showZh", state.showZh);
       };
 
+      // Quiz Subject Pills
       document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((btn) => {
         btn.onclick = () => {
           document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((p) => p.classList.remove("active"));
@@ -2863,6 +2895,7 @@
         renderQuiz();
       };
 
+      // Prev / Next Question
       document.getElementById("btn-prev-q").onclick = () => {
         stopSpeech();
         state.qIndex -= 1;
@@ -2879,6 +2912,7 @@
         renderQuiz();
       };
 
+      // Vocab Events
       document.getElementById("vocab-search").oninput = (e) => {
         state.vocabSearch = e.target.value;
         renderVocab();
@@ -2917,12 +2951,39 @@
         return { updatedCount, addedCount };
       }
 
+      document.getElementById("btn-copy-vocab-template").onclick = () => {
+        navigator.clipboard?.writeText("分類 | 用語 | ふりがな | 意味 | 中国語訳 | 解説メモ | 中国語メモ");
+        showToast("書式をコピーしました");
+      };
+
+      document.getElementById("v-img-target-select").onchange = (e) => {
+        syncVocabImagePreviewForId(e.target.value);
+      };
+
       document.getElementById("btn-save-vocab-batch").onclick = async () => {
         const raw = document.getElementById("vb-raw").value;
-        const group = document.getElementById("vb-group").value.trim() || "防水";
+        const group = document.getElementById("vb-group").value.trim() || "屋根";
+        const editId = document.getElementById("v-edit-id").value;
         const parsed = parseBatchVocab(raw, group);
         if (parsed.length === 0) {
-          showToast("リストを貼り付けてください");
+          showToast("固定フォーマットで入力してください");
+          return;
+        }
+        if (editId && parsed.length === 1) {
+          const idx = state.vocab.findIndex((x) => x.id === editId);
+          if (idx !== -1) {
+            state.vocab[idx] = {
+              ...state.vocab[idx],
+              ...parsed[0],
+              id: editId,
+              image: state.vocab[idx].image || ""
+            };
+          }
+          await dbSet("vocab", state.vocab);
+          pushCloudSnapshot(true);
+          document.getElementById("vocab-modal").classList.remove("open");
+          renderVocab();
+          showToast("更新しました");
           return;
         }
         const { updatedCount, addedCount } = upsertVocabList(parsed);
@@ -2955,39 +3016,25 @@
       };
 
       document.getElementById("btn-save-vocab").onclick = async () => {
-        const term = document.getElementById("v-term").value.trim();
-        const meaning = document.getElementById("v-meaning").value.trim();
-        if (!term || !meaning) {
-          showToast("用語と意味を入力してください");
+        const targetId = document.getElementById("v-img-target-select").value;
+        if (!targetId) {
+          showToast("先に単語を登録してください");
           return;
         }
-        const editId = document.getElementById("v-edit-id").value;
-        const entry = {
-          id: editId || "v-" + Date.now(),
-          group: document.getElementById("v-group").value.trim() || "屋根",
-          term,
-          kana: document.getElementById("v-kana").value.trim(),
-          meaning,
-          zhMeaning: document.getElementById("v-zh-meaning").value.trim(),
-          note: document.getElementById("v-note").value.trim(),
-          zhNote: document.getElementById("v-zh-note").value.trim(),
-          image: state.tempVocabImg
+        const idx = state.vocab.findIndex((x) => x.id === targetId);
+        if (idx === -1) return;
+        state.vocab[idx] = {
+          ...state.vocab[idx],
+          image: state.tempVocabImg || ""
         };
-
-        if (editId) {
-          const idx = state.vocab.findIndex((x) => x.id === editId);
-          if (idx !== -1) state.vocab[idx] = entry;
-        } else {
-          upsertVocabList([entry]);
-        }
-
         await dbSet("vocab", state.vocab);
         pushCloudSnapshot(true);
         document.getElementById("vocab-modal").classList.remove("open");
         renderVocab();
-        showToast("保存しました");
+        showToast(state.tempVocabImg ? "画像を保存しました" : "画像を削除しました");
       };
 
+      // Note Events
       document.querySelectorAll("#note-subject-pills .pill[data-nsub]").forEach((btn) => {
         btn.onclick = () => {
           document.querySelectorAll("#note-subject-pills .pill[data-nsub]").forEach((p) => p.classList.remove("active"));
@@ -3116,10 +3163,12 @@
         showToast("保存しました");
       };
 
+      // Lightbox Close
       document.getElementById("lightbox").onclick = () => {
         document.getElementById("lightbox").classList.remove("open");
       };
 
+      // Import & Backup Events
       document.getElementById("btn-copy-prompt").onclick = () => {
         navigator.clipboard?.writeText(AI_PROMPT_TEMPLATE);
         showToast("コピーしました");
@@ -3339,6 +3388,8 @@
       renderQuiz();
       renderVocab();
       renderNotes();
+
+      // Manual sync buttons are primary and never blocked by background locks
     });
   </script>
 </body>
