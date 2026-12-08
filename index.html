@@ -1104,7 +1104,7 @@
 
         <div class="box-card">
           <h3 class="box-title">3. Google ドライブ 自動同期</h3>
-          <p class="box-desc">自分のGoogleアカウントのGAS WebアプリURLを設定すると、追加・削除・復習の変更が自動同期されます。</p>
+          <p class="box-desc">GAS WebアプリURLと同期キーを設定し、「保存・同期」でDriveへ保存、「同期」でDriveから自動インポートします。</p>
           <div class="form-group" style="margin-bottom:8px;">
             <label class="form-label">GAS Webアプリ URL</label>
             <input type="text" id="gas-web-app-url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -1115,7 +1115,7 @@
           </div>
           <div class="btn-row" style="flex-wrap:wrap;">
             <button class="go-test-btn" style="flex:1 1 130px;min-width:120px;touch-action:manipulation;" id="btn-sync-save-key">保存・同期</button>
-            <button class="go-test-btn" style="flex:1 1 90px;min-width:84px;touch-action:manipulation;" id="btn-sync-pull">取得</button>
+            <button class="go-test-btn" style="flex:1 1 90px;min-width:84px;touch-action:manipulation;" id="btn-sync-pull">同期</button>
           </div>
           <div id="sync-status-line" style="margin-top:8px;font-size:10px;color:var(--chrome-muted);">未設定</div>
         </div>
@@ -1769,7 +1769,6 @@
         throw new Error("Storage failed");
       }
     }
-
     /* ==================== APP STATE ==================== */
     const state = {
       questions: [],
@@ -2021,10 +2020,7 @@
         .filter((l) => l.length > 0);
 
       return lines.map((line, i) => {
-        // Remove leading bullets like ・, -, *, •, 1.
         let cleaned = line.replace(/^[・•\-\*\u2022\d+\.\)\]]+\s*/, "").trim();
-
-        // Split on first colon or separator (：, :, ＝, =, tab)
         const sepMatch = cleaned.match(/[：:=＝\t]/);
         let left = cleaned;
         let right = "";
@@ -2033,8 +2029,6 @@
           left = cleaned.slice(0, idx).trim();
           right = cleaned.slice(idx + 1).trim();
         }
-
-        // Extract optional kana inside （...） or (...)
         let term = left;
         let kana = "";
         const kanaMatch = left.match(/^(.+?)[（\(]([^）\)]+)[）\)]\s*$/);
@@ -2042,8 +2036,6 @@
           term = kanaMatch[1].trim();
           kana = kanaMatch[2].trim();
         }
-
-        // Clean trailing Japanese period and split optional note by / or ｜
         right = right.replace(/[。．]+$/, "").trim();
         let meaning = right || "—";
         let note = "";
@@ -2052,7 +2044,6 @@
           meaning = noteSplit[0].trim();
           note = noteSplit.slice(1).join(" / ").trim();
         }
-
         return {
           id: `v-${Date.now()}-${i}`,
           group: defaultGroup || "防水",
@@ -2447,8 +2438,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-
-
     function renderVocab() {
       const groups = [...new Set(state.vocab.map((v) => v.group || "未分類"))];
       document.getElementById("vocab-header-stat").textContent = `${state.vocab.length}語 · ${groups.length}分類`;
@@ -2733,12 +2722,10 @@
       document.getElementById("vocab-mode-tabs").style.display = item ? "none" : "grid";
       setVocabModalMode(item ? "single" : mode);
 
-      // Reset batch fields
       document.getElementById("vb-group").value = presetGroup || (state.vocabGroupFilter !== "ALL" ? state.vocabGroupFilter : "防水");
       document.getElementById("vb-raw").value = "";
       document.getElementById("vb-preview-box").style.display = "none";
 
-      // Populate single fields
       document.getElementById("v-edit-id").value = item ? item.id : "";
       document.getElementById("v-group").value = item ? item.group : (presetGroup || "屋根");
       document.getElementById("v-term").value = item ? item.term : "";
@@ -2793,13 +2780,11 @@
       document.getElementById("note-mode-tabs").style.display = item ? "none" : "grid";
       setNoteModalMode(item ? "single" : mode);
 
-      // Reset batch fields
       document.getElementById("nb-subject").value = state.noteSubjectFilter !== "ALL" ? state.noteSubjectFilter : "法規";
       document.getElementById("nb-raw").value = "";
       document.getElementById("nb-is-trap").checked = false;
       document.getElementById("nb-preview-box").style.display = "none";
 
-      // Populate single fields
       document.getElementById("n-edit-id").value = item ? item.id : "";
       document.getElementById("n-subject").value = item ? item.subject : "法規";
       document.getElementById("n-title").value = item ? item.title : "";
@@ -2827,7 +2812,6 @@
       await initStorage();
       document.getElementById("ai-prompt-text").value = AI_PROMPT_TEMPLATE;
 
-      // Tab Switching
       document.querySelectorAll(".nav-item").forEach((btn) => {
         btn.onclick = () => {
           const tabIdx = btn.dataset.tab;
@@ -2843,7 +2827,6 @@
         };
       });
 
-      // Global Chinese Subtext Toggle
       document.getElementById("btn-toggle-zh").onclick = async function () {
         state.showZh = !state.showZh;
         document.body.classList.toggle("hide-zh", !state.showZh);
@@ -2851,7 +2834,6 @@
         await dbSet("showZh", state.showZh);
       };
 
-      // Quiz Subject Pills
       document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((btn) => {
         btn.onclick = () => {
           document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((p) => p.classList.remove("active"));
@@ -2881,7 +2863,6 @@
         renderQuiz();
       };
 
-      // Prev / Next Question
       document.getElementById("btn-prev-q").onclick = () => {
         stopSpeech();
         state.qIndex -= 1;
@@ -2898,7 +2879,6 @@
         renderQuiz();
       };
 
-      // Vocab Events
       document.getElementById("vocab-search").oninput = (e) => {
         state.vocabSearch = e.target.value;
         renderVocab();
@@ -3008,7 +2988,6 @@
         showToast("保存しました");
       };
 
-      // Note Events
       document.querySelectorAll("#note-subject-pills .pill[data-nsub]").forEach((btn) => {
         btn.onclick = () => {
           document.querySelectorAll("#note-subject-pills .pill[data-nsub]").forEach((p) => p.classList.remove("active"));
@@ -3137,12 +3116,10 @@
         showToast("保存しました");
       };
 
-      // Lightbox Close
       document.getElementById("lightbox").onclick = () => {
         document.getElementById("lightbox").classList.remove("open");
       };
 
-      // Import & Backup Events
       document.getElementById("btn-copy-prompt").onclick = () => {
         navigator.clipboard?.writeText(AI_PROMPT_TEMPLATE);
         showToast("コピーしました");
@@ -3353,8 +3330,8 @@
           showToast("URLと同期キーを入力してください");
           return;
         }
-        updateSyncStatusUi("取得中...");
-        showToast("最新データを取得中...");
+        updateSyncStatusUi("Driveから同期中...");
+        showToast("Googleドライブから同期中...");
         await pullCloudSnapshot(false, true);
       };
 
@@ -3362,8 +3339,6 @@
       renderQuiz();
       renderVocab();
       renderNotes();
-
-      // Manual sync buttons are primary and never blocked by background locks
     });
   </script>
 </body>
