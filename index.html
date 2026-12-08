@@ -1099,7 +1099,25 @@
         </div>
 
         <div class="box-card">
-          <h3 class="box-title">3. バックアップ・復元</h3>
+          <h3 class="box-title">3. Google Apps Script 自動同期</h3>
+          <p class="box-desc">自分のGoogleアカウントのGAS WebアプリURLを設定すると、追加・削除・復習の変更が自動同期されます。</p>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label">GAS Webアプリ URL</label>
+            <input type="text" id="gas-web-app-url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label">同期キー</label>
+            <input type="text" id="sync-room-key" class="form-input" placeholder="例：kenchikushi-sync-2026" />
+          </div>
+          <div class="btn-row">
+            <button class="go-test-btn" id="btn-sync-save-key">保存・今すぐ同期</button>
+            <button class="go-test-btn" style="flex:0.7;" id="btn-sync-pull">今すぐ取得</button>
+          </div>
+          <div id="sync-status-line" style="margin-top:8px;font-size:10px;color:var(--chrome-muted);">未設定</div>
+        </div>
+
+        <div class="box-card">
+          <h3 class="box-title">4. バックアップ・復元</h3>
           <p class="box-desc">画像を含む全データの書き出し・読み込み。</p>
           <div class="btn-row">
             <button class="go-test-btn" id="btn-export-backup">書き出し</button>
@@ -1767,8 +1785,150 @@
       trapOnly: false,
       noteSearch: "",
       tempVocabImg: "",
-      tempNoteImg: ""
+      tempNoteImg: "",
+      gasUrl: "",
+      syncKey: "",
+      localUpdatedAt: 0,
+      lastSyncedAt: "",
+      isSyncing: false
     };
+
+    function buildFullSnapshot() {
+      const now = Date.now();
+      state.localUpdatedAt = now;
+      return {
+        updatedAt: now,
+        exportedAt: new Date(now).toISOString(),
+        questions: state.questions,
+        wrongIds: state.wrongIds,
+        vocab: state.vocab,
+        notes: state.notes
+      };
+    }
+
+    async function applySnapshotData(data, persistLocal = true) {
+      if (!data || typeof data !== "object") return false;
+      let changed = false;
+      if (Array.isArray(data.questions)) {
+        state.questions = data.questions;
+        changed = true;
+      }
+      if (Array.isArray(data.wrongIds)) {
+        state.wrongIds = data.wrongIds;
+        changed = true;
+      }
+      if (Array.isArray(data.vocab)) {
+        state.vocab = data.vocab;
+        changed = true;
+      }
+      if (Array.isArray(data.notes)) {
+        state.notes = data.notes;
+        changed = true;
+      }
+      if (typeof data.updatedAt === "number" && data.updatedAt > 0) {
+        state.localUpdatedAt = data.updatedAt;
+      }
+      if (changed && persistLocal) {
+        await dbSet("questions", state.questions);
+        await dbSet("wrongIds", state.wrongIds);
+        await dbSet("vocab", state.vocab);
+        await dbSet("notes", state.notes);
+        await dbSet("localUpdatedAt", state.localUpdatedAt);
+      }
+      return changed;
+    }
+
+    function updateSyncStatusUi(text) {
+      const el = document.getElementById("sync-status-line");
+      if (el) el.textContent = text;
+    }
+
+    function hasGasConfig() {
+      return Boolean((state.gasUrl || "").trim() && (state.syncKey || "").trim());
+    }
+
+    async function pushCloudSnapshot(silent = true) {
+      const url = (state.gasUrl || "").trim();
+      const key = (state.syncKey || "").trim();
+      const nowTs = Date.now();
+      state.localUpdatedAt = nowTs;
+      await dbSet("localUpdatedAt", nowTs);
+      if (!url || !key || state.isSyncing) return;
+      state.isSyncing = true;
+      try {
+        const snapshot = buildFullSnapshot();
+        await dbSet("localUpdatedAt", snapshot.updatedAt);
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save",
+            key,
+            snapshot
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json && json.ok === false) throw new Error(json.error || "GAS error");
+        state.lastSyncedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+        await dbSet("lastSyncedAt", state.lastSyncedAt);
+        updateSyncStatusUi(`同期済み（${state.lastSyncedAt}）`);
+        if (!silent) showToast("Googleアカウントに同期しました");
+      } catch (err) {
+        updateSyncStatusUi("同期待機中（ローカル保存済み）");
+        if (!silent) showToast("同期失敗");
+      } finally {
+        state.isSyncing = false;
+      }
+    }
+
+    async function pullCloudSnapshot(silent = true, forceApply = false) {
+      const url = (state.gasUrl || "").trim();
+      const key = (state.syncKey || "").trim();
+      if (!url || !key || state.isSyncing) return false;
+      state.isSyncing = true;
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const endpoint = `${url}${sep}action=load&key=${encodeURIComponent(key)}&_t=${Date.now()}`;
+        const res = await fetch(endpoint, {
+          method: "GET",
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const remote = json && json.snapshot ? json.snapshot : json;
+        if (!remote || typeof remote !== "object") {
+          updateSyncStatusUi("未登録キー（初回保存待機）");
+          return false;
+        }
+        const remoteUpdatedAt = typeof remote.updatedAt === "number" ? remote.updatedAt : 0;
+        const localUpdatedAt = typeof state.localUpdatedAt === "number" ? state.localUpdatedAt : 0;
+
+        if (!forceApply && remoteUpdatedAt > 0 && localUpdatedAt > remoteUpdatedAt) {
+          await pushCloudSnapshot(true);
+          return true;
+        }
+
+        const applied = await applySnapshotData(remote, true);
+        if (applied) {
+          state.lastSyncedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+          await dbSet("lastSyncedAt", state.lastSyncedAt);
+          renderQuiz();
+          renderVocab();
+          renderNotes();
+          updateSyncStatusUi(`自動取得済み（${state.lastSyncedAt}）`);
+          if (!silent) showToast("最新データを取得しました");
+          return true;
+        }
+        return false;
+      } catch (err) {
+        updateSyncStatusUi("ローカル表示中");
+        if (!silent) showToast("取得できませんでした");
+        return false;
+      } finally {
+        state.isSyncing = false;
+      }
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -1815,6 +1975,15 @@
 
       document.body.classList.toggle("hide-zh", !state.showZh);
       document.getElementById("btn-toggle-zh").textContent = state.showZh ? "中訳 隠す" : "中訳 表示";
+
+      const savedGasUrl = await dbGet("gasUrl");
+      const savedSyncKey = await dbGet("syncKey");
+      const savedLocalUpdated = await dbGet("localUpdatedAt");
+      const savedLastSync = await dbGet("lastSyncedAt");
+      state.gasUrl = typeof savedGasUrl === "string" ? savedGasUrl : "";
+      state.syncKey = typeof savedSyncKey === "string" ? savedSyncKey : "";
+      state.localUpdatedAt = typeof savedLocalUpdated === "number" ? savedLocalUpdated : 0;
+      state.lastSyncedAt = typeof savedLastSync === "string" ? savedLastSync : "";
 
       if (!savedQ) await dbSet("questions", state.questions);
       if (!savedVocab) await dbSet("vocab", state.vocab);
@@ -2203,6 +2372,7 @@
           state.qSubpage = "conclusion";
           await dbSet("questions", state.questions);
           await dbSet("wrongIds", state.wrongIds);
+          pushCloudSnapshot(true);
           renderQuiz();
           showToast("削除しました");
         };
@@ -2219,6 +2389,7 @@
             showToast("追加しました");
           }
           await dbSet("wrongIds", state.wrongIds);
+          pushCloudSnapshot(true);
           renderQuiz();
         };
       }
@@ -2382,6 +2553,7 @@
           state.vocab = state.vocab.filter((x) => (x.group || "未分類") !== targetGroup);
           if (state.vocabGroupFilter === targetGroup) state.vocabGroupFilter = "ALL";
           await dbSet("vocab", state.vocab);
+          pushCloudSnapshot(true);
           renderVocab();
           showToast("分類を削除しました");
         };
@@ -2399,6 +2571,7 @@
           if (!confirm("削除しますか？")) return;
           state.vocab = state.vocab.filter((x) => x.id !== btn.dataset.delVocab);
           await dbSet("vocab", state.vocab);
+          pushCloudSnapshot(true);
           renderVocab();
           showToast("削除しました");
         };
@@ -2493,6 +2666,7 @@
           if (!confirm("削除しますか？")) return;
           state.notes = state.notes.filter((x) => x.id !== btn.dataset.delNote);
           await dbSet("notes", state.notes);
+          pushCloudSnapshot(true);
           renderNotes();
           showToast("削除しました");
         };
@@ -2750,6 +2924,7 @@
         }
         const { updatedCount, addedCount } = upsertVocabList(parsed);
         await dbSet("vocab", state.vocab);
+        pushCloudSnapshot(true);
         document.getElementById("vocab-modal").classList.remove("open");
         renderVocab();
         showToast(`追加${addedCount}・上書${updatedCount}`);
@@ -2804,6 +2979,7 @@
         }
 
         await dbSet("vocab", state.vocab);
+        pushCloudSnapshot(true);
         document.getElementById("vocab-modal").classList.remove("open");
         renderVocab();
         showToast("保存しました");
@@ -2878,6 +3054,7 @@
         }
         const { updatedCount, addedCount } = upsertNotesList(parsed);
         await dbSet("notes", state.notes);
+        pushCloudSnapshot(true);
         document.getElementById("note-modal").classList.remove("open");
         renderNotes();
         showToast(`追加${addedCount}・上書${updatedCount}`);
@@ -2931,6 +3108,7 @@
         }
 
         await dbSet("notes", state.notes);
+        pushCloudSnapshot(true);
         document.getElementById("note-modal").classList.remove("open");
         renderNotes();
         showToast("保存しました");
@@ -3038,6 +3216,7 @@
             });
           }
           await dbSet("questions", state.questions);
+          pushCloudSnapshot(true);
           document.getElementById("json-import-input").value = "";
           state.qIndex = 0;
           state.qSubpage = "conclusion";
@@ -3091,6 +3270,7 @@
             await dbSet("wrongIds", state.wrongIds);
             await dbSet("vocab", state.vocab);
             await dbSet("notes", state.notes);
+            pushCloudSnapshot(true);
             renderQuiz();
             renderVocab();
             renderNotes();
@@ -3102,10 +3282,64 @@
         reader.readAsText(file);
       };
 
+      const gasUrlInput = document.getElementById("gas-web-app-url");
+      const syncInput = document.getElementById("sync-room-key");
+      if (gasUrlInput) gasUrlInput.value = state.gasUrl;
+      if (syncInput) syncInput.value = state.syncKey;
+      if (hasGasConfig()) {
+        updateSyncStatusUi(state.lastSyncedAt ? `設定済み（最終${state.lastSyncedAt}）` : "設定済み・自動同期中");
+      }
+
+      document.getElementById("btn-sync-save-key").onclick = async () => {
+        const newUrl = (document.getElementById("gas-web-app-url").value || "").trim();
+        const newKey = (document.getElementById("sync-room-key").value || "").trim();
+        state.gasUrl = newUrl;
+        state.syncKey = newKey;
+        await dbSet("gasUrl", newUrl);
+        await dbSet("syncKey", newKey);
+        if (!newUrl || !newKey) {
+          updateSyncStatusUi("未設定");
+          showToast("URLと同期キーを入力してください");
+          return;
+        }
+        const pulled = await pullCloudSnapshot(false, false);
+        if (!pulled) {
+          await pushCloudSnapshot(false);
+        }
+      };
+
+      document.getElementById("btn-sync-pull").onclick = async () => {
+        const newUrl = (document.getElementById("gas-web-app-url").value || "").trim();
+        const newKey = (document.getElementById("sync-room-key").value || "").trim();
+        if (newUrl) {
+          state.gasUrl = newUrl;
+          await dbSet("gasUrl", newUrl);
+        }
+        if (newKey) {
+          state.syncKey = newKey;
+          await dbSet("syncKey", newKey);
+        }
+        if (!hasGasConfig()) {
+          showToast("URLと同期キーを入力してください");
+          return;
+        }
+        await pullCloudSnapshot(false, true);
+      };
+
       // Initial Render
       renderQuiz();
       renderVocab();
       renderNotes();
+
+      if (hasGasConfig()) {
+        pullCloudSnapshot(true, false);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && hasGasConfig()) {
+          pullCloudSnapshot(true, false);
+        }
+      });
     });
   </script>
 </body>
