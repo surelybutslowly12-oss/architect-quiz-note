@@ -747,8 +747,12 @@
 
     .btn-row {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-top: 8px;
+    }
+    .btn-row > button {
+      touch-action: manipulation;
     }
 
     /* Ultra-Quiet Bottom Navigation */
@@ -1109,9 +1113,9 @@
             <label class="form-label">同期キー</label>
             <input type="text" id="sync-room-key" class="form-input" placeholder="例：kenchikushi-sync-2026" />
           </div>
-          <div class="btn-row">
-            <button class="go-test-btn" id="btn-sync-save-key">保存・今すぐ同期</button>
-            <button class="go-test-btn" style="flex:0.7;" id="btn-sync-pull">今すぐ取得</button>
+          <div class="btn-row" style="flex-wrap:wrap;">
+            <button class="go-test-btn" style="flex:1 1 130px;min-width:120px;touch-action:manipulation;" id="btn-sync-save-key">保存・同期</button>
+            <button class="go-test-btn" style="flex:1 1 90px;min-width:84px;touch-action:manipulation;" id="btn-sync-pull">取得</button>
           </div>
           <div id="sync-status-line" style="margin-top:8px;font-size:10px;color:var(--chrome-muted);">未設定</div>
         </div>
