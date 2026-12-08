@@ -1858,18 +1858,51 @@
       try {
         const snapshot = buildFullSnapshot();
         await dbSet("localUpdatedAt", snapshot.updatedAt);
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "save",
-            key,
-            snapshot
-          })
+        const payloadStr = JSON.stringify({
+          action: "save",
+          key,
+          snapshot
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        if (json && json.ok === false) throw new Error(json.error || "GAS error");
+
+        // If payload is large or browser blocks CORS on POST redirect, use hidden form submit fallback
+        if (payloadStr.length > 180000) {
+          let iframe = document.getElementById("gas-sync-iframe");
+          if (!iframe) {
+            iframe = document.createElement("iframe");
+            iframe.id = "gas-sync-iframe";
+            iframe.name = "gas-sync-iframe";
+            iframe.style.display = "none";
+            document.body.appendChild(iframe);
+          }
+          const form = document.createElement("form");
+          form.method = "POST";
+          form.action = url;
+          form.target = "gas-sync-iframe";
+          form.style.display = "none";
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = "payload";
+          input.value = payloadStr;
+          form.appendChild(input);
+          document.body.appendChild(form);
+          form.submit();
+          form.remove();
+        } else {
+          const res = await fetch(url, {
+            method: "POST",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: payloadStr
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          let json = null;
+          try {
+            json = JSON.parse(text);
+          } catch (_) {}
+          if (json && json.ok === false) throw new Error(json.error || "GAS error");
+        }
+
         state.lastSyncedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
         await dbSet("lastSyncedAt", state.lastSyncedAt);
         updateSyncStatusUi(`同期済み（${state.lastSyncedAt}）`);
@@ -1892,6 +1925,7 @@
         const endpoint = `${url}${sep}action=load&key=${encodeURIComponent(key)}&_t=${Date.now()}`;
         const res = await fetch(endpoint, {
           method: "GET",
+          redirect: "follow",
           cache: "no-store"
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
