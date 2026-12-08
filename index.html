@@ -199,7 +199,7 @@
     /* Minimalist Subpage Switcher */
     .subpage-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       margin-bottom: 14px;
       border-bottom: 1px solid var(--hairline);
     }
@@ -1759,7 +1759,7 @@
       wrongOnly: false,
       quizSearch: "",
       qIndex: 0,
-      qSubpage: "exp", // "exp" (解説) | "test" (問題)
+      qSubpage: "conclusion", // "conclusion" (結論) | "test" (問題) | "special" (特別解説)
       qPickedOption: null,
       vocabGroupFilter: "ALL",
       vocabSearch: "",
@@ -1988,6 +1988,22 @@
       });
     }
 
+    function speakQuestionPack(q, subpage) {
+      if (!q) return;
+      if (subpage === "conclusion") {
+        speakJapanese(q.jaSummary || q.summary || "", 0.95);
+      } else if (subpage === "special") {
+        const mnem = q.jaMnemonic || q.mnemonic || "";
+        const notes = Array.isArray(q.jaOptionNotes) && q.jaOptionNotes.length ? q.jaOptionNotes : (q.optionNotes || []);
+        speakJapanese([mnem, ...notes].filter(Boolean).join("。"), 0.95);
+      } else {
+        const stem = q.jaQuestion || q.zhQuestion || "";
+        const opts = Array.isArray(q.jaOptions) && q.jaOptions.length ? q.jaOptions : (q.options || []);
+        const optLines = opts.map((o, idx) => `選択肢${idx + 1}、${o}`);
+        speakJapanese([stem, ...optLines].join("。"), 0.95);
+      }
+    }
+
     function renderQuiz() {
       document.getElementById("quiz-header-stat").textContent = `${state.questions.length}問 · 復習${state.wrongIds.length}`;
 
@@ -2006,12 +2022,24 @@
       const isWrong = state.wrongIds.includes(q.id);
 
       let bodyHtml = "";
-      if (state.qSubpage === "exp") {
+      if (state.qSubpage === "conclusion") {
         const jaSum = q.jaSummary || q.summary || "";
         const zhSum = q.zhSummary || "";
+
+        bodyHtml = `
+          <div class="legend-bar">
+            <span><mark class="hl-principle">原則・数値</mark></span>
+            <span><mark class="hl-exception">ただし・例外</mark></span>
+          </div>
+          <div class="exp-summary-box">
+            <div class="exp-summary-ja">${jaSum}</div>
+            ${zhSum ? `<span class="zh-sub">${zhSum}</span>` : ""}
+          </div>
+          <button class="go-test-btn" id="btn-go-test-page">問題へ →</button>
+        `;
+      } else if (state.qSubpage === "special") {
         const jaMnem = q.jaMnemonic || q.mnemonic || "";
         const zhMnem = q.zhMnemonic || "";
-
         const jaNotes = Array.isArray(q.jaOptionNotes) && q.jaOptionNotes.length ? q.jaOptionNotes : (q.optionNotes || []);
         const zhNotes = Array.isArray(q.zhOptionNotes) ? q.zhOptionNotes : [];
 
@@ -2034,20 +2062,14 @@
             <span><mark class="hl-principle">原則・数値</mark></span>
             <span><mark class="hl-exception">ただし・例外</mark></span>
           </div>
-          <div class="exp-label">結論</div>
-          <div class="exp-summary-box">
-            <div class="exp-summary-ja">${jaSum}</div>
-            ${zhSum ? `<span class="zh-sub">${zhSum}</span>` : ""}
-          </div>
           ${jaMnem ? `
             <div class="mnemonic-box">
               <div class="mnemonic-ja"><span class="mnemonic-tag">語呂</span>${jaMnem}</div>
               ${zhMnem ? `<span class="zh-sub">${zhMnem}</span>` : ""}
             </div>
           ` : ""}
-          <div class="exp-label">肢別解説</div>
-          <div class="opt-breakdown-list">${notesHtml}</div>
-          <button class="go-test-btn" id="btn-go-test-page">問題へ →</button>
+          <div class="opt-breakdown-list">${notesHtml || `<div class="empty-state" style="padding:16px 0;">解説なし</div>`}</div>
+          <button class="go-test-btn" id="btn-go-conclusion-page">← 結論へ</button>
         `;
       } else {
         const jaStem = q.jaQuestion || q.zhQuestion || "";
@@ -2079,7 +2101,7 @@
           fbHtml = `
             <div class="q-feedback-bar">
               <span>${gotIt ? "正解" : "不正解"}</span>
-              <button class="quiet-link-btn" id="btn-back-to-exp">解説へ</button>
+              <button class="quiet-link-btn" id="btn-to-special-exp">特別解説へ</button>
             </div>
           `;
         }
@@ -2101,12 +2123,14 @@
             <div style="display:flex;gap:8px;align-items:center;">
               <button class="quiet-link-btn" id="btn-read-q">読み上げ</button>
               <button class="quiet-link-btn" id="btn-stop-q">停止</button>
+              <button class="quiet-link-btn" id="btn-del-q">削除</button>
             </div>
           </div>
 
           <div class="subpage-switch">
-            <button class="subpage-btn ${state.qSubpage === "exp" ? "active" : ""}" data-subpage="exp">解説</button>
+            <button class="subpage-btn ${state.qSubpage === "conclusion" ? "active" : ""}" data-subpage="conclusion">結論</button>
             <button class="subpage-btn ${state.qSubpage === "test" ? "active" : ""}" data-subpage="test">問題</button>
+            <button class="subpage-btn ${state.qSubpage === "special" ? "active" : ""}" data-subpage="special">特別解説</button>
           </div>
 
           ${bodyHtml}
@@ -2132,10 +2156,18 @@
         };
       }
 
-      const backExpBtn = document.getElementById("btn-back-to-exp");
-      if (backExpBtn) {
-        backExpBtn.onclick = () => {
-          state.qSubpage = "exp";
+      const goConclusionBtn = document.getElementById("btn-go-conclusion-page");
+      if (goConclusionBtn) {
+        goConclusionBtn.onclick = () => {
+          state.qSubpage = "conclusion";
+          renderQuiz();
+        };
+      }
+
+      const toSpecialBtn = document.getElementById("btn-to-special-exp");
+      if (toSpecialBtn) {
+        toSpecialBtn.onclick = () => {
+          state.qSubpage = "special";
           renderQuiz();
         };
       }
@@ -2159,6 +2191,21 @@
       const stopQBtn = document.getElementById("btn-stop-q");
       if (stopQBtn) {
         stopQBtn.onclick = () => stopSpeech();
+      }
+      const delQBtn = document.getElementById("btn-del-q");
+      if (delQBtn) {
+        delQBtn.onclick = async () => {
+          if (!confirm("この問題を削除しますか？")) return;
+          stopSpeech();
+          state.questions = state.questions.filter((item) => item.id !== q.id);
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+          state.qPickedOption = null;
+          state.qSubpage = "conclusion";
+          await dbSet("questions", state.questions);
+          await dbSet("wrongIds", state.wrongIds);
+          renderQuiz();
+          showToast("削除しました");
+        };
       }
 
       const toggleWrongBtn = document.getElementById("btn-toggle-wrong-status");
@@ -2206,21 +2253,7 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function speakQuestionPack(q, subpage) {
-      if (!q) return;
-      if (subpage === "exp") {
-        const parts = [
-          q.jaSummary || q.summary || "",
-          q.jaMnemonic || q.mnemonic || ""
-        ].filter(Boolean);
-        speakJapanese(parts.join("。"), 0.95);
-      } else {
-        const stem = q.jaQuestion || q.zhQuestion || "";
-        const opts = Array.isArray(q.jaOptions) && q.jaOptions.length ? q.jaOptions : (q.options || []);
-        const optLines = opts.map((o, idx) => `選択肢${idx + 1}、${o}`);
-        speakJapanese([stem, ...optLines].join("。"), 0.95);
-      }
-    }
+
 
     function renderVocab() {
       const groups = [...new Set(state.vocab.map((v) => v.group || "未分類"))];
@@ -2628,7 +2661,7 @@
           btn.classList.add("active");
           state.quizSubject = btn.dataset.subj;
           state.qIndex = 0;
-          state.qSubpage = "exp";
+          state.qSubpage = "conclusion";
           state.qPickedOption = null;
           renderQuiz();
         };
@@ -2637,7 +2670,7 @@
       document.getElementById("quiz-search").oninput = (e) => {
         state.quizSearch = e.target.value;
         state.qIndex = 0;
-        state.qSubpage = "exp";
+        state.qSubpage = "conclusion";
         state.qPickedOption = null;
         renderQuiz();
       };
@@ -2646,7 +2679,7 @@
         state.wrongOnly = !state.wrongOnly;
         this.classList.toggle("active", state.wrongOnly);
         state.qIndex = 0;
-        state.qSubpage = "exp";
+        state.qSubpage = "conclusion";
         state.qPickedOption = null;
         renderQuiz();
       };
@@ -2655,7 +2688,7 @@
       document.getElementById("btn-prev-q").onclick = () => {
         stopSpeech();
         state.qIndex -= 1;
-        state.qSubpage = "exp";
+        state.qSubpage = "conclusion";
         state.qPickedOption = null;
         renderQuiz();
       };
@@ -2663,7 +2696,7 @@
       document.getElementById("btn-next-q").onclick = () => {
         stopSpeech();
         state.qIndex += 1;
-        state.qSubpage = "exp";
+        state.qSubpage = "conclusion";
         state.qPickedOption = null;
         renderQuiz();
       };
@@ -3007,7 +3040,7 @@
           await dbSet("questions", state.questions);
           document.getElementById("json-import-input").value = "";
           state.qIndex = 0;
-          state.qSubpage = "exp";
+          state.qSubpage = "conclusion";
           renderQuiz();
           showToast(`${normalized.length}問を取り込みました`);
         } catch (err) {
