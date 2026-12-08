@@ -1797,6 +1797,32 @@
       isSyncing: false
     };
 
+    function stripImagesForCloud(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map((item) => {
+        if (!item || typeof item !== "object") return item;
+        const copy = { ...item };
+        if ("image" in copy) copy.image = "";
+        return copy;
+      });
+    }
+
+    function mergePreservingLocalImages(incomingList, existingList) {
+      if (!Array.isArray(incomingList)) return existingList || [];
+      const existingMap = new Map();
+      (existingList || []).forEach((item) => {
+        if (item && item.id) existingMap.set(item.id, item);
+      });
+      return incomingList.map((item) => {
+        if (!item || typeof item !== "object") return item;
+        const prev = item.id ? existingMap.get(item.id) : null;
+        if (!item.image && prev && prev.image) {
+          return { ...item, image: prev.image };
+        }
+        return item;
+      });
+    }
+
     function buildFullSnapshot() {
       const now = Date.now();
       state.localUpdatedAt = now;
@@ -1805,8 +1831,8 @@
         exportedAt: new Date(now).toISOString(),
         questions: state.questions,
         wrongIds: state.wrongIds,
-        vocab: state.vocab,
-        notes: state.notes
+        vocab: stripImagesForCloud(state.vocab),
+        notes: stripImagesForCloud(state.notes)
       };
     }
 
@@ -1822,11 +1848,11 @@
         changed = true;
       }
       if (Array.isArray(data.vocab)) {
-        state.vocab = data.vocab;
+        state.vocab = mergePreservingLocalImages(data.vocab, state.vocab);
         changed = true;
       }
       if (Array.isArray(data.notes)) {
-        state.notes = data.notes;
+        state.notes = mergePreservingLocalImages(data.notes, state.notes);
         changed = true;
       }
       if (typeof data.updatedAt === "number" && data.updatedAt > 0) {
