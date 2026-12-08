@@ -1857,7 +1857,7 @@
       const nowTs = Date.now();
       state.localUpdatedAt = nowTs;
       await dbSet("localUpdatedAt", nowTs);
-      if (!url || !key || state.isSyncing) return;
+      if (!url || !key) return; if (state.isSyncing) { showToast("同期処理中です"); return; }
       state.isSyncing = true;
       try {
         const snapshot = buildFullSnapshot();
@@ -1922,7 +1922,7 @@
     async function pullCloudSnapshot(silent = true, forceApply = false) {
       const url = (state.gasUrl || "").trim();
       const key = (state.syncKey || "").trim();
-      if (!url || !key || state.isSyncing) return false;
+      if (!url || !key) return false; if (state.isSyncing) { showToast("同期処理中です"); return false; }
       state.isSyncing = true;
       try {
         const sep = url.includes("?") ? "&" : "?";
@@ -3329,17 +3329,24 @@
       }
 
       document.getElementById("btn-sync-save-key").onclick = async () => {
-        const newUrl = (document.getElementById("gas-web-app-url").value || "").trim();
-        const newKey = (document.getElementById("sync-room-key").value || "").trim();
+        const urlEl = document.getElementById("gas-web-app-url");
+        const keyEl = document.getElementById("sync-room-key");
+        const newUrl = (urlEl ? urlEl.value : "").trim();
+        const newKey = (keyEl ? keyEl.value : "").trim();
         state.gasUrl = newUrl;
         state.syncKey = newKey;
-        await dbSet("gasUrl", newUrl);
-        await dbSet("syncKey", newKey);
+        state.isSyncing = false;
+        try {
+          await dbSet("gasUrl", newUrl);
+          await dbSet("syncKey", newKey);
+        } catch (e) {}
         if (!newUrl || !newKey) {
           updateSyncStatusUi("未設定");
           showToast("URLと同期キーを入力してください");
           return;
         }
+        updateSyncStatusUi("同期中...");
+        showToast("同期処理を開始しました");
         const pulled = await pullCloudSnapshot(false, false);
         if (!pulled) {
           await pushCloudSnapshot(false);
@@ -3347,20 +3354,25 @@
       };
 
       document.getElementById("btn-sync-pull").onclick = async () => {
-        const newUrl = (document.getElementById("gas-web-app-url").value || "").trim();
-        const newKey = (document.getElementById("sync-room-key").value || "").trim();
+        const urlEl = document.getElementById("gas-web-app-url");
+        const keyEl = document.getElementById("sync-room-key");
+        const newUrl = (urlEl ? urlEl.value : "").trim();
+        const newKey = (keyEl ? keyEl.value : "").trim();
         if (newUrl) {
           state.gasUrl = newUrl;
-          await dbSet("gasUrl", newUrl);
+          try { await dbSet("gasUrl", newUrl); } catch (e) {}
         }
         if (newKey) {
           state.syncKey = newKey;
-          await dbSet("syncKey", newKey);
+          try { await dbSet("syncKey", newKey); } catch (e) {}
         }
+        state.isSyncing = false;
         if (!hasGasConfig()) {
           showToast("URLと同期キーを入力してください");
           return;
         }
+        updateSyncStatusUi("取得中...");
+        showToast("最新データを取得中...");
         await pullCloudSnapshot(false, true);
       };
 
