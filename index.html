@@ -1011,11 +1011,13 @@
         <div class="pill-row" id="quiz-subject-pills">
           <button class="pill active" data-subj="ALL">すべて</button>
           <button class="pill" data-subj="計画">計画</button>
-          <button class="pill" data-subj="事例">事例</button>
           <button class="pill" data-subj="法規">法規</button>
           <button class="pill" data-subj="構造">構造</button>
           <button class="pill" data-subj="施工">施工</button>
           <button class="pill" id="toggle-wrong-only">復習のみ</button>
+        </div>
+        <div class="toolbar-row" style="margin-top:8px;">
+          <input type="text" id="quiz-search" class="search-input" placeholder="問題を検索..." />
         </div>
       </div>
 
@@ -1755,6 +1757,7 @@
       showZh: true,
       quizSubject: "ALL",
       wrongOnly: false,
+      quizSearch: "",
       qIndex: 0,
       qSubpage: "exp", // "exp" (解説) | "test" (問題)
       qPickedOption: null,
@@ -1956,10 +1959,32 @@
 
     /* ==================== TAB 0: QUIZ RENDERING ==================== */
     function getFilteredQuestions() {
+      const kw = (state.quizSearch || "").trim().toLowerCase();
       return state.questions.filter((q) => {
         if (state.quizSubject !== "ALL" && q.subject !== state.quizSubject) return false;
         if (state.wrongOnly && !state.wrongIds.includes(q.id)) return false;
-        return true;
+        if (!kw) return true;
+        const jaOptStr = Array.isArray(q.jaOptions) ? q.jaOptions.join(" ") : (Array.isArray(q.options) ? q.options.join(" ") : "");
+        const zhOptStr = Array.isArray(q.zhOptions) ? q.zhOptions.join(" ") : "";
+        const jaNoteStr = Array.isArray(q.jaOptionNotes) ? q.jaOptionNotes.join(" ") : (Array.isArray(q.optionNotes) ? q.optionNotes.join(" ") : "");
+        const zhNoteStr = Array.isArray(q.zhOptionNotes) ? q.zhOptionNotes.join(" ") : "";
+        const haystack = [
+          q.subject || "",
+          q.jaQuestion || "",
+          q.zhQuestion || "",
+          q.question || "",
+          jaOptStr,
+          zhOptStr,
+          q.jaSummary || "",
+          q.zhSummary || "",
+          q.summary || "",
+          q.jaMnemonic || "",
+          q.zhMnemonic || "",
+          q.mnemonic || "",
+          jaNoteStr,
+          zhNoteStr
+        ].join(" ").toLowerCase();
+        return haystack.includes(kw);
       });
     }
 
@@ -2073,6 +2098,10 @@
         <div class="q-card">
           <div class="q-card-top">
             <span class="q-meta-line">${state.qIndex + 1}/${list.length} · ${q.subject}${isWrong ? ` · <span class="q-meta-wrong">復習</span>` : ""}</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="quiet-link-btn" id="btn-read-q">読み上げ</button>
+              <button class="quiet-link-btn" id="btn-stop-q">停止</button>
+            </div>
           </div>
 
           <div class="subpage-switch">
@@ -2123,6 +2152,15 @@
         };
       });
 
+      const readQBtn = document.getElementById("btn-read-q");
+      if (readQBtn) {
+        readQBtn.onclick = () => speakQuestionPack(q, state.qSubpage);
+      }
+      const stopQBtn = document.getElementById("btn-stop-q");
+      if (stopQBtn) {
+        stopQBtn.onclick = () => stopSpeech();
+      }
+
       const toggleWrongBtn = document.getElementById("btn-toggle-wrong-status");
       if (toggleWrongBtn) {
         toggleWrongBtn.onclick = async () => {
@@ -2139,14 +2177,49 @@
       }
     }
 
-    /* ==================== TAB 1: VISUAL ARCHIVE & VOCAB ==================== */
-    function speakJapanese(text) {
-      if (!window.speechSynthesis) return;
+    /* ==================== JAPANESE SPEECH SYNTHESIS (TTS) ==================== */
+    function stripHtmlForSpeech(htmlStr) {
+      return String(htmlStr || "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function stopSpeech() {
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakJapanese(text, rate = 0.95) {
+      const clean = stripHtmlForSpeech(text);
+      if (!clean) return;
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+        showToast("音声読み上げに非対応のブラウザです");
+        return;
+      }
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
+      const utter = new SpeechSynthesisUtterance(clean);
       utter.lang = "ja-JP";
-      utter.rate = 0.92;
+      utter.rate = rate;
       window.speechSynthesis.speak(utter);
+    }
+
+    function speakQuestionPack(q, subpage) {
+      if (!q) return;
+      if (subpage === "exp") {
+        const parts = [
+          q.jaSummary || q.summary || "",
+          q.jaMnemonic || q.mnemonic || ""
+        ].filter(Boolean);
+        speakJapanese(parts.join("。"), 0.95);
+      } else {
+        const stem = q.jaQuestion || q.zhQuestion || "";
+        const opts = Array.isArray(q.jaOptions) && q.jaOptions.length ? q.jaOptions : (q.options || []);
+        const optLines = opts.map((o, idx) => `選択肢${idx + 1}、${o}`);
+        speakJapanese([stem, ...optLines].join("。"), 0.95);
+      }
     }
 
     function renderVocab() {
@@ -2332,7 +2405,10 @@
           <div class="note-card ${n.isTrap ? "is-trap" : ""}">
             <div class="note-head">
               <span class="note-meta">${n.subject}${n.isTrap ? " · 注意" : ""}</span>
-              <button class="micro-btn" data-copy-note="${n.id}">コピー</button>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="micro-btn" data-read-note="${n.id}">読み上げ</button>
+                <button class="micro-btn" data-copy-note="${n.id}">コピー</button>
+              </div>
             </div>
             <h3 class="note-title">${n.title}</h3>
             ${n.zhTitle ? `<span class="zh-sub" style="margin-bottom:6px;">${n.zhTitle}</span>` : ""}
@@ -2347,6 +2423,14 @@
         `
         )
         .join("");
+
+      container.querySelectorAll("[data-read-note]").forEach((btn) => {
+        btn.onclick = () => {
+          const n = state.notes.find((x) => x.id === btn.dataset.readNote);
+          if (!n) return;
+          speakJapanese(`${n.title}。${n.content}`);
+        };
+      });
 
       container.querySelectorAll("[data-copy-note]").forEach((btn) => {
         btn.onclick = () => {
@@ -2524,6 +2608,7 @@
           const isQuiz = tabIdx === "0";
           document.getElementById("btn-prev-q").style.visibility = isQuiz ? "visible" : "hidden";
           document.getElementById("btn-next-q").style.visibility = isQuiz ? "visible" : "hidden";
+          stopSpeech();
           window.scrollTo({ top: 0, behavior: "smooth" });
         };
       });
@@ -2549,6 +2634,14 @@
         };
       });
 
+      document.getElementById("quiz-search").oninput = (e) => {
+        state.quizSearch = e.target.value;
+        state.qIndex = 0;
+        state.qSubpage = "exp";
+        state.qPickedOption = null;
+        renderQuiz();
+      };
+
       document.getElementById("toggle-wrong-only").onclick = function () {
         state.wrongOnly = !state.wrongOnly;
         this.classList.toggle("active", state.wrongOnly);
@@ -2560,6 +2653,7 @@
 
       // Prev / Next Question
       document.getElementById("btn-prev-q").onclick = () => {
+        stopSpeech();
         state.qIndex -= 1;
         state.qSubpage = "exp";
         state.qPickedOption = null;
@@ -2567,6 +2661,7 @@
       };
 
       document.getElementById("btn-next-q").onclick = () => {
+        stopSpeech();
         state.qIndex += 1;
         state.qSubpage = "exp";
         state.qPickedOption = null;
