@@ -1856,64 +1856,31 @@
       const key = (state.syncKey || "").trim();
       const nowTs = Date.now();
       state.localUpdatedAt = nowTs;
-      await dbSet("localUpdatedAt", nowTs);
-      if (!url || !key) return; if (state.isSyncing) { showToast("同期処理中です"); return; }
+      try { await dbSet("localUpdatedAt", nowTs); } catch (_) {}
+      if (!url || !key) return;
       state.isSyncing = true;
       try {
         const snapshot = buildFullSnapshot();
-        await dbSet("localUpdatedAt", snapshot.updatedAt);
         const payloadStr = JSON.stringify({
           action: "save",
           key,
           snapshot
         });
 
-        // If payload is large or browser blocks CORS on POST redirect, use hidden form submit fallback
-        if (payloadStr.length > 180000) {
-          let iframe = document.getElementById("gas-sync-iframe");
-          if (!iframe) {
-            iframe = document.createElement("iframe");
-            iframe.id = "gas-sync-iframe";
-            iframe.name = "gas-sync-iframe";
-            iframe.style.display = "none";
-            document.body.appendChild(iframe);
-          }
-          const form = document.createElement("form");
-          form.method = "POST";
-          form.action = url;
-          form.target = "gas-sync-iframe";
-          form.style.display = "none";
-          const input = document.createElement("input");
-          input.type = "hidden";
-          input.name = "payload";
-          input.value = payloadStr;
-          form.appendChild(input);
-          document.body.appendChild(form);
-          form.submit();
-          form.remove();
-        } else {
-          const res = await fetch(url, {
-            method: "POST",
-            redirect: "follow",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: payloadStr
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const text = await res.text();
-          let json = null;
-          try {
-            json = JSON.parse(text);
-          } catch (_) {}
-          if (json && json.ok === false) throw new Error(json.error || "GAS error");
-        }
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: payloadStr
+        });
 
         state.lastSyncedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
-        await dbSet("lastSyncedAt", state.lastSyncedAt);
-        updateSyncStatusUi(`同期済み（${state.lastSyncedAt}）`);
-        if (!silent) showToast("Googleアカウントに同期しました");
+        try { await dbSet("lastSyncedAt", state.lastSyncedAt); } catch (_) {}
+        updateSyncStatusUi(`同期送信済み（${state.lastSyncedAt}）`);
+        if (!silent) showToast("保存・同期しました");
       } catch (err) {
-        updateSyncStatusUi("同期待機中（ローカル保存済み）");
-        if (!silent) showToast("同期失敗");
+        updateSyncStatusUi("ローカル保存済み");
+        if (!silent) showToast("保存済み（同期待機）");
       } finally {
         state.isSyncing = false;
       }
@@ -1922,7 +1889,7 @@
     async function pullCloudSnapshot(silent = true, forceApply = false) {
       const url = (state.gasUrl || "").trim();
       const key = (state.syncKey || "").trim();
-      if (!url || !key) return false; if (state.isSyncing) { showToast("同期処理中です"); return false; }
+      if (!url || !key) return false;
       state.isSyncing = true;
       try {
         const sep = url.includes("?") ? "&" : "?";
@@ -1936,32 +1903,24 @@
         const json = await res.json();
         const remote = json && json.snapshot ? json.snapshot : json;
         if (!remote || typeof remote !== "object") {
-          updateSyncStatusUi("未登録キー（初回保存待機）");
+          updateSyncStatusUi("データなし（先に保存してください）");
           return false;
         }
-        const remoteUpdatedAt = typeof remote.updatedAt === "number" ? remote.updatedAt : 0;
-        const localUpdatedAt = typeof state.localUpdatedAt === "number" ? state.localUpdatedAt : 0;
-
-        if (!forceApply && remoteUpdatedAt > 0 && localUpdatedAt > remoteUpdatedAt) {
-          await pushCloudSnapshot(true);
-          return true;
-        }
-
         const applied = await applySnapshotData(remote, true);
         if (applied) {
           state.lastSyncedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
-          await dbSet("lastSyncedAt", state.lastSyncedAt);
+          try { await dbSet("lastSyncedAt", state.lastSyncedAt); } catch (_) {}
           renderQuiz();
           renderVocab();
           renderNotes();
-          updateSyncStatusUi(`自動取得済み（${state.lastSyncedAt}）`);
-          if (!silent) showToast("最新データを取得しました");
+          updateSyncStatusUi(`取得完了（${state.lastSyncedAt}）`);
+          if (!silent) showToast("データを取得しました");
           return true;
         }
         return false;
       } catch (err) {
-        updateSyncStatusUi("ローカル表示中");
-        if (!silent) showToast("取得できませんでした");
+        updateSyncStatusUi("取得失敗（GAS権限・URLを確認）");
+        if (!silent) showToast("取得失敗");
         return false;
       } finally {
         state.isSyncing = false;
@@ -3345,12 +3304,9 @@
           showToast("URLと同期キーを入力してください");
           return;
         }
-        updateSyncStatusUi("同期中...");
-        showToast("同期処理を開始しました");
-        const pulled = await pullCloudSnapshot(false, false);
-        if (!pulled) {
-          await pushCloudSnapshot(false);
-        }
+        updateSyncStatusUi("保存・送信中...");
+        showToast("保存・同期中...");
+        await pushCloudSnapshot(false);
       };
 
       document.getElementById("btn-sync-pull").onclick = async () => {
@@ -3381,15 +3337,7 @@
       renderVocab();
       renderNotes();
 
-      if (hasGasConfig()) {
-        pullCloudSnapshot(true, false);
-      }
-
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && hasGasConfig()) {
-          pullCloudSnapshot(true, false);
-        }
-      });
+      // Manual sync buttons are primary and never blocked by background locks
     });
   </script>
 </body>
