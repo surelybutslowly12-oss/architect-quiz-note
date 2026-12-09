@@ -1075,16 +1075,12 @@
     }
     .q-memo-box {
       margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--hairline-mid);
-      background: var(--warn-bg);
     }
     .q-memo-label {
-      font-size: 9.5px;
-      letter-spacing: 0.06em;
+      font-size: 10px;
+      letter-spacing: 0.04em;
       color: var(--chrome-muted);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1092,16 +1088,19 @@
     .q-memo-textarea {
       width: 100%;
       min-height: 68px;
-      border: 1px solid var(--hairline);
+      border: 1px solid var(--hairline-mid);
       background: var(--bg-white);
-      border-radius: var(--radius-sm);
-      padding: 7px 9px;
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
       font-size: 13px;
       line-height: 1.6;
       color: var(--ja-main);
       resize: vertical;
       outline: none;
       font-family: inherit;
+    }
+    .q-memo-textarea::placeholder {
+      color: var(--chrome-faint);
     }
   </style>
 </head>
@@ -2218,10 +2217,10 @@
           </div>
           <div class="q-memo-box">
             <div class="q-memo-label">
-              <span>MEMO</span>
-              <span id="q-memo-saved-hint" style="font-size:9.5px;color:var(--chrome-faint);">自動保存</span>
+              <span>メモ</span>
+              <span id="q-memo-saved-hint" style="font-size:9.5px;color:var(--chrome-faint);"></span>
             </div>
-            <textarea id="q-memo-input" class="q-memo-textarea" placeholder="個人メモ・補足・気付きを入力...">${memoVal.replace(/</g, "&lt;")}</textarea>
+            <textarea id="q-memo-input" class="q-memo-textarea" placeholder="メモを入力...">${memoVal.replace(/</g, "&lt;")}</textarea>
           </div>
           <div style="margin-top:10px;">
             <button class="go-test-btn" id="btn-go-test-page">問題へ →</button>
