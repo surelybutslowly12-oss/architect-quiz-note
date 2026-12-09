@@ -1103,7 +1103,7 @@
       color: var(--chrome-faint);
     }
 
-    /* Past Exam Catalog (目錄: 年份 → 領域＋題號範圍 → 題號) */
+    /* Past Exam Catalog (年度 → 領域＋題號範圍 → 題號) */
     .catalog-sheet {
       width: 100%;
       max-width: 440px;
@@ -1863,11 +1863,9 @@
     const AI_PROMPT_TEMPLATE = `以下の日本建築士試験の過去問・要点（画像またはテキスト）を、日本語主体＋中国語小字併記のJSON配列に変換してください（JSONのみ出力し、説明文は不要です）：
 [
   {
-    "subject": "計画",
+    "subject": "法規",
     "year": "令和8年",
-    "domain": "建築史",
     "questionNo": 1,
-    "topic": "日本の建築史",
     "jaQuestion": "日本語の過去問問題文",
     "zhQuestion": "繁体字中国語の問題文訳",
     "jaOptions": ["選択肢1（日本語）", "選択肢2（日本語）", "選択肢3（日本語）", "選択肢4（日本語）"],
@@ -2308,7 +2306,7 @@
     }
 
 
-    /* ==================== PAST EXAM CATALOG (年份 → 領域＋題號範圍 → 題號) ==================== */
+    /* ==================== PAST EXAM CATALOG (年度 → 領域＋題號範圍 → 題號) ==================== */
     const STANDARD_DOMAIN_RANGES = [
       { subject: "計画", domain: "建築史", min: 1, max: 2, rangeLabel: "No.1〜2" },
       { subject: "計画", domain: "環境工学", min: 3, max: 10, rangeLabel: "No.3〜10" },
@@ -2354,7 +2352,6 @@
     function inferShortTopic(q, qNo) {
       if (q.topic && String(q.topic).trim()) return String(q.topic).trim();
       const stem = String(q.jaQuestion || "").trim();
-      // Try extracting topic after "No.1 テーマ" or "次の記述..."
       const mHeaderTopic = stem.match(/^(?:[【\[]?(?:令和|平成|R|H)?\s*\d*年?\s*(?:学科[ⅠIⅡII12]+)?\s*)?(?:No\.?|問)\s*\d{1,3}[\s　:：]+([^\n。]{2,18})/);
       if (mHeaderTopic) return mHeaderTopic[1].trim();
       const mAbout = stem.match(/^([^、。]{2,16})に関する/);
@@ -2420,7 +2417,6 @@
       const currentList = getFilteredQuestions();
       const currentQ = currentList[state.qIndex] || null;
 
-      // Group all questions by Year -> Domain
       const byYear = {};
       state.questions.forEach((q) => {
         const meta = extractQuestionMeta(q);
@@ -2444,7 +2440,6 @@
       const activeYear = state.catalogYear;
       const yearItems = byYear[activeYear] || [];
 
-      // Group activeYear items by Domain
       const domainOrder = ["建築史", "環境工学", "各種建築物の計画", "建築設備", "計画", "事例", "法規", "構造", "施工"];
       const domainMap = {};
       yearItems.forEach((entry) => {
@@ -3581,9 +3576,7 @@
             id: item.id || `imp-${Date.now()}-${i}`,
             subject: ["計画", "事例", "法規", "構造", "施工"].includes(item.subject) ? item.subject : "法規",
             year: item.year ? String(item.year).trim() : "",
-            domain: item.domain || item.area || item.category || "",
             questionNo: item.questionNo !== undefined && item.questionNo !== null && item.questionNo !== "" ? item.questionNo : "",
-            topic: item.topic || item.theme || "",
             jaQuestion: item.jaQuestion || item.zhQuestion || item.question || "問題",
             zhQuestion: item.zhQuestion || "",
             jaOptions: Array.isArray(item.jaOptions) ? item.jaOptions : (Array.isArray(item.options) ? item.options : ["1", "2", "3", "4"]),
