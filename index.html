@@ -1123,10 +1123,9 @@
     }
     .cat-year-pills {
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 10px;
       margin-bottom: 12px;
       border-bottom: 1px solid var(--hairline);
     }
@@ -2318,10 +2317,12 @@
       let y = String(rawYear || "").trim();
       if (!y) return "";
       y = y.replace(/\s+/g, "");
+      if (/^(?:令和|R)(?:元|1)年?$/i.test(y)) return "令和1年";
       const mR = y.match(/^(?:令和|R)(\d+)(?:年)?$/i);
-      if (mR) return `令和${mR[1]}年`;
+      if (mR) return `令和${parseInt(mR[1], 10)}年`;
+      if (/^(?:平成|H)(?:元|1)年?$/i.test(y)) return "平成1年";
       const mH = y.match(/^(?:平成|H)(\d+)(?:年)?$/i);
-      if (mH) return `平成${mH[1]}年`;
+      if (mH) return `平成${parseInt(mH[1], 10)}年`;
       const mY = y.match(/^(20\d{2})(?:年)?$/);
       if (mY) return `${mY[1]}年`;
       return y;
@@ -2329,13 +2330,24 @@
 
     function parseYearFromString(str) {
       const s = String(str || "");
-      const mEra = s.match(/(?:令和|平成)\s*\d{1,2}\s*年?|(?:^|[^A-Za-z])(?:R|H)\s*\d{1,2}(?:年|(?![A-Za-z0-9]))/i);
+      const mEra = s.match(/(?:令和|平成)\s*(?:元|\d{1,2})\s*年?|(?:^|[^A-Za-z])(?:R|H)\s*(?:元|\d{1,2})(?:年|(?![A-Za-z0-9]))/i);
       if (mEra) {
         return normalizeYearLabel(mEra[0].replace(/^[^令和平成RHrh]+/, ""));
       }
       const mAdYear = s.match(/(?:^|[^0-9])(20(?:1[5-9]|2[0-9]))年/);
       if (mAdYear) return `${mAdYear[1]}年`;
       return "";
+    }
+
+    function yearSortRank(yr) {
+      if (yr === "年度未指定") return -999999;
+      const mR = yr.match(/^令和(\d+)年$/);
+      if (mR) return 10000 + parseInt(mR[1], 10);
+      const mH = yr.match(/^平成(\d+)年$/);
+      if (mH) return 5000 + parseInt(mH[1], 10);
+      const mY = yr.match(/^(20\d{2})年$/);
+      if (mY) return parseInt(mY[1], 10);
+      return -1000;
     }
 
     function inferDomainFromMeta(subject, numSort, explicitDomain) {
@@ -2424,11 +2436,7 @@
         byYear[meta.year].push({ q, meta });
       });
 
-      const years = Object.keys(byYear).sort((a, b) => {
-        if (a === "年度未指定") return 1;
-        if (b === "年度未指定") return -1;
-        return b.localeCompare(a, "ja", { numeric: true });
-      });
+      const years = Object.keys(byYear).sort((a, b) => yearSortRank(b) - yearSortRank(a));
 
       if (selectedYear && byYear[selectedYear]) {
         state.catalogYear = selectedYear;
