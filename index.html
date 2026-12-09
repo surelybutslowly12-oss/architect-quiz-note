@@ -357,4 +357,3440 @@
       padding: 10px 11px;
       display: flex;
       gap: 9px;
-      align-items: flex-start
+      align-items: flex-start;
+      cursor: pointer;
+    }
+
+    .q-opt-ja {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ja-body);
+    }
+
+    .q-opt-num {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 10.5px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-mid);
+      color: var(--chrome-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      margin-top: 2px;
+    }
+
+    .q-opt-btn.opt-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .q-opt-btn.opt-correct .q-opt-ja {
+      color: var(--ok-fg);
+    }
+
+    .q-opt-btn.opt-correct .q-opt-num {
+      border-color: var(--ok-fg);
+      color: var(--ok-fg);
+      font-weight: 600;
+    }
+
+    .q-opt-btn.opt-wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .q-opt-btn.opt-wrong .q-opt-ja {
+      color: var(--err-fg);
+    }
+
+    .q-opt-btn.opt-wrong .q-opt-num {
+      border-color: var(--err-fg);
+      color: var(--err-fg);
+      font-weight: 600;
+    }
+
+    .q-feedback-bar {
+      margin-top: 12px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--chrome-active);
+    }
+
+    .quiet-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--chrome-muted);
+      padding: 2px 4px;
+      font-size: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .quiet-link-btn:active {
+      color: var(--chrome-active);
+    }
+
+    .mastered-row {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Ultra-Compact Thumb Bar */
+    .thumb-bar {
+      position: fixed;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 38px;
+      background: var(--bg-white);
+      border-top: 1px solid var(--hairline);
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      align-items: center;
+      z-index: 30;
+    }
+
+    .thumb-btn {
+      border: none;
+      background: transparent;
+      color: var(--chrome-muted);
+      font-size: 11px;
+      font-weight: 400;
+      height: 100%;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .thumb-btn.lang-btn {
+      color: var(--chrome-active);
+      font-weight: 500;
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+    }
+
+    /* Visual Archive & Vocab (Tab 1) */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .search-input {
+      flex: 1;
+      border: 1px solid var(--hairline);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      font-size: 11.5px;
+      color: var(--ja-main);
+      outline: none;
+      min-width: 0;
+    }
+
+    .search-input::placeholder {
+      color: var(--chrome-faint);
+    }
+
+    .quiet-add-btn {
+      border: 1px solid var(--hairline);
+      background: var(--bg-white);
+      color: var(--chrome-active);
+      border-radius: var(--radius-md);
+      padding: 6px 9px;
+      font-size: 10.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .visual-group {
+      margin-top: 16px;
+    }
+
+    .visual-group:first-child {
+      margin-top: 4px;
+    }
+
+    .visual-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 10px;
+    }
+
+    .visual-group-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--chrome-active);
+    }
+
+    .visual-group-sub {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 9.5px;
+      color: var(--chrome-faint);
+      margin-left: 4px;
+    }
+
+    .visual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .v-card {
+      background: var(--bg-white);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .v-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--hairline);
+      position: relative;
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+
+    .v-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .v-no-img {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--chrome-muted);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .v-body {
+      padding: 9px 10px 8px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .v-term {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ja-main);
+    }
+
+    .v-kana {
+      font-size: 10px;
+      color: var(--chrome-muted);
+      margin-top: 1px;
+    }
+
+    .v-meaning {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ja-body);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .v-note {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ja-sub);
+      margin-top: 4px;
+      flex: 1;
+    }
+
+    .v-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 4px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .micro-btn {
+      border: none;
+      background: transparent;
+      color: var(--chrome-faint);
+      font-size: 9.5px;
+      padding: 1px 2px;
+      cursor: pointer;
+    }
+
+    .micro-btn:active {
+      color: var(--chrome-active);
+    }
+
+    /* Exam Notes (Tab 2) */
+    .note-card {
+      background: var(--bg-white);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      margin-bottom: 9px;
+    }
+
+    .note-card.is-trap {
+      border-left: 2px solid var(--chrome-active);
+    }
+
+    .note-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .note-meta {
+      font-size: 9.5px;
+      color: var(--chrome-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .note-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin: 0 0 6px 0;
+      color: var(--ja-main);
+    }
+
+    .note-body {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ja-body);
+      white-space: pre-line;
+    }
+
+    .note-img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      margin-top: 9px;
+      border: 1px solid var(--hairline);
+      cursor: zoom-in;
+    }
+
+    .note-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 5px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    /* Import & Backup (Tab 3) */
+    .box-card {
+      background: var(--bg-white);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+
+    .box-title {
+      font-size: 12px;
+      font-weight: 500;
+      margin: 0 0 4px 0;
+      color: var(--chrome-active);
+    }
+
+    .box-desc {
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--chrome-muted);
+      margin: 0 0 9px 0;
+    }
+
+    .code-textarea {
+      width: 100%;
+      min-height: 96px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ja-body);
+      resize: vertical;
+      outline: none;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-row > button {
+      touch-action: manipulation;
+    }
+
+    /* Ultra-Quiet Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 44px;
+      background: var(--bg-white);
+      border-top: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--chrome-faint);
+      font-size: 10.5px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--chrome-active);
+      font-weight: 500;
+    }
+
+    /* Modals & Batch Preview */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 43, 41, 0.25);
+      z-index: 60;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-white);
+      border-top: 1px solid var(--hairline);
+      border-radius: 14px 14px 0 0;
+      padding: 16px 20px 26px 20px;
+    }
+
+    .modal-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 12px;
+    }
+
+    .modal-mode-btn {
+      border: none;
+      border-bottom: 1.5px solid transparent;
+      background: transparent;
+      padding: 6px 2px;
+      margin-bottom: -1px;
+      font-size: 11px;
+      color: var(--chrome-muted);
+      cursor: pointer;
+    }
+
+    .modal-mode-btn.active {
+      color: var(--chrome-active);
+      border-bottom-color: var(--chrome-active);
+      font-weight: 500;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 10px;
+      color: var(--chrome-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      border: 1px solid var(--hairline-mid);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--ja-main);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .form-textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .batch-textarea {
+      width: 100%;
+      min-height: 150px;
+      border: 1px solid var(--hairline-mid);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ja-main);
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .batch-textarea::placeholder {
+      color: var(--chrome-faint);
+      font-size: 11.5px;
+    }
+
+    .batch-preview-box {
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    .batch-preview-head {
+      font-size: 10px;
+      color: var(--chrome-muted);
+      margin-bottom: 5px;
+    }
+
+    .batch-preview-row {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ja-body);
+      padding: 3px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .batch-preview-row:last-child {
+      border-bottom: none;
+    }
+
+    .upload-zone {
+      border: 1px dashed var(--hairline-mid);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      text-align: center;
+      background: var(--bg-white);
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--chrome-muted);
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 170px;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 23, 0.94);
+      z-index: 80;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 74dvh;
+      border-radius: 6px;
+      background: #FFF;
+    }
+
+    .lightbox-caption {
+      color: #FFFFFF;
+      text-align: center;
+      margin-top: 12px;
+      max-width: 380px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--bg-white);
+      color: var(--chrome-active);
+      border: 1px solid var(--hairline-mid);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--chrome-muted);
+      font-size: 11.5px;
+      line-height: 1.65;
+    }
+
+    /* iPad & Tablet App-Like Adaptive Layout */
+    @media (min-width: 768px) {
+      .app-shell {
+        max-width: 820px;
+        padding-bottom: calc(98px + env(safe-area-inset-bottom, 0px));
+      }
+      .thumb-bar {
+        max-width: 820px;
+        bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+        height: 40px;
+      }
+      .bottom-nav {
+        max-width: 820px;
+        height: calc(46px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      .ed-header {
+        padding: 18px 28px 8px 28px;
+      }
+      .ed-title {
+        font-size: 14px;
+      }
+      .filter-area {
+        padding: 4px 28px 0 28px;
+      }
+      .section-pad {
+        padding: 16px 28px 24px 28px;
+      }
+      .q-card {
+        padding: 20px 22px;
+      }
+      .exp-summary-ja, .q-stem-ja {
+        font-size: 16.5px;
+      }
+      .q-opt-ja {
+        font-size: 15px;
+      }
+      .visual-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      #notes-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        align-items: start;
+      }
+      #notes-container .note-card {
+        margin-bottom: 0;
+      }
+      #notes-container .empty-state {
+        grid-column: 1 / -1;
+      }
+      .modal-backdrop {
+        align-items: center;
+      }
+      .modal-sheet {
+        max-width: 560px;
+        border-radius: 14px;
+        border: 1px solid var(--hairline-mid);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .app-shell, .thumb-bar, .bottom-nav {
+        max-width: 960px;
+      }
+      .visual-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .q-memo-box {
+      margin-top: 12px;
+    }
+    .q-memo-label {
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--chrome-muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .q-memo-textarea {
+      width: 100%;
+      min-height: 68px;
+      border: 1px solid var(--hairline-mid);
+      background: var(--bg-white);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ja-main);
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+    .q-memo-textarea::placeholder {
+      color: var(--chrome-faint);
+    }
+
+    /* Past Exam Catalog (年度 → 領域＋題號範圍 → 題號) */
+    .catalog-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-white);
+      border-top: 1px solid var(--hairline);
+      border-radius: 14px 14px 0 0;
+      padding: 16px 20px 26px 20px;
+    }
+    @media (min-width: 768px) {
+      .catalog-sheet {
+        max-width: 760px;
+        border-radius: 14px;
+        border: 1px solid var(--hairline-mid);
+      }
+    }
+    .cat-year-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .cat-year-pills::-webkit-scrollbar {
+      display: none;
+    }
+    .cat-year-pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--hairline-mid);
+      background: var(--bg-white);
+      color: var(--chrome-active);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .cat-year-pill.active {
+      background: var(--chrome-active);
+      border-color: var(--chrome-active);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+    .cat-table {
+      border: 1px solid var(--hairline-mid);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-white);
+    }
+    .cat-row {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      border-bottom: 1px solid var(--hairline);
+    }
+    @media (min-width: 768px) {
+      .cat-row {
+        grid-template-columns: 168px 1fr;
+      }
+    }
+    .cat-row:last-child {
+      border-bottom: none;
+    }
+    .cat-domain-cell {
+      padding: 11px 12px;
+      border-right: 1px solid var(--hairline);
+      background: var(--warn-bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .cat-domain-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ja-main);
+      line-height: 1.4;
+    }
+    .cat-domain-range {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 10px;
+      color: var(--chrome-muted);
+      margin-top: 3px;
+    }
+    .cat-items-cell {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .cat-topic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-mid);
+      background: var(--bg-white);
+      color: var(--ja-body);
+      font-size: 11.5px;
+      cursor: pointer;
+      text-align: left;
+      max-width: 100%;
+    }
+    .cat-topic-pill.is-current {
+      border-color: var(--chrome-active);
+      background: var(--warn-bg);
+      font-weight: 600;
+    }
+    .cat-topic-pill.is-wrong {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+      color: var(--err-fg);
+    }
+    .cat-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--chrome-active);
+      color: #FFFFFF;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      flex: 0 0 auto;
+    }
+    .cat-topic-pill.is-wrong .cat-num-badge {
+      background: var(--err-fg);
+    }
+    .cat-topic-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 150px;
+    }
+    @media (min-width: 768px) {
+      .cat-topic-text {
+        max-width: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <!-- ==================== TAB 0: 過去問 ==================== -->
+    <section id="tab-0" class="tab-panel active">
+      <div class="ed-header">
+        <h1 class="ed-title">過去問</h1>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="quiet-add-btn" id="btn-open-quiz-catalog" style="padding:3px 9px;font-size:10.5px;">目錄</button>
+          <span class="ed-stat" id="quiz-header-stat">0問 · 復習0</span>
+        </div>
+      </div>
+
+      <div class="filter-area">
+        <div class="pill-row" id="quiz-subject-pills">
+          <button class="pill active" data-subj="ALL">すべて</button>
+          <button class="pill" data-subj="計画">計画</button>
+          <button class="pill" data-subj="法規">法規</button>
+          <button class="pill" data-subj="構造">構造</button>
+          <button class="pill" data-subj="施工">施工</button>
+          <button class="pill" id="toggle-wrong-only">復習のみ</button>
+        </div>
+        <div class="toolbar-row" style="margin-top:8px;">
+          <input type="text" id="quiz-search" class="search-input" placeholder="問題を検索..." />
+        </div>
+      </div>
+
+      <div class="section-pad" id="quiz-container"></div>
+    </section>
+
+    <!-- ==================== TAB 1: 図鑑・単語 ==================== -->
+    <section id="tab-1" class="tab-panel">
+      <div class="ed-header">
+        <h1 class="ed-title">図鑑・単語</h1>
+        <span class="ed-stat" id="vocab-header-stat">0語 · 0分類</span>
+      </div>
+
+      <div class="filter-area">
+        <div class="toolbar-row">
+          <input type="text" id="vocab-search" class="search-input" placeholder="検索..." />
+          <button class="quiet-add-btn" id="btn-open-vocab-modal">＋ 登録</button>
+        </div>
+        <div class="pill-row" id="vocab-group-pills"></div>
+      </div>
+
+      <div class="section-pad" id="vocab-container"></div>
+    </section>
+
+    <!-- ==================== TAB 2: 要点ノート ==================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="ed-header">
+        <h1 class="ed-title">要点ノート</h1>
+        <span class="ed-stat" id="note-header-stat">0件 · 注意0</span>
+      </div>
+
+      <div class="filter-area">
+        <div class="toolbar-row">
+          <input type="text" id="note-search" class="search-input" placeholder="検索..." />
+          <button class="quiet-add-btn" id="btn-open-note-modal">＋ 登録</button>
+        </div>
+        <div class="pill-row" id="note-subject-pills">
+          <button class="pill active" data-nsub="ALL">すべて</button>
+          <button class="pill" data-nsub="計画">計画</button>
+          <button class="pill" data-nsub="事例">事例</button>
+          <button class="pill" data-nsub="法規">法規</button>
+          <button class="pill" data-nsub="構造">構造</button>
+          <button class="pill" data-nsub="施工">施工</button>
+          <button class="pill" id="toggle-trap-only">注意のみ</button>
+        </div>
+      </div>
+
+      <div class="section-pad" id="notes-container"></div>
+    </section>
+
+    <!-- ==================== TAB 3: 取込・保存 ==================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="ed-header">
+        <h1 class="ed-title">取込・保存</h1>
+        <span class="ed-stat">IDB · OFFLINE</span>
+      </div>
+
+      <div class="section-pad">
+        <div class="box-card">
+          <h3 class="box-title">1. AI変換プロンプト</h3>
+          <p class="box-desc">過去問と一緒にAIへ送信し、日本語主体のJSONを生成します。</p>
+          <textarea id="ai-prompt-text" class="code-textarea" readonly></textarea>
+          <div class="btn-row">
+            <button class="go-test-btn" id="btn-copy-prompt">コピー</button>
+          </div>
+        </div>
+
+        <div class="box-card">
+          <h3 class="box-title">2. JSON取込</h3>
+          <p class="box-desc">生成された <code>[ ... ]</code> を貼り付けて保存します。</p>
+          <textarea id="json-import-input" class="code-textarea" placeholder='[ { "subject": "法規", ... } ]'></textarea>
+          <div id="json-import-error" style="display:none;margin-top:6px;padding:7px 9px;border-radius:6px;background:var(--err-bg);color:var(--err-fg);font-size:11px;line-height:1.45;"></div>
+          <div class="btn-row">
+            <button class="go-test-btn" style="flex:1;" id="btn-import-append">追加</button>
+            <button class="go-test-btn" style="flex:0.6;" id="btn-import-replace">上書き</button>
+          </div>
+        </div>
+
+        <div class="box-card">
+          <h3 class="box-title">3. Google ドライブ 自動同期</h3>
+          <p class="box-desc">GAS WebアプリURLと同期キーを設定し、「保存・同期」でDriveへ保存、「同期」でDriveから自動インポートします。</p>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label">GAS Webアプリ URL</label>
+            <input type="text" id="gas-web-app-url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label">同期キー</label>
+            <input type="text" id="sync-room-key" class="form-input" placeholder="例：kenchikushi-sync-2026" />
+          </div>
+          <div class="btn-row" style="flex-wrap:wrap;">
+            <button class="go-test-btn" style="flex:1 1 130px;min-width:120px;touch-action:manipulation;" id="btn-sync-save-key">保存・同期</button>
+            <button class="go-test-btn" style="flex:1 1 90px;min-width:84px;touch-action:manipulation;" id="btn-sync-pull">同期</button>
+          </div>
+          <div id="sync-status-line" style="margin-top:8px;font-size:10px;color:var(--chrome-muted);">未設定</div>
+        </div>
+
+        <div class="box-card">
+          <h3 class="box-title">4. バックアップ・復元</h3>
+          <p class="box-desc">画像を含む全データの書き出し・読み込み。</p>
+          <div class="btn-row">
+            <button class="go-test-btn" id="btn-export-backup">書き出し</button>
+            <button class="go-test-btn" id="btn-trigger-restore">復元</button>
+            <input type="file" id="restore-file-input" accept=".json" style="display:none;" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ultra-Compact Thumb Bar -->
+    <div class="thumb-bar" id="global-thumb-bar">
+      <button class="thumb-btn" id="btn-prev-q">← 前</button>
+      <button class="thumb-btn lang-btn" id="btn-toggle-zh">中訳 隠す</button>
+      <button class="thumb-btn" id="btn-next-q">次 →</button>
+    </div>
+
+    <!-- Ultra-Quiet Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="0">過去問</button>
+      <button class="nav-item" data-tab="1">図鑑・単語</button>
+      <button class="nav-item" data-tab="2">要点ノート</button>
+      <button class="nav-item" data-tab="3">取込・保存</button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: VOCAB (FIXED FORMAT + OPTIONAL IMAGE) ==================== -->
+  <div id="vocab-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:11.5px;color:var(--chrome-active);" id="vocab-modal-title">図鑑・単語 登録</span>
+        <button class="quiet-link-btn" style="font-size:14px;" id="close-vocab-modal">✕</button>
+      </div>
+
+      <input type="hidden" id="v-edit-id" />
+      <datalist id="group-suggestions">
+        <option value="屋根"></option>
+        <option value="防水"></option>
+        <option value="構造・配筋"></option>
+        <option value="事例・名作"></option>
+        <option value="計画・設備"></option>
+        <option value="施工・管理"></option>
+      </datalist>
+
+      <div class="form-group">
+        <label class="form-label">初期分類（行頭で省略時に適用）</label>
+        <input type="text" id="vb-group" class="form-input" list="group-suggestions" placeholder="例：屋根、防水、構造・配筋" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">固定フォーマット入力（1行1語・複数行一括対応）</label>
+        <div style="font-size:10px;color:var(--chrome-muted);margin-bottom:4px;">形式：分類 | 用語 | ふりがな | 意味 | 中国語訳 | 解説メモ | 中国語メモ</div>
+        <textarea id="vb-raw" class="batch-textarea" placeholder="屋根 | 切妻屋根 | きりづまやね | 二方向に傾斜する屋根 | 雙坡人字形屋頂 | 妻側に高窓を設けやすい | 兩側山牆利於採光通風&#10;防水 | パラペット | ぱらぺっと | 屋上周囲の立ち上がり壁 | 女兒牆 | 笠木・防水層の立ち上がり処理が重要 | 需注意壓頂與防水收頭"></textarea>
+      </div>
+
+      <div class="batch-preview-box" id="vb-preview-box" style="display:none;">
+        <div class="batch-preview-head" id="vb-preview-count">0件</div>
+        <div id="vb-preview-list"></div>
+      </div>
+
+      <div class="form-group" style="padding-top:6px;border-top:1px solid var(--hairline);">
+        <label class="form-label">画像（任意・必要な場合のみ追加／未選択なら画像枠なし）</label>
+        <div class="upload-zone" id="v-upload-trigger">画像を選択（任意）</div>
+        <input type="file" id="v-file-input" accept="image/*" style="display:none;" />
+        <img id="v-img-preview" class="preview-img" alt="" />
+        <button type="button" id="v-remove-img" class="quiet-link-btn" style="display:none;margin-top:4px;">画像を削除</button>
+      </div>
+
+      <button class="go-test-btn" id="btn-save-vocab-batch">保存</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NOTES (FIXED FORMAT + OPTIONAL IMAGE) ==================== -->
+  <div id="note-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:11.5px;color:var(--chrome-active);" id="note-modal-title">要点ノート 登録</span>
+        <button class="quiet-link-btn" style="font-size:14px;" id="close-note-modal">✕</button>
+      </div>
+
+      <input type="hidden" id="n-edit-id" />
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div>
+          <label class="form-label">初期科目（省略時に適用）</label>
+          <select id="nb-subject" class="form-select">
+            <option value="法規">法規</option>
+            <option value="構造">構造</option>
+            <option value="計画">計画</option>
+            <option value="事例">事例</option>
+            <option value="施工">施工</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;padding-bottom:6px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--chrome-active);cursor:pointer;">
+            <input type="checkbox" id="nb-is-trap" />
+            <span>「注意」として固定</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">固定フォーマット入力（1行1件・複数行一括対応）</label>
+        <div style="font-size:10px;color:var(--chrome-muted);margin-bottom:4px;">形式：科目 | 日本語タイトル | 中国語タイトル | 日本語内容 | 中国語訳 | 注意(1/0)</div>
+        <textarea id="nb-raw" class="batch-textarea" placeholder="法規 | 特定防火設備と防火設備 | 特定防火設備vs防火設備 | 面積区画・竪穴区画は1時間（特定防火設備）、延焼ラインは20分（防火設備） | 面積區劃用1小時，延燒線用20分鐘 | 1&#10;構造 | 柱の帯筋比 | 柱箍筋比規定 | 帯筋比0.2%以上、間隔15cm以下（柱頭柱脚10cm以下）、135度フック | 箍筋比0.2%以上，端部135度彎鉤 | 0"></textarea>
+      </div>
+
+      <div class="batch-preview-box" id="nb-preview-box" style="display:none;">
+        <div class="batch-preview-head" id="nb-preview-count">0件</div>
+        <div id="nb-preview-list"></div>
+      </div>
+
+      <div class="form-group" style="padding-top:6px;border-top:1px solid var(--hairline);">
+        <label class="form-label">画像（任意・必要な場合のみ追加／未選択なら画像枠なし）</label>
+        <div class="upload-zone" id="n-upload-trigger">画像を選択（任意）</div>
+        <input type="file" id="n-file-input" accept="image/*" style="display:none;" />
+        <img id="n-img-preview" class="preview-img" alt="" />
+        <button type="button" id="n-remove-img" class="quiet-link-btn" style="display:none;margin-top:4px;">画像を削除</button>
+      </div>
+
+      <button class="go-test-btn" id="btn-save-note-batch">保存</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL: PAST EXAM CATALOG (目錄) ==================== -->
+  <div id="catalog-modal" class="modal-backdrop">
+    <div class="catalog-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;font-weight:500;color:var(--chrome-active);">過去問 目錄</span>
+          <span id="catalog-total-stat" style="font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:10px;color:var(--chrome-muted);">0問</span>
+          <button class="quiet-add-btn" id="btn-backfill-catalog-meta" style="padding:2px 8px;font-size:10px;">欄位一鍵補齊</button>
+        </div>
+        <button class="quiet-link-btn" style="font-size:14px;" id="close-catalog-modal">✕</button>
+      </div>
+      <div style="font-size:10.5px;color:var(--chrome-muted);margin-bottom:10px;">
+        年度 → 領域（題號範圍）→ 題號・テーマ（タップで移動 · 赤枠は復習）
+      </div>
+      <div id="catalog-body"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox">
+    <img id="lightbox-img" src="" alt="" />
+    <div class="lightbox-caption">
+      <div id="lightbox-title" style="font-size:14px;font-weight:500;"></div>
+      <div id="lightbox-desc" style="font-size:12px;color:#D8D8D4;margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== SVG ARCHITECTURAL ILLUSTRATIONS ==================== */
+    function svgUri(svg) {
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg.trim());
+    }
+
+    const SVG_ROOF_KIRIZUMA = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <polygon points="120,62 48,120 192,120" stroke="#2B2B29" stroke-width="2" fill="#FFFFFF"/>
+      <rect x="66" y="120" width="108" height="66" stroke="#2B2B29" stroke-width="1.6" fill="#FFFFFF"/>
+      <line x1="120" y1="62" x2="120" y2="120" stroke="#C8C8C3" stroke-width="1" stroke-dasharray="3 3"/>
+    </svg>`);
+
+    const SVG_ROOF_YOSEMUNE = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <polygon points="84,70 156,70 200,120 40,120" stroke="#2B2B29" stroke-width="2" fill="#FFFFFF"/>
+      <line x1="84" y1="70" x2="66" y2="120" stroke="#2B2B29" stroke-width="1.5"/>
+      <line x1="156" y1="70" x2="174" y2="120" stroke="#2B2B29" stroke-width="1.5"/>
+      <rect x="66" y="120" width="108" height="66" stroke="#2B2B29" stroke-width="1.6" fill="#FFFFFF"/>
+    </svg>`);
+
+    const SVG_ROOF_KATANAGARE = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <line x1="44" y1="66" x2="196" y2="118" stroke="#2B2B29" stroke-width="2.4"/>
+      <polygon points="64,73 176,111 176,184 64,184" stroke="#2B2B29" stroke-width="1.6" fill="#FFFFFF"/>
+      <path d="M168 94 L190 102" stroke="#9D174D" stroke-width="1.8"/>
+    </svg>`);
+
+    const SVG_ROOF_ROKUYANE = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <rect x="56" y="80" width="128" height="11" stroke="#2B2B29" stroke-width="1.6" fill="#F8F8F6"/>
+      <rect x="62" y="91" width="116" height="94" stroke="#2B2B29" stroke-width="1.6" fill="#FFFFFF"/>
+      <line x1="62" y1="91" x2="178" y2="91" stroke="#1E40AF" stroke-width="1.8"/>
+    </svg>`);
+
+    const SVG_REBAR_HOOP = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <rect x="60" y="60" width="120" height="120" rx="6" stroke="#2B2B29" stroke-width="1.6" fill="#FFFFFF"/>
+      <rect x="76" y="76" width="88" height="88" rx="8" stroke="#9D174D" stroke-width="2"/>
+      <circle cx="84" cy="84" r="4.5" fill="#2B2B29"/>
+      <circle cx="156" cy="84" r="4.5" fill="#2B2B29"/>
+      <circle cx="84" cy="156" r="4.5" fill="#2B2B29"/>
+      <circle cx="156" cy="156" r="4.5" fill="#2B2B29"/>
+      <path d="M84 84 L99 99 M84 84 L95 103" stroke="#9D174D" stroke-width="1.8"/>
+    </svg>`);
+
+    const SVG_BEAM_MQ = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+      <rect width="240" height="240" fill="#FFFFFF"/>
+      <line x1="48" y1="78" x2="192" y2="78" stroke="#2B2B29" stroke-width="2"/>
+      <polygon points="48,78 42,89 54,89" stroke="#2B2B29" stroke-width="1.4" fill="#FFF"/>
+      <polygon points="192,78 186,89 198,89" stroke="#2B2B29" stroke-width="1.4" fill="#FFF"/>
+      <path d="M48 124 Q120 184 192 124" stroke="#1E40AF" stroke-width="2" fill="#E3F0FC"/>
+      <line x1="48" y1="124" x2="192" y2="124" stroke="#2B2B29" stroke-width="1.2"/>
+    </svg>`);
+
+    /* ==================== DEFAULT DATASETS ==================== */
+    const DEFAULT_QUESTIONS = [
+      {
+        id: "q-toshi-01",
+        subject: "法規",
+        jaQuestion: "都市計画法に基づく準工業地域内において、建築してはならない建築物は次のうちどれか。",
+        zhQuestion: "依都市計畫法規定，在「準工業地域」內，下列何者為不得建築之建築物？",
+        jaOptions: [
+          "ホテル又は旅館",
+          "床面積の合計が300㎡の自動車修理工場",
+          "火薬類取締法の火薬類を使用して玩具煙火を製造する工場",
+          "ボウリング場及びスケート場"
+        ],
+        zhOptions: [
+          "飯店或旅館",
+          "總樓地板面積 300㎡ 之汽車修理廠",
+          "使用火藥類製造玩具煙火之工廠",
+          "保齡球館及滑冰場"
+        ],
+        answer: 2,
+        jaSummary: "準工業地域では、ホテル・自動車修理工場・ボウリング場等は建築できる。<mark class='hl-exception'>ただし、火薬類・石油類等の危険物の貯蔵・処理量が大きい工場（玩具煙火製造工場など）</mark>は<mark class='hl-principle'>建築してはならない</mark>。",
+        zhSummary: "準工業地域允許旅館、汽車修理廠、保齡球館；但製造玩具煙火等使用火藥的危險工廠嚴格禁止建築。",
+        jaMnemonic: "準工業は何でもOK、ただし「火薬・毒ガス系工場」だけはNG。",
+        zhMnemonic: "口訣：準工業什麼都准，只有『火藥毒氣』不准進！",
+        jaOptionNotes: [
+          "○ 建築可：ホテル・旅館は準工業地域で建築可能（工業地域・工業専用地域は不可）。",
+          "○ 建築可：自動車修理工場は準工業地域では面積制限なく建築可能。",
+          "× 建築不可（正答）：玩具煙火製造工場は危険性が大きいため準工業地域でも禁止。",
+          "○ 建築可：ボウリング場・劇場・映画館等は準工業地域で建築可能。"
+        ],
+        zhOptionNotes: [
+          "可蓋：飯店旅館在準工業地域可建（工業地域與工業專用地域才禁止）。",
+          "可蓋：汽車修理廠在準工業地域不受面積限制。",
+          "禁止（正解）：製造玩具煙火屬危險性大工廠，準工業地域嚴格禁止。",
+          "可蓋：保齡球館、電影院等運動娛樂設施皆可設置。"
+        ]
+      },
+      {
+        id: "q-kijun-02",
+        subject: "法規",
+        jaQuestion: "建築基準法における道路斜線制限及び天空率に関する次の記述のうち、正しいものはどれか。",
+        zhQuestion: "關於建築基準法中之「道路斜線限制」與「天空率」，下列敘述何者正確？",
+        jaOptions: [
+          "天空率が適合建築物の天空率より大きくても、道路斜線制限の高さ限度を満たす必要がある",
+          "建築物の各部分の天空率が、基準適合建築物の天空率以上である場合、道路斜線制限は適用されない",
+          "天空率による緩和は商業地域に限り適用され、住居系用途地域では適用されない",
+          "天空率の算定において、屋上の階段室や昇降機塔は投影面積に算入しない"
+        ],
+        zhOptions: [
+          "即使建築物天空率大於基準建築物，仍須同時滿足道路斜線高度限制",
+          "當建築物各部分天空率在基準適合建築物之天空率「以上」時，不適用道路斜線制限",
+          "天空率緩和僅適用於商業地域，住宅區一概不適用",
+          "計算天空率時，屋頂樓梯間與電梯機房不計入投影面積"
+        ],
+        answer: 1,
+        jaSummary: "建築物の各部分の天空率が、道路斜線制限に適合する基準建築物の天空率<mark class='hl-principle'>以上である場合</mark>は、<mark class='hl-exception'>道路斜線制限は適用されない</mark>（全用途地域で適用可）。",
+        zhSummary: "只要建築物各部分天空率「不小於（以上）」基準適合建築物，即不適用道路斜線限制（所有用途地域皆可適用）。",
+        jaMnemonic: "天空率が基準「以上（≧）」なら、道路斜線制限は不適用。",
+        zhMnemonic: "口訣：天空比標準開闊（天空率大於等於基準），道路斜線就放行！",
+        jaOptionNotes: [
+          "× 誤り：天空率の基準を満たせば道路斜線制限そのものが適用除外となる。",
+          "○ 正しい（正答）：天空率が適合建築物の天空率「以上」であれば適用されない。",
+          "× 誤り：天空率制度はすべての用途地域で適用可能である。",
+          "× 誤り：天空率算定時は、階段室等の屋上突出物も建築物として算入する。"
+        ],
+        zhOptionNotes: [
+          "錯誤：天空率通過後即可免除道路斜線限制，不需重複受限。",
+          "正確（正解）：天空率「以上（≧）」基準建築物時，不適用道路斜線制限。",
+          "錯誤：天空率制度適用於所有用途地域，並非僅限商業地域。",
+          "錯誤：計算天空率時，屋頂突出物仍須計入建築物投影。"
+        ]
+      },
+      {
+        id: "q-kouzou-03",
+        subject: "構造",
+        jaQuestion: "鉄筋コンクリート造の柱における帯筋の配筋に関する次の記述のうち、最も不適当なものはどれか。",
+        zhQuestion: "關於鋼筋混凝土造（RC）柱之「帯筋（箍筋）」配筋規定，下列敘述何者最不適當？",
+        jaOptions: [
+          "柱の帯筋比は、0.2%以上としなければならない",
+          "一般部分の帯筋間隔は、15cm以下で、かつ、最も細い主筋の径の15倍以下とする",
+          "柱頭及び柱脚部分は、せん断力が集中するため帯筋間隔を10cm以下とする",
+          "帯筋端部のフックを90度折り曲げとした場合、135度フックと同等の拘束効果が得られる"
+        ],
+        zhOptions: [
+          "柱的箍筋比（帯筋比）必須在 0.2% 以上",
+          "一般區間之箍筋間距應在 15cm 以下，且不超過最細主筋徑之 15 倍",
+          "柱頭及柱腳部分因剪力集中，箍筋間距應縮小至 10cm 以下",
+          "箍筋末端彎鉤採 90 度彎折時，與 135 度彎鉤具有同等束制效果"
+        ],
+        answer: 3,
+        jaSummary: "RC柱の帯筋は、<mark class='hl-principle'>帯筋比0.2%以上、間隔15cm以下（柱頭・柱脚は10cm以下）</mark>とし、末端は<mark class='hl-principle'>135度以上のフック</mark>を設ける。<mark class='hl-exception'>90度フックはかぶりコンクリート剥落時に開くため不可</mark>。",
+        zhSummary: "RC 柱箍筋比需 0.2% 以上、間距 15cm 以下（柱頭柱腳 10cm 以下），且末端必須做 135 度以上彎鉤（不可用 90 度彎鉤）。",
+        jaMnemonic: "帯筋は「0.2%・15cm・柱頭柱脚10cm・135度フック」。",
+        zhMnemonic: "口訣：柱箍 0.2、15 10、135 度勾緊緊！",
+        jaOptionNotes: [
+          "○ 適当：令第77条により、柱の帯筋比は0.2%以上と規定されている。",
+          "○ 適当：一般部分の帯筋間隔は15cm以下かつ主筋最小径の15倍以下。",
+          "○ 適当：柱頭・柱脚（柱径の1.5倍の範囲）は10cm以下に密配筋する。",
+          "× 不適当（正答）：地震時にかぶりコンクリートが剥落すると90度フックは外れるため、135度フックとする。"
+        ],
+        zhOptionNotes: [
+          "正確：法規規定 RC 柱帯筋比至少 0.2% 以上。",
+          "正確：一般區間箍筋間距上限為 15cm 且 ≦ 15d。",
+          "正確：柱頭與柱腳 1.5D 範圍內需加密至 10cm 以下。",
+          "錯誤（正解）：90 度彎鉤在保護層剝落後容易鬆脫，必須使用 135 度彎鉤。"
+        ]
+      },
+      {
+        id: "q-keikaku-04",
+        subject: "計画",
+        jaQuestion: "高齢者・車椅子使用者配慮の建築計画における寸法に関する次の記述のうち、最も不適当なものはどれか。",
+        zhQuestion: "關於高齡者與輪椅使用者無障礙建築計畫尺寸，下列敘述何者最不適當？",
+        jaOptions: [
+          "車椅子が単独で通行する廊下の有効幅員は、90cm以上（すれ違いは180cm以上）とする",
+          "車椅子が360度回転するために必要なスペースの直径は、150cm以上とする",
+          "屋内における車椅子用傾斜路の勾配は、原則として1/12以下とする",
+          "車椅子使用者用便房の出入口の戸は、内開き戸とすることが最も望ましい"
+        ],
+        zhOptions: [
+          "供輪椅單向通行之走廊有效淨寬應在 90cm 以上（雙向會車 180cm 以上）",
+          "輪椅原地 360 度迴轉所需空間直徑應在 150cm 以上",
+          "室內輪椅坡道之坡度原則上應控制在 1/12 以下",
+          "無障礙廁所出入口之門扇採用內開門最為理想"
+        ],
+        answer: 3,
+        jaSummary: "車椅子対応寸法の基本は、<mark class='hl-principle'>廊下幅90cm（すれ違い180cm）、回転直径150cm、屋内勾配1/12以下</mark>。便所の出入口は<mark class='hl-exception'>内開き戸としてはならない</mark>（内部で倒れた際に扉が開かず救助不能となるため）。",
+        zhSummary: "輪椅走廊單向淨寬 90cm（會車 180cm）、迴轉直徑 150cm、室內坡度 1/12 以下；廁所門嚴禁內開門（應採拉門或外開門）。",
+        jaMnemonic: "車椅子は「幅90・すれ違い180・回転150・勾配1/12・トイレは引戸」。",
+        zhMnemonic: "口訣：單9雙18、轉圈150、坡度1/12、廁所用拉門！",
+        jaOptionNotes: [
+          "○ 適当：単独通行は90cm以上、すれ違いは180cm以上が基準。",
+          "○ 適当：車椅子の360度回転直径は150cm以上を確保する。",
+          "○ 適当：屋内傾斜路は1/12以下（屋外は1/15以下）とする。",
+          "× 不適当（正答）：内開き戸は回転スペースを狭め、緊急時の救助も妨げるため引戸又は外開き戸とする。"
+        ],
+        zhOptionNotes: [
+          "正確：輪椅單行最小淨寬 90cm，雙向交會需 180cm。",
+          "正確：輪椅 360 度迴轉直徑基準為 150cm。",
+          "正確：室內坡道 1/12 以下（室外坡道要求 1/15 以下）。",
+          "錯誤（正解）：內開門會占用迴轉空間且緊急時無法從外部推開救援。"
+        ]
+      },
+      {
+        id: "q-sekou-05",
+        subject: "施工",
+        jaQuestion: "コンクリートの打込み後の湿潤養生期間に関する次の記述のうち、最も適当なものはどれか。",
+        zhQuestion: "關於混凝土澆置後之「濕潤養生」期間，下列敘述何者最適當？",
+        jaOptions: [
+          "普通ポルトランドセメントを用いた場合、湿潤養生期間は原則として5日以上とする",
+          "早強ポルトランドセメントを用いた場合、初期強度が高いため湿潤養生は不要である",
+          "高炉セメントB種を用いた場合、普通セメントより短い2日以上の湿潤養生とする",
+          "気温が25℃を超える暑中コンクリートでは、打込み後24時間で湿潤養生を終了してよい"
+        ],
+        zhOptions: [
+          "使用普通波特蘭水泥時，濕潤養生期間原則上應在 5 日以上",
+          "使用早強波特蘭水泥時，因初期強度高，不需進行濕潤養生",
+          "使用高爐水泥 B 種時，濕潤養生期間可比普通水泥縮短為 2 日以上",
+          "氣溫超過 25℃ 之暑期混凝土施工，澆置後 24 小時即可結束濕潤養生"
+        ],
+        answer: 0,
+        jaSummary: "湿潤養生期間の原則は、<mark class='hl-principle'>普通ポルトランドセメントで5日以上、早強ポルトランドセメントで3日以上</mark>。<mark class='hl-exception'>高炉セメントB種等の混合セメントは初期強度発現が遅いため7日以上</mark>必要となる。",
+        zhSummary: "濕潤養生天數原則：普通水泥 5 日以上、早強水泥 3 日以上；高爐水泥 B 種等混合水泥水化較慢，需 7 日以上。",
+        jaMnemonic: "湿潤養生は「早強3日・普通5日・混合7日」。",
+        zhMnemonic: "口訣：早三、普五、混合七！",
+        jaOptionNotes: [
+          "○ 適当（正答）：JASS 5により普通ポルトランドセメントは5日以上の湿潤養生が必要。",
+          "× 不適当：早強ポルトランドセメントでも原則3日以上の湿潤養生が必要。",
+          "× 不適当：高炉セメントB種は水和反応が遅いため、より長い7日以上が必要。",
+          "× 不適当：暑中コンクリートは急激な水分蒸発を防ぐため、特に丁寧な湿潤養生が必要。"
+        ],
+        zhOptionNotes: [
+          "正確（正解）：普通波特蘭水泥濕潤養生標準為 5 日以上。",
+          "錯誤：早強水泥仍需至少 3 日以上的濕潤養生。",
+          "錯誤：高爐水泥 B 種水化反應較慢，需更長的 7 日以上養生。",
+          "錯誤：夏季高溫水分蒸發劇烈，更需加強覆蓋與灑水濕潤養生。"
+        ]
+      }
+    ];
+
+    const DEFAULT_VOCAB = [
+      {
+        id: "v-roof-1",
+        group: "屋根",
+        term: "切妻屋根",
+        kana: "きりづまやね",
+        meaning: "二方向に傾斜する最も一般的な屋根形式",
+        zhMeaning: "雙坡人字形屋頂（Gable Roof）",
+        note: "両端の三角形の壁面を「妻側」といい、高窓による換気・採光がとりやすい。",
+        zhNote: "兩側三角形牆面稱為「妻側（山牆）」，利於設置高窗通風與採光。",
+        image: SVG_ROOF_KIRIZUMA
+      },
+      {
+        id: "v-roof-2",
+        group: "屋根",
+        term: "寄棟屋根",
+        kana: "よせむねやね",
+        meaning: "四方向に傾斜面をもつ屋根形式",
+        zhMeaning: "四坡廡殿頂（Hip Roof）",
+        note: "妻壁がなく全周に軒が回るため、台風等の強風に対する耐風圧性能が高い。",
+        zhNote: "屋頂四面皆有斜坡排水、無山牆面，抗風壓能力優於切妻屋根。",
+        image: SVG_ROOF_YOSEMUNE
+      },
+      {
+        id: "v-roof-3",
+        group: "屋根",
+        term: "片流れ屋根",
+        kana: "かたながれやね",
+        meaning: "一方向のみに傾斜する屋根形式",
+        zhMeaning: "單斜屋頂（Mono-pitch Roof）",
+        note: "太陽光パネルの設置に有利だが、棟側の高い外壁は風雨を受けやすく防水配慮が必要。",
+        zhNote: "有利於大面積架設太陽能板，但最高側牆壁受風雨侵襲面積大，需加強防水。",
+        image: SVG_ROOF_KATANAGARE
+      },
+      {
+        id: "v-roof-4",
+        group: "屋根",
+        term: "陸屋根",
+        kana: "ろくやね",
+        meaning: "勾配のほとんどない平面状の屋根（RC造に多い）",
+        zhMeaning: "平屋頂（Flat Roof）",
+        note: "完全な水平ではなく1/50〜1/100程度の水勾配を設け、周囲にパラペット（立ち上がり壁）を設ける。",
+        zhNote: "表面並非完全水平，需設 1/50～1/100 排水坡度與女兒牆防水收頭。",
+        image: SVG_ROOF_ROKUYANE
+      },
+      {
+        id: "v-str-1",
+        group: "構造・配筋",
+        term: "帯筋（フープ筋）",
+        kana: "おびきん",
+        meaning: "柱の主筋を取り囲むせん断補強筋",
+        zhMeaning: "RC 柱箍筋（Column Hoop）",
+        note: "帯筋比0.2%以上、間隔15cm以下（柱頭・柱脚10cm以下）、端部135度フック。",
+        zhNote: "抵抗剪力並束制核心混凝土防爆裂，端部落實 135° 彎鉤。",
+        image: SVG_REBAR_HOOP
+      },
+      {
+        id: "v-str-2",
+        group: "構造・配筋",
+        term: "曲げモーメント図（M図）",
+        kana: "まげもーめんとず",
+        meaning: "部材に生じる曲げモーメントの分布図",
+        zhMeaning: "彎矩圖（Bending Moment Diagram）",
+        note: "等分布荷重を受ける単純梁のM図は二次放物線となり、中央最大値は wL²/8（引張側に描く）。",
+        zhNote: "均布載重簡支梁 M 圖為二次拋物線，跨中最大彎矩 wL²/8，畫在受拉側。",
+        image: SVG_BEAM_MQ
+      }
+    ];
+
+    const DEFAULT_NOTES = [
+      {
+        id: "n-trap-1",
+        subject: "法規",
+        title: "木造建築物の建築確認申請の規模要件（新2号建築物）",
+        zhTitle: "木造建築確認申請門檻（舊4號建築物縮小）",
+        content: "法改正により、木造であっても「階数2以上」又は「延べ面積200㎡超」の建築物は新2号建築物となり、都市計画区域外でも建築確認・構造審査が必要となる。",
+        zhContent: "新法改正後，木造只要 2 層樓以上或延面積超過 200㎡（不再是舊制 500㎡），即使在都市計畫區外也要申請建築確認與結構審查。",
+        isTrap: true,
+        image: ""
+      },
+      {
+        id: "n-trap-2",
+        subject: "法規",
+        title: "特定防火設備（1時間）と防火設備（20分）の使い分け",
+        zhTitle: "特定防火設備（1小時）vs 防火設備（20分鐘）",
+        content: "・特定防火設備：遮炎性能1時間（面積区画・竪穴区画の開口部に必須）。\n・防火設備：遮炎性能20分（延焼のおそれのある部分の開口部等）。\n※面積区画に「防火設備を設けた」とあれば誤り！",
+        zhContent: "面積區劃與豎穴區劃必須用「特定防火設備（1小時）」；延燒恐れ部分開口部用「防火設備（20分鐘）」。看到面積區劃寫 20 分鐘防火設備直接判錯！",
+        isTrap: true,
+        image: ""
+      },
+      {
+        id: "n-trap-3",
+        subject: "構造",
+        title: "軟弱地盤（第3種地盤）の振動特性係数Rtと液状化対策",
+        zhTitle: "軟弱地盤地震力係數與液狀化對策",
+        content: "・軟弱地盤では地盤の卓越周期が長いため、設計用地震力係数Rtの低減開始周期が長くなり、長周期建築物の地震力が大きくなる。\n・液状化対策：締固め工法・固結工法による地盤改良、または非液状化層まで到達する杭基礎の採用。",
+        zhContent: "第 3 種軟弱地盤固有週期長，Rt 在長週期區段衰減較慢，地震力反而較大；防液狀化採地盤改良或打設貫穿液狀化層的基礎樁。",
+        isTrap: false,
+        image: ""
+      }
+    ];
+
+    const AI_PROMPT_TEMPLATE = `以下の日本建築士試験の過去問・要点（画像またはテキスト）を、日本語主体＋中国語小字併記のJSON配列に変換してください（JSONのみ出力し、説明文は不要です）：
+[
+  {
+    "subject": "法規",
+    "year": "令和8年",
+    "questionNo": 1,
+    "jaQuestion": "日本語の過去問問題文",
+    "zhQuestion": "繁体字中国語の問題文訳",
+    "jaOptions": ["選択肢1（日本語）", "選択肢2（日本語）", "選択肢3（日本語）", "選択肢4（日本語）"],
+    "zhOptions": ["選項1（繁體中文）", "選項2（繁體中文）", "選項3（繁體中文）", "選項4（繁體中文）"],
+    "answer": 0,
+    "jaSummary": "日本語の結論解説（原則・数値は <mark class='hl-principle'>原則・数値</mark>、例外は <mark class='hl-exception'>ただし例外</mark> で強調）",
+    "zhSummary": "繁體中文白話結論翻譯",
+    "jaMnemonic": "日本語の覚え方・語呂合わせ",
+    "zhMnemonic": "繁體中文防呆口訣",
+    "jaOptionNotes": [
+      "○ または × 選択肢1の日本語解説",
+      "○ または × 選択肢2の日本語解説",
+      "○ または × 選択肢3の日本語解説",
+      "○ または × 選択肢4の日本語解説"
+    ],
+    "zhOptionNotes": [
+      "選項1繁體中文簡短排雷",
+      "選項2繁體中文簡短排雷",
+      "選項3繁體中文簡短排雷",
+      "選項4繁體中文簡短排雷"
+    ]
+  }
+]
+注意：subject は "計画"・"事例"・"法規"・"構造"・"施工" のいずれか、answer は 0〜3 の整数（0が1番目）にしてください。`;
+
+    /* ==================== INDEXEDDB + LOCALSTORAGE ENGINE ==================== */
+    const DB_NAME = "KenchikushiStudyDB_v4";
+    const STORE_NAME = "kv_store";
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error("No IndexedDB"));
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbGet(key) {
+      try {
+        const db = await openIDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        try {
+          const raw = localStorage.getItem("k4_fallback_" + key);
+          return raw ? JSON.parse(raw) : undefined;
+        } catch (e) {
+          return undefined;
+        }
+      }
+    }
+
+    async function dbSet(key, val) {
+      let savedOK = false;
+      try {
+        const db = await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.put(val, key);
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+        savedOK = true;
+      } catch (err) {
+        console.warn("IDB write fallback:", err);
+      }
+
+      try {
+        localStorage.setItem("k4_fallback_" + key, JSON.stringify(val));
+        savedOK = true;
+      } catch (e) {}
+
+      if (!savedOK) {
+        showToast("保存に失敗しました");
+        throw new Error("Storage failed");
+      }
+    }
+
+    /* ==================== APP STATE ==================== */
+    const state = {
+      questions: [],
+      wrongIds: [],
+      vocab: [],
+      notes: [],
+      showZh: true,
+      quizSubject: "ALL",
+      wrongOnly: false,
+      quizSearch: "",
+      qIndex: 0,
+      qSubpage: "conclusion", // "conclusion" (結論) | "test" (問題) | "special" (特別解説)
+      qPickedOption: null,
+      vocabGroupFilter: "ALL",
+      vocabSearch: "",
+      noteSubjectFilter: "ALL",
+      trapOnly: false,
+      noteSearch: "",
+      tempVocabImg: "",
+      tempNoteImg: "",
+      gasUrl: "",
+      syncKey: "",
+      localUpdatedAt: 0,
+      lastSyncedAt: "",
+      isSyncing: false
+    };
+
+    function stripImagesForCloud(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map((item) => {
+        if (!item || typeof item !== "object") return item;
+        const copy = { ...item };
+        if ("image" in copy) copy.image = "";
+        return copy;
+      });
+    }
+
+    function mergePreservingLocalImages(incomingList, existingList) {
+      if (!Array.isArray(incomingList)) return existingList || [];
+      const existingMap = new Map();
+      (existingList || []).forEach((item) => {
+        if (item && item.id) existingMap.set(item.id, item);
+      });
+      return incomingList.map((item) => {
+        if (!item || typeof item !== "object") return item;
+        const prev = item.id ? existingMap.get(item.id) : null;
+        if (!item.image && prev && prev.image) {
+          return { ...item, image: prev.image };
+        }
+        return item;
+      });
+    }
+
+    function buildFullSnapshot() {
+      const now = Date.now();
+      state.localUpdatedAt = now;
+      return {
+        updatedAt: now,
+        exportedAt: new Date(now).toISOString(),
+        questions: state.questions,
+        wrongIds: state.wrongIds,
+        vocab: stripImagesForCloud(state.vocab),
+        notes: stripImagesForCloud(state.notes)
+      };
+    }
+
+    async function applySnapshotData(data, persistLocal = true) {
+      if (!data || typeof data !== "object") return false;
+      let changed = false;
+      if (Array.isArray(data.questions)) {
+        state.questions = data.questions;
+        changed = true;
+      }
+      if (Array.isArray(data.wrongIds)) {
+        state.wrongIds = data.wrongIds;
+        changed = true;
+      }
+      if (Array.isArray(data.vocab)) {
+        state.vocab = mergePreservingLocalImages(data.vocab, state.vocab);
+        changed = true;
+      }
+      if (Array.isArray(data.notes)) {
+        state.notes = mergePreservingLocalImages(data.notes, state.notes);
+        changed = true;
+      }
+      if (typeof data.updatedAt === "number" && data.updatedAt > 0) {
+        state.localUpdatedAt = data.updatedAt;
+      }
+      if (changed && persistLocal) {
+        await dbSet("questions", state.questions);
+        await dbSet("wrongIds", state.wrongIds);
+        await dbSet("vocab", state.vocab);
+        await dbSet("notes", state.notes);
+        await dbSet("localUpdatedAt", state.localUpdatedAt);
+      }
+      return changed;
+    }
+
+    function updateSyncStatusUi(text) {
+      const el = document.getElementById("sync-status-line");
+      if (el) el.textContent = text;
+    }
+
+    function hasGasConfig() {
+      return Boolean((state.gasUrl || "").trim() && (state.syncKey || "").trim());
+    }
+
+    async function pushCloudSnapshot(silent = true) {
+      const url = (state.gasUrl || "").trim();
+      const key = (state.syncKey || "").trim();
+      const nowTs = Date.now();
+      state.localUpdatedAt = nowTs;
+      try { await dbSet("localUpdatedAt", nowTs); } catch (_) {}
+      if (!url || !key) return;
+      state.isSyncing = true;
+      try {
+        const snapshot = buildFullSnapshot();
+        const payloadStr = JSON.stringify({
+          action: "save_drive",
+          key,
+          snapshot
+        });
+
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: payloadStr
+        });
+
+        state.lastSyncedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+        try { await dbSet("lastSyncedAt", state.lastSyncedAt); } catch (_) {}
+        updateSyncStatusUi(`Drive送信済み（${state.lastSyncedAt}）`);
+        if (!silent) showToast("Googleドライブに保存しました");
+      } catch (err) {
+        updateSyncStatusUi("ローカル保存済み");
+        if (!silent) showToast("保存済み（同期待機）");
+      } finally {
+        state.isSyncing = false;
+      }
+    }
+
+    async function pullCloudSnapshot(silent = true, forceApply = false) {
+      const url = (state.gasUrl || "").trim();
+      const key = (state.syncKey || "").trim();
+      if (!url || !key) return false;
+      state.isSyncing = true;
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const endpoint = `${url}${sep}action=load_drive&key=${encodeURIComponent(key)}&_t=${Date.now()}`;
+        const res = await fetch(endpoint, {
+          method: "GET",
+          redirect: "follow",
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const remote = json && json.snapshot ? json.snapshot : json;
+        if (!remote || typeof remote !== "object") {
+          updateSyncStatusUi("Driveに未保存（先に保存してください）");
+          return false;
+        }
+        const applied = await applySnapshotData(remote, true);
+        if (applied) {
+          state.lastSyncedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+          try { await dbSet("lastSyncedAt", state.lastSyncedAt); } catch (_) {}
+          renderQuiz();
+          renderVocab();
+          renderNotes();
+          updateSyncStatusUi(`Drive取得完了（${state.lastSyncedAt}）`);
+          if (!silent) showToast("ドライブから取得しました");
+          return true;
+        }
+        return false;
+      } catch (err) {
+        updateSyncStatusUi("Drive取得失敗（URL・権限を確認）");
+        if (!silent) showToast("取得失敗");
+        return false;
+      } finally {
+        state.isSyncing = false;
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function compressImage(file, maxWidth = 720, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function initStorage() {
+      const savedQ = await dbGet("questions");
+      const savedWrong = await dbGet("wrongIds");
+      const savedVocab = await dbGet("vocab");
+      const savedNotes = await dbGet("notes");
+      const savedShowZh = await dbGet("showZh");
+
+      state.questions = Array.isArray(savedQ) && savedQ.length ? savedQ : [...DEFAULT_QUESTIONS];
+      state.wrongIds = Array.isArray(savedWrong) ? savedWrong : [];
+      state.vocab = Array.isArray(savedVocab) && savedVocab.length ? savedVocab : [...DEFAULT_VOCAB];
+      state.notes = Array.isArray(savedNotes) && savedNotes.length ? savedNotes : [...DEFAULT_NOTES];
+      state.showZh = typeof savedShowZh === "boolean" ? savedShowZh : true;
+
+      document.body.classList.toggle("hide-zh", !state.showZh);
+      document.getElementById("btn-toggle-zh").textContent = state.showZh ? "中訳 隠す" : "中訳 表示";
+
+      const savedGasUrl = await dbGet("gasUrl");
+      const savedSyncKey = await dbGet("syncKey");
+      const savedLocalUpdated = await dbGet("localUpdatedAt");
+      const savedLastSync = await dbGet("lastSyncedAt");
+      state.gasUrl = typeof savedGasUrl === "string" ? savedGasUrl : "";
+      state.syncKey = typeof savedSyncKey === "string" ? savedSyncKey : "";
+      state.localUpdatedAt = typeof savedLocalUpdated === "number" ? savedLocalUpdated : 0;
+      state.lastSyncedAt = typeof savedLastSync === "string" ? savedLastSync : "";
+
+      const backfilled = backfillLegacyQuestionMeta();
+      if (!savedQ || backfilled > 0) {
+        await dbSet("questions", state.questions);
+      }
+      if (!savedVocab) await dbSet("vocab", state.vocab);
+      if (!savedNotes) await dbSet("notes", state.notes);
+    }
+
+    /* ==================== FIXED-FORMAT PARSERS ==================== */
+    function parseBatchVocab(rawText, defaultGroup) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      return lines.map((line, i) => {
+        const cleaned = line.replace(/^[・•\-\*\u2022]+\s*/, "").trim();
+        if (cleaned.includes("|") || cleaned.includes("｜")) {
+          const p = cleaned.split(/[|｜]/).map((s) => s.trim());
+          return {
+            id: `v-${Date.now()}-${i}`,
+            group: p[0] || defaultGroup || "屋根",
+            term: p[1] || "",
+            kana: p[2] || "",
+            meaning: p[3] || "—",
+            zhMeaning: p[4] || "",
+            note: p[5] || "",
+            zhNote: p[6] || "",
+            image: ""
+          };
+        }
+        const sepMatch = cleaned.match(/[：:=＝\t]/);
+        let left = cleaned;
+        let right = "";
+        if (sepMatch) {
+          left = cleaned.slice(0, sepMatch.index).trim();
+          right = cleaned.slice(sepMatch.index + 1).trim();
+        }
+        let term = left;
+        let kana = "";
+        const kanaMatch = left.match(/^(.+?)[（\(]([^）\)]+)[）\)]\s*$/);
+        if (kanaMatch) {
+          term = kanaMatch[1].trim();
+          kana = kanaMatch[2].trim();
+        }
+        return {
+          id: `v-${Date.now()}-${i}`,
+          group: defaultGroup || "屋根",
+          term,
+          kana,
+          meaning: right.replace(/[。．]+$/, "").trim() || "—",
+          zhMeaning: "",
+          note: "",
+          zhNote: "",
+          image: ""
+        };
+      }).filter((item) => item.term.length > 0);
+    }
+
+    function parseBatchNotes(rawText, defaultSubject, defaultIsTrap) {
+      const VALID_SUBJ = ["計画", "事例", "法規", "構造", "施工"];
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      return lines.map((line, i) => {
+        const cleaned = line.replace(/^[・•\-\*\u2022]+\s*/, "").trim();
+        if (cleaned.includes("|") || cleaned.includes("｜")) {
+          const p = cleaned.split(/[|｜]/).map((s) => s.trim());
+          const subj = VALID_SUBJ.includes(p[0]) ? p[0] : (defaultSubject || "法規");
+          const rawTrap = p[5] || "";
+          const isTrap = rawTrap !== "" ? /^(1|true|注意|trap|○)$/i.test(rawTrap) : Boolean(defaultIsTrap);
+          return {
+            id: `n-${Date.now()}-${i}`,
+            subject: subj,
+            title: p[1] || "無題",
+            zhTitle: p[2] || "",
+            content: (p[3] || "").replace(/\\n/g, "\n"),
+            zhContent: (p[4] || "").replace(/\\n/g, "\n"),
+            isTrap,
+            image: ""
+          };
+        }
+        const sep = cleaned.match(/[：:]/);
+        if (sep && sep.index > 0 && sep.index < 36) {
+          return {
+            id: `n-${Date.now()}-${i}`,
+            subject: defaultSubject || "法規",
+            title: cleaned.slice(0, sep.index).trim(),
+            zhTitle: "",
+            content: cleaned.slice(sep.index + 1).trim(),
+            zhContent: "",
+            isTrap: Boolean(defaultIsTrap),
+            image: ""
+          };
+        }
+        return {
+          id: `n-${Date.now()}-${i}`,
+          subject: defaultSubject || "法規",
+          title: cleaned.length > 22 ? cleaned.slice(0, 22) + "…" : cleaned,
+          zhTitle: "",
+          content: cleaned,
+          zhContent: "",
+          isTrap: Boolean(defaultIsTrap),
+          image: ""
+        };
+      });
+    }
+
+
+    /* ==================== PAST EXAM CATALOG (年度 → 領域＋題號範圍 → 題號) ==================== */
+    const STANDARD_DOMAIN_RANGES = [
+      { subject: "計画", domain: "建築史", min: 1, max: 2, rangeLabel: "No.1〜2" },
+      { subject: "計画", domain: "環境工学", min: 3, max: 10, rangeLabel: "No.3〜10" },
+      { subject: "計画", domain: "各種建築物の計画", min: 11, max: 18, rangeLabel: "No.11〜18" },
+      { subject: "計画", domain: "建築設備", min: 19, max: 25, rangeLabel: "No.19〜25" }
+    ];
+
+    function normalizeYearLabel(rawYear) {
+      let y = String(rawYear || "").trim();
+      if (!y) return "";
+      y = y.replace(/\s+/g, "");
+      if (/^(?:令和|R)(?:元|1)年?$/i.test(y)) return "令和1年";
+      const mR = y.match(/^(?:令和|R)(\d+)(?:年)?$/i);
+      if (mR) return `令和${parseInt(mR[1], 10)}年`;
+      if (/^(?:平成|H)(?:元|1)年?$/i.test(y)) return "平成1年";
+      const mH = y.match(/^(?:平成|H)(\d+)(?:年)?$/i);
+      if (mH) return `平成${parseInt(mH[1], 10)}年`;
+      const mY = y.match(/^(20\d{2})(?:年)?$/);
+      if (mY) return `${mY[1]}年`;
+      return y;
+    }
+
+    function parseYearFromString(str) {
+      const s = String(str || "");
+      const mEra = s.match(/(?:令和|平成)\s*(?:元|\d{1,2})\s*年?|(?:^|[^A-Za-z])(?:R|H)\s*(?:元|\d{1,2})(?:年|(?![A-Za-z0-9]))/i);
+      if (mEra) {
+        return normalizeYearLabel(mEra[0].replace(/^[^令和平成RHrh]+/, ""));
+      }
+      const mAdYear = s.match(/(?:^|[^0-9])(20(?:1[5-9]|2[0-9]))年/);
+      if (mAdYear) return `${mAdYear[1]}年`;
+      return "";
+    }
+
+    function yearSortRank(yr) {
+      if (yr === "年度未指定") return -999999;
+      const mR = yr.match(/^令和(\d+)年$/);
+      if (mR) return 10000 + parseInt(mR[1], 10);
+      const mH = yr.match(/^平成(\d+)年$/);
+      if (mH) return 5000 + parseInt(mH[1], 10);
+      const mY = yr.match(/^(20\d{2})年$/);
+      if (mY) return parseInt(mY[1], 10);
+      return -1000;
+    }
+
+    function inferDomainFromMeta(subject, numSort, explicitDomain) {
+      if (explicitDomain && String(explicitDomain).trim()) {
+        return String(explicitDomain).trim();
+      }
+      if (subject === "計画" && numSort >= 1 && numSort <= 25) {
+        const hit = STANDARD_DOMAIN_RANGES.find((d) => numSort >= d.min && numSort <= d.max);
+        if (hit) return hit.domain;
+      }
+      return subject || "未分類";
+    }
+
+    function inferShortTopic(q, qNo) {
+      if (q.topic && String(q.topic).trim()) return String(q.topic).trim();
+      const stem = String(q.jaQuestion || "").trim();
+      // Strip leading brackets like "【令和元年 学科I No.9】"
+      const stripped = stem.replace(/^(?:[【\[]?(?:令和|平成|R|H)?\s*(?:元|\d{1,2})?年?\s*(?:学科[ⅠIⅡII12]+)?\s*(?:No\.?|問)?\s*\d{0,3}[\s　:：]*[】\]]?\s*)+/i, "").trim();
+      const mAbout = stripped.match(/^([^、。]{2,16})に関する/);
+      if (mAbout) return mAbout[1].trim();
+      const mFirstPhrase = stripped.match(/^([^、。]{2,14})/);
+      if (mFirstPhrase) return mFirstPhrase[1].trim();
+      return /^\d+$/.test(String(qNo)) ? `No.${qNo}` : "問題";
+    }
+
+    function extractQuestionMeta(q) {
+      let year = normalizeYearLabel(q.year);
+      if (!year) {
+        year = parseYearFromString(q.jaQuestion) || parseYearFromString(q.zhQuestion) || parseYearFromString(q.id);
+      }
+      if (!year) year = "年度未指定";
+
+      let qNo = "";
+      if (q.questionNo !== undefined && q.questionNo !== null && String(q.questionNo).trim() !== "") {
+        const rawNo = String(q.questionNo).trim();
+        const mNo = rawNo.match(/^(?:No\.?|問|第)?\s*(\d{1,3})\s*$/i);
+        qNo = mNo ? mNo[1] : rawNo;
+      } else {
+        const stem = String(q.jaQuestion || "").trim();
+        // Match No.9 / 問9 anywhere in the header/prefix, including inside "【令和元年 学科I No.9】"
+        const mPrefixNo = stem.match(/(?:No\.?|問|第)\s*(\d{1,3})(?:\s*番|\s*[\.．\)）\]】:\s]|$)/i);
+        if (mPrefixNo) {
+          qNo = mPrefixNo[1];
+        } else {
+          const idStr = String(q.id || "");
+          if (!/^imp-\d{10,}-\d+$/i.test(idStr)) {
+            const mIdNo = idStr.match(/(?:^|[-_])(?:no|q|問)_?0*(\d{1,2})$/i);
+            if (mIdNo) qNo = mIdNo[1];
+          }
+        }
+      }
+
+      const numMatch = String(qNo).match(/\d+/);
+      const numSort = numMatch ? parseInt(numMatch[0], 10) : 9999;
+      const subject = q.subject || "未分類";
+      const domain = inferDomainFromMeta(subject, numSort, q.domain || q.area || q.category);
+      const topic = inferShortTopic(q, qNo);
+
+      return {
+        subject,
+        year,
+        domain,
+        qNo: qNo || "—",
+        topic,
+        numSort: isNaN(numSort) ? 9999 : numSort
+      };
+    }
+
+    function backfillLegacyQuestionMeta() {
+      let updatedCount = 0;
+      state.questions = state.questions.map((q) => {
+        if (!q || typeof q !== "object") return q;
+        const meta = extractQuestionMeta(q);
+        const nextYear = (q.year && String(q.year).trim()) ? normalizeYearLabel(q.year) : (meta.year !== "年度未指定" ? meta.year : "");
+        const nextNo = (q.questionNo !== undefined && q.questionNo !== null && String(q.questionNo).trim() !== "")
+          ? q.questionNo
+          : (meta.qNo !== "—" ? meta.qNo : "");
+        const nextDomain = (q.domain && String(q.domain).trim()) ? String(q.domain).trim() : (meta.domain !== (q.subject || "未分類") ? meta.domain : (q.domain || ""));
+        const nextTopic = (q.topic && String(q.topic).trim()) ? String(q.topic).trim() : (meta.topic && meta.topic !== "問題" ? meta.topic : "");
+
+        const changed = (
+          nextYear !== (q.year || "") ||
+          String(nextNo) !== String(q.questionNo || "") ||
+          nextDomain !== (q.domain || "") ||
+          nextTopic !== (q.topic || "")
+        );
+
+        if (changed) {
+          updatedCount += 1;
+          return {
+            ...q,
+            year: nextYear,
+            questionNo: nextNo,
+            domain: nextDomain,
+            topic: nextTopic
+          };
+        }
+        return q;
+      });
+      return updatedCount;
+    }
+
+    state.catalogYear = "";
+
+    function openQuizCatalog(selectedYear = "") {
+      const body = document.getElementById("catalog-body");
+      const stat = document.getElementById("catalog-total-stat");
+      stat.textContent = `${state.questions.length}問`;
+
+      if (!state.questions.length) {
+        body.innerHTML = `<div class="empty-state">問題データがありません</div>`;
+        document.getElementById("catalog-modal").classList.add("open");
+        return;
+      }
+
+      const currentList = getFilteredQuestions();
+      const currentQ = currentList[state.qIndex] || null;
+
+      const byYear = {};
+      state.questions.forEach((q) => {
+        const meta = extractQuestionMeta(q);
+        if (!byYear[meta.year]) byYear[meta.year] = [];
+        byYear[meta.year].push({ q, meta });
+      });
+
+      const years = Object.keys(byYear).sort((a, b) => yearSortRank(b) - yearSortRank(a));
+
+      if (selectedYear && byYear[selectedYear]) {
+        state.catalogYear = selectedYear;
+      } else if (!state.catalogYear || !byYear[state.catalogYear]) {
+        const curYr = currentQ ? extractQuestionMeta(currentQ).year : "";
+        state.catalogYear = (curYr && byYear[curYr]) ? curYr : years[0];
+      }
+
+      const activeYear = state.catalogYear;
+      const yearItems = byYear[activeYear] || [];
+
+      const domainOrder = ["建築史", "環境工学", "各種建築物の計画", "建築設備", "計画", "事例", "法規", "構造", "施工"];
+      const domainMap = {};
+      yearItems.forEach((entry) => {
+        const d = entry.meta.domain;
+        if (!domainMap[d]) domainMap[d] = [];
+        domainMap[d].push(entry);
+      });
+
+      const domains = Object.keys(domainMap).sort((a, b) => {
+        const ia = domainOrder.indexOf(a);
+        const ib = domainOrder.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        const minA = Math.min(...domainMap[a].map((x) => x.meta.numSort));
+        const minB = Math.min(...domainMap[b].map((x) => x.meta.numSort));
+        if (minA !== minB) return minA - minB;
+        return a.localeCompare(b, "ja");
+      });
+
+      const yearPillsHtml = years.map((yr) => `
+        <button class="cat-year-pill ${yr === activeYear ? "active" : ""}" data-cat-year="${yr}">${yr}（${byYear[yr].length}）</button>
+      `).join("");
+
+      const rowsHtml = domains.map((dom) => {
+        const items = domainMap[dom].slice().sort((a, b) => a.meta.numSort - b.meta.numSort);
+        const stdDef = STANDARD_DOMAIN_RANGES.find((d) => d.domain === dom);
+        const validNums = items.map((x) => x.meta.numSort).filter((n) => n < 9000);
+        let rangeText = "";
+        if (stdDef) {
+          rangeText = stdDef.rangeLabel;
+        } else if (validNums.length > 0) {
+          const minN = Math.min(...validNums);
+          const maxN = Math.max(...validNums);
+          rangeText = minN === maxN ? `No.${minN}` : `No.${minN}〜${maxN}`;
+        } else {
+          rangeText = `${items.length}問`;
+        }
+
+        const pillsHtml = items.map(({ q, meta }) => {
+          const isCurrent = currentQ && currentQ.id === q.id;
+          const isWrong = state.wrongIds.includes(q.id);
+          return `
+            <button class="cat-topic-pill ${isCurrent ? "is-current" : ""} ${isWrong ? "is-wrong" : ""}" data-cat-qid="${q.id}" title="${(q.jaQuestion || "").slice(0, 60)}">
+              <span class="cat-num-badge">${meta.qNo}</span>
+              <span class="cat-topic-text">${meta.topic}</span>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="cat-row">
+            <div class="cat-domain-cell">
+              <div class="cat-domain-name">${dom}</div>
+              <div class="cat-domain-range">${rangeText}</div>
+            </div>
+            <div class="cat-items-cell">${pillsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      body.innerHTML = `
+        <div class="cat-year-pills">${yearPillsHtml}</div>
+        <div class="cat-table">${rowsHtml}</div>
+      `;
+
+      body.querySelectorAll("[data-cat-year]").forEach((btn) => {
+        btn.onclick = () => openQuizCatalog(btn.dataset.catYear);
+      });
+
+      body.querySelectorAll("[data-cat-qid]").forEach((btn) => {
+        btn.onclick = () => {
+          const targetId = btn.dataset.catQid;
+          const targetQ = state.questions.find((x) => x.id === targetId);
+          if (!targetQ) return;
+
+          state.quizSubject = "ALL";
+          state.wrongOnly = false;
+          state.quizSearch = "";
+          document.getElementById("quiz-search").value = "";
+          document.getElementById("toggle-wrong-only").classList.remove("active");
+          document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((p) => {
+            p.classList.toggle("active", p.dataset.subj === "ALL");
+          });
+
+          const allFiltered = getFilteredQuestions();
+          const newIdx = allFiltered.findIndex((x) => x.id === targetId);
+          state.qIndex = newIdx !== -1 ? newIdx : 0;
+          state.qSubpage = "conclusion";
+          state.qPickedOption = null;
+
+          document.getElementById("catalog-modal").classList.remove("open");
+          renderQuiz();
+        };
+      });
+
+      document.getElementById("catalog-modal").classList.add("open");
+    }
+
+    /* ==================== TAB 0: QUIZ RENDERING ==================== */
+    function getFilteredQuestions() {
+      const kw = (state.quizSearch || "").trim().toLowerCase();
+      return state.questions.filter((q) => {
+        if (state.quizSubject !== "ALL" && q.subject !== state.quizSubject) return false;
+        if (state.wrongOnly && !state.wrongIds.includes(q.id)) return false;
+        if (!kw) return true;
+        const jaOptStr = Array.isArray(q.jaOptions) ? q.jaOptions.join(" ") : (Array.isArray(q.options) ? q.options.join(" ") : "");
+        const zhOptStr = Array.isArray(q.zhOptions) ? q.zhOptions.join(" ") : "";
+        const jaNoteStr = Array.isArray(q.jaOptionNotes) ? q.jaOptionNotes.join(" ") : (Array.isArray(q.optionNotes) ? q.optionNotes.join(" ") : "");
+        const zhNoteStr = Array.isArray(q.zhOptionNotes) ? q.zhOptionNotes.join(" ") : "";
+        const haystack = [
+          q.subject || "",
+          q.jaQuestion || "",
+          q.zhQuestion || "",
+          q.question || "",
+          jaOptStr,
+          zhOptStr,
+          q.jaSummary || "",
+          q.zhSummary || "",
+          q.summary || "",
+          q.jaMnemonic || "",
+          q.zhMnemonic || "",
+          q.mnemonic || "",
+          jaNoteStr,
+          zhNoteStr
+        ].join(" ").toLowerCase();
+        return haystack.includes(kw);
+      });
+    }
+
+    function speakQuestionPack(q, subpage) {
+      if (!q) return;
+      if (subpage === "conclusion") {
+        speakJapanese(q.jaSummary || q.summary || "", 0.95);
+      } else if (subpage === "special") {
+        const mnem = q.jaMnemonic || q.mnemonic || "";
+        const notes = Array.isArray(q.jaOptionNotes) && q.jaOptionNotes.length ? q.jaOptionNotes : (q.optionNotes || []);
+        speakJapanese([mnem, ...notes].filter(Boolean).join("。"), 0.95);
+      } else {
+        const stem = q.jaQuestion || q.zhQuestion || "";
+        const opts = Array.isArray(q.jaOptions) && q.jaOptions.length ? q.jaOptions : (q.options || []);
+        const optLines = opts.map((o, idx) => `選択肢${idx + 1}、${o}`);
+        speakJapanese([stem, ...optLines].join("。"), 0.95);
+      }
+    }
+
+    function renderQuiz() {
+      document.getElementById("quiz-header-stat").textContent = `${state.questions.length}問 · 復習${state.wrongIds.length}`;
+
+      const list = getFilteredQuestions();
+      const container = document.getElementById("quiz-container");
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">該当なし</div>`;
+        return;
+      }
+
+      if (state.qIndex >= list.length) state.qIndex = 0;
+      if (state.qIndex < 0) state.qIndex = list.length - 1;
+
+      const q = list[state.qIndex];
+      const isWrong = state.wrongIds.includes(q.id);
+
+      let bodyHtml = "";
+      if (state.qSubpage === "conclusion") {
+        const jaSum = q.jaSummary || q.summary || "";
+        const zhSum = q.zhSummary || "";
+        const memoVal = q.memo || "";
+
+        bodyHtml = `
+          <div class="legend-bar">
+            <span><mark class="hl-principle">原則・数値</mark></span>
+            <span><mark class="hl-exception">ただし・例外</mark></span>
+          </div>
+          <div class="exp-summary-box">
+            <div class="exp-summary-ja">${jaSum}</div>
+            ${zhSum ? `<span class="zh-sub">${zhSum}</span>` : ""}
+          </div>
+          <div class="q-memo-box">
+            <div class="q-memo-label">
+              <span>メモ</span>
+              <span id="q-memo-saved-hint" style="font-size:9.5px;color:var(--chrome-faint);"></span>
+            </div>
+            <textarea id="q-memo-input" class="q-memo-textarea" placeholder="メモを入力...">${memoVal.replace(/</g, "&lt;")}</textarea>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="go-test-btn" id="btn-go-test-page">問題へ →</button>
+          </div>
+        `;
+      } else if (state.qSubpage === "special") {
+        const jaMnem = q.jaMnemonic || q.mnemonic || "";
+        const zhMnem = q.zhMnemonic || "";
+        const jaNotes = Array.isArray(q.jaOptionNotes) && q.jaOptionNotes.length ? q.jaOptionNotes : (q.optionNotes || []);
+        const zhNotes = Array.isArray(q.zhOptionNotes) ? q.zhOptionNotes : [];
+
+        const notesHtml = jaNotes.map((jaTxt, idx) => {
+          const isAns = idx === q.answer;
+          const zhTxt = zhNotes[idx] || "";
+          return `
+            <div class="opt-bd-item ${isAns ? "is-correct" : ""}">
+              <span class="opt-bd-mark">${idx + 1}</span>
+              <div>
+                <div class="opt-bd-ja">${jaTxt}</div>
+                ${zhTxt ? `<span class="zh-sub">${zhTxt}</span>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        bodyHtml = `
+          <div class="legend-bar">
+            <span><mark class="hl-principle">原則・数値</mark></span>
+            <span><mark class="hl-exception">ただし・例外</mark></span>
+          </div>
+          ${jaMnem ? `
+            <div class="mnemonic-box">
+              <div class="mnemonic-ja"><span class="mnemonic-tag">語呂</span>${jaMnem}</div>
+              ${zhMnem ? `<span class="zh-sub">${zhMnem}</span>` : ""}
+            </div>
+          ` : ""}
+          <div class="opt-breakdown-list">${notesHtml || `<div class="empty-state" style="padding:16px 0;">解説なし</div>`}</div>
+          <button class="go-test-btn" id="btn-go-conclusion-page">← 結論へ</button>
+        `;
+      } else {
+        const jaStem = q.jaQuestion || q.zhQuestion || "";
+        const zhStem = q.jaQuestion && q.zhQuestion ? q.zhQuestion : "";
+        const jaOpts = Array.isArray(q.jaOptions) && q.jaOptions.length ? q.jaOptions : (q.options || []);
+        const zhOpts = Array.isArray(q.zhOptions) ? q.zhOptions : [];
+
+        const optsHtml = jaOpts.map((jaOpt, idx) => {
+          let cls = "";
+          if (state.qPickedOption !== null) {
+            if (idx === q.answer) cls = "opt-correct";
+            else if (idx === state.qPickedOption) cls = "opt-wrong";
+          }
+          const zhOpt = zhOpts[idx] || "";
+          return `
+            <button class="q-opt-btn ${cls}" data-opt-idx="${idx}">
+              <span class="q-opt-num">${idx + 1}</span>
+              <div>
+                <div class="q-opt-ja">${jaOpt}</div>
+                ${zhOpt ? `<span class="zh-sub">${zhOpt}</span>` : ""}
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        let fbHtml = "";
+        if (state.qPickedOption !== null) {
+          const gotIt = state.qPickedOption === q.answer;
+          fbHtml = `
+            <div class="q-feedback-bar">
+              <span>${gotIt ? "正解" : "不正解"}</span>
+              <button class="quiet-link-btn" id="btn-to-special-exp">特別解説へ</button>
+            </div>
+          `;
+        }
+
+        bodyHtml = `
+          <div class="q-stem-box">
+            <div class="q-stem-ja">${jaStem}</div>
+            ${zhStem ? `<span class="zh-sub">${zhStem}</span>` : ""}
+          </div>
+          <div class="q-options">${optsHtml}</div>
+          ${fbHtml}
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="q-card">
+          <div class="q-card-top">
+            <span class="q-meta-line">${state.qIndex + 1}/${list.length} · ${q.subject}${q.year ? ` · ${normalizeYearLabel(q.year)}` : ""}${q.questionNo ? ` No.${String(q.questionNo).replace(/^(?:No\.?|問|第)\s*/i, "")}` : ""}${isWrong ? ` · <span class="q-meta-wrong">復習</span>` : ""}</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="quiet-link-btn" id="btn-read-q">読み上げ</button>
+              <button class="quiet-link-btn" id="btn-stop-q">停止</button>
+              <button class="quiet-link-btn" id="btn-del-q">削除</button>
+            </div>
+          </div>
+
+          <div class="subpage-switch">
+            <button class="subpage-btn ${state.qSubpage === "conclusion" ? "active" : ""}" data-subpage="conclusion">結論</button>
+            <button class="subpage-btn ${state.qSubpage === "test" ? "active" : ""}" data-subpage="test">問題</button>
+            <button class="subpage-btn ${state.qSubpage === "special" ? "active" : ""}" data-subpage="special">特別解説</button>
+          </div>
+
+          ${bodyHtml}
+
+          <div class="mastered-row">
+            <button class="quiet-link-btn" id="btn-toggle-wrong-status">${isWrong ? "復習解除" : "＋復習"}</button>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll(".subpage-btn").forEach((btn) => {
+        btn.onclick = () => {
+          state.qSubpage = btn.dataset.subpage;
+          renderQuiz();
+        };
+      });
+
+      const memoInput = document.getElementById("q-memo-input");
+      if (memoInput) {
+        memoInput.oninput = (e) => {
+          const val = e.target.value;
+          q.memo = val;
+          const hint = document.getElementById("q-memo-saved-hint");
+          if (hint) hint.textContent = "保存中...";
+          clearTimeout(memoInput._saveTimer);
+          memoInput._saveTimer = setTimeout(async () => {
+            try {
+              await dbSet("questions", state.questions);
+              pushCloudSnapshot(true);
+              if (hint) hint.textContent = "保存済み";
+            } catch (_) {
+              if (hint) hint.textContent = "保存失敗";
+            }
+          }, 300);
+        };
+      }
+
+      const goTestBtn = document.getElementById("btn-go-test-page");
+      if (goTestBtn) {
+        goTestBtn.onclick = () => {
+          state.qSubpage = "test";
+          renderQuiz();
+        };
+      }
+
+      const goConclusionBtn = document.getElementById("btn-go-conclusion-page");
+      if (goConclusionBtn) {
+        goConclusionBtn.onclick = () => {
+          state.qSubpage = "conclusion";
+          renderQuiz();
+        };
+      }
+
+      const toSpecialBtn = document.getElementById("btn-to-special-exp");
+      if (toSpecialBtn) {
+        toSpecialBtn.onclick = () => {
+          state.qSubpage = "special";
+          renderQuiz();
+        };
+      }
+
+      container.querySelectorAll(".q-opt-btn").forEach((btn) => {
+        btn.onclick = async () => {
+          const picked = Number(btn.dataset.optIdx);
+          state.qPickedOption = picked;
+          if (picked !== q.answer && !state.wrongIds.includes(q.id)) {
+            state.wrongIds.push(q.id);
+            await dbSet("wrongIds", state.wrongIds);
+          }
+          renderQuiz();
+        };
+      });
+
+      const readQBtn = document.getElementById("btn-read-q");
+      if (readQBtn) {
+        readQBtn.onclick = () => speakQuestionPack(q, state.qSubpage);
+      }
+      const stopQBtn = document.getElementById("btn-stop-q");
+      if (stopQBtn) {
+        stopQBtn.onclick = () => stopSpeech();
+      }
+      const delQBtn = document.getElementById("btn-del-q");
+      if (delQBtn) {
+        delQBtn.onclick = async () => {
+          if (!confirm("この問題を削除しますか？")) return;
+          stopSpeech();
+          state.questions = state.questions.filter((item) => item.id !== q.id);
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+          state.qPickedOption = null;
+          state.qSubpage = "conclusion";
+          await dbSet("questions", state.questions);
+          await dbSet("wrongIds", state.wrongIds);
+          pushCloudSnapshot(true);
+          renderQuiz();
+          showToast("削除しました");
+        };
+      }
+
+      const toggleWrongBtn = document.getElementById("btn-toggle-wrong-status");
+      if (toggleWrongBtn) {
+        toggleWrongBtn.onclick = async () => {
+          if (state.wrongIds.includes(q.id)) {
+            state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+            showToast("解除しました");
+          } else {
+            state.wrongIds.push(q.id);
+            showToast("追加しました");
+          }
+          await dbSet("wrongIds", state.wrongIds);
+          pushCloudSnapshot(true);
+          renderQuiz();
+        };
+      }
+    }
+
+    /* ==================== JAPANESE SPEECH SYNTHESIS (TTS) ==================== */
+    function stripHtmlForSpeech(htmlStr) {
+      return String(htmlStr || "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function stopSpeech() {
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakJapanese(text, rate = 0.95) {
+      const clean = stripHtmlForSpeech(text);
+      if (!clean) return;
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+        showToast("音声読み上げに非対応のブラウザです");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "ja-JP";
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+
+
+    function renderVocab() {
+      const groups = [...new Set(state.vocab.map((v) => v.group || "未分類"))];
+      document.getElementById("vocab-header-stat").textContent = `${state.vocab.length}語 · ${groups.length}分類`;
+
+      const pillsEl = document.getElementById("vocab-group-pills");
+      const allPills = ["ALL", ...groups];
+      pillsEl.innerHTML = allPills
+        .map(
+          (g) =>
+            `<button class="pill ${state.vocabGroupFilter === g ? "active" : ""}" data-vgroup="${g}">${
+              g === "ALL" ? "すべて" : g
+            }</button>`
+        )
+        .join("");
+
+      pillsEl.querySelectorAll(".pill").forEach((p) => {
+        p.onclick = () => {
+          state.vocabGroupFilter = p.dataset.vgroup;
+          renderVocab();
+        };
+      });
+
+      const kw = state.vocabSearch.trim().toLowerCase();
+      const filtered = state.vocab.filter((v) => {
+        const g = v.group || "未分類";
+        if (state.vocabGroupFilter !== "ALL" && g !== state.vocabGroupFilter) return false;
+        if (!kw) return true;
+        return (
+          (v.term || "").toLowerCase().includes(kw) ||
+          (v.kana || "").toLowerCase().includes(kw) ||
+          (v.meaning || "").toLowerCase().includes(kw) ||
+          (v.zhMeaning || "").toLowerCase().includes(kw) ||
+          (v.note || "").toLowerCase().includes(kw) ||
+          (v.zhNote || "").toLowerCase().includes(kw) ||
+          g.toLowerCase().includes(kw)
+        );
+      });
+
+      const container = document.getElementById("vocab-container");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">該当なし</div>`;
+        return;
+      }
+
+      const groupedMap = {};
+      filtered.forEach((item) => {
+        const g = item.group || "未分類";
+        if (!groupedMap[g]) groupedMap[g] = [];
+        groupedMap[g].push(item);
+      });
+
+      container.innerHTML = Object.keys(groupedMap)
+        .map((gName) => {
+          const cards = groupedMap[gName]
+            .map(
+              (item) => `
+              <div class="v-card">
+                ${
+                  item.image
+                    ? `<div class="v-thumb-wrap" data-zoom-id="${item.id}"><img src="${item.image}" alt="${item.term}" /></div>`
+                    : ""
+                }
+                <div class="v-body">
+                  <div class="v-term">${item.term}</div>
+                  ${item.kana ? `<div class="v-kana">${item.kana}</div>` : ""}
+                  <div class="v-meaning">${item.meaning}</div>
+                  ${item.zhMeaning ? `<span class="zh-sub">${item.zhMeaning}</span>` : ""}
+                  ${item.note ? `<div class="v-note">${item.note}</div>` : ""}
+                  ${item.zhNote ? `<span class="zh-sub">${item.zhNote}</span>` : ""}
+                  <div class="v-actions">
+                    <button class="micro-btn" data-speak="${item.kana || item.term}">音声</button>
+                    <button class="micro-btn" data-edit-vocab="${item.id}">編集</button>
+                    <button class="micro-btn" data-del-vocab="${item.id}">削除</button>
+                  </div>
+                </div>
+              </div>
+            `
+            )
+            .join("");
+
+          return `
+            <div class="visual-group">
+              <div class="visual-group-head">
+                <div>
+                  <span class="visual-group-title">${gName}</span>
+                  <span class="visual-group-sub">${groupedMap[gName].length}</span>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button class="quiet-link-btn" data-add-to-group="${gName}">＋一括追加</button>
+                  <button class="micro-btn" data-del-vgroup="${gName}">分類削除</button>
+                </div>
+              </div>
+              <div class="visual-grid">${cards}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll("[data-speak]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          speakJapanese(btn.dataset.speak);
+        };
+      });
+
+      container.querySelectorAll("[data-zoom-id]").forEach((el) => {
+        el.onclick = () => {
+          const item = state.vocab.find((x) => x.id === el.dataset.zoomId);
+          if (item && item.image) {
+            openLightbox(item.image, `${item.term} ${item.kana ? `(${item.kana})` : ""}`, `${item.meaning}${item.zhMeaning ? ` / ${item.zhMeaning}` : ""}`);
+          }
+        };
+      });
+
+      container.querySelectorAll("[data-add-to-group]").forEach((btn) => {
+        btn.onclick = () => openVocabModal(null, btn.dataset.addToGroup, "batch");
+      });
+
+      container.querySelectorAll("[data-del-vgroup]").forEach((btn) => {
+        btn.onclick = async () => {
+          const targetGroup = btn.dataset.delVgroup;
+          if (!confirm(`「${targetGroup}」分類のカードをすべて削除しますか？`)) return;
+          state.vocab = state.vocab.filter((x) => (x.group || "未分類") !== targetGroup);
+          if (state.vocabGroupFilter === targetGroup) state.vocabGroupFilter = "ALL";
+          await dbSet("vocab", state.vocab);
+          pushCloudSnapshot(true);
+          renderVocab();
+          showToast("分類を削除しました");
+        };
+      });
+
+      container.querySelectorAll("[data-edit-vocab]").forEach((btn) => {
+        btn.onclick = () => {
+          const item = state.vocab.find((x) => x.id === btn.dataset.editVocab);
+          if (item) openVocabModal(item, "", "single");
+        };
+      });
+
+      container.querySelectorAll("[data-del-vocab]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!confirm("削除しますか？")) return;
+          state.vocab = state.vocab.filter((x) => x.id !== btn.dataset.delVocab);
+          await dbSet("vocab", state.vocab);
+          pushCloudSnapshot(true);
+          renderVocab();
+          showToast("削除しました");
+        };
+      });
+    }
+
+    /* ==================== TAB 2: EXAM NOTES ==================== */
+    function renderNotes() {
+      const trapCount = state.notes.filter((n) => n.isTrap).length;
+      document.getElementById("note-header-stat").textContent = `${state.notes.length}件 · 注意${trapCount}`;
+
+      const kw = state.noteSearch.trim().toLowerCase();
+      const filtered = state.notes
+        .filter((n) => {
+          if (state.noteSubjectFilter !== "ALL" && n.subject !== state.noteSubjectFilter) return false;
+          if (state.trapOnly && !n.isTrap) return false;
+          if (!kw) return true;
+          return (
+            (n.title || "").toLowerCase().includes(kw) ||
+            (n.zhTitle || "").toLowerCase().includes(kw) ||
+            (n.content || "").toLowerCase().includes(kw) ||
+            (n.zhContent || "").toLowerCase().includes(kw) ||
+            (n.subject || "").toLowerCase().includes(kw)
+          );
+        })
+        .sort((a, b) => (b.isTrap ? 1 : 0) - (a.isTrap ? 1 : 0));
+
+      const container = document.getElementById("notes-container");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">該当なし</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (n) => `
+          <div class="note-card ${n.isTrap ? "is-trap" : ""}">
+            <div class="note-head">
+              <span class="note-meta">${n.subject}${n.isTrap ? " · 注意" : ""}</span>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button class="micro-btn" data-read-note="${n.id}">読み上げ</button>
+                <button class="micro-btn" data-copy-note="${n.id}">コピー</button>
+              </div>
+            </div>
+            <h3 class="note-title">${n.title}</h3>
+            ${n.zhTitle ? `<span class="zh-sub" style="margin-bottom:6px;">${n.zhTitle}</span>` : ""}
+            <div class="note-body">${n.content}</div>
+            ${n.zhContent ? `<span class="zh-sub" style="margin-top:6px;">${n.zhContent}</span>` : ""}
+            ${n.image ? `<img src="${n.image}" class="note-img" data-zoom-note="${n.id}" alt="" />` : ""}
+            <div class="note-foot">
+              <button class="micro-btn" data-edit-note="${n.id}">編集</button>
+              <button class="micro-btn" data-del-note="${n.id}">削除</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      container.querySelectorAll("[data-read-note]").forEach((btn) => {
+        btn.onclick = () => {
+          const n = state.notes.find((x) => x.id === btn.dataset.readNote);
+          if (!n) return;
+          speakJapanese(`${n.title}。${n.content}`);
+        };
+      });
+
+      container.querySelectorAll("[data-copy-note]").forEach((btn) => {
+        btn.onclick = () => {
+          const n = state.notes.find((x) => x.id === btn.dataset.copyNote);
+          if (!n) return;
+          navigator.clipboard?.writeText(`【${n.subject}】${n.title}\n${n.content}`);
+          showToast("コピーしました");
+        };
+      });
+
+      container.querySelectorAll("[data-zoom-note]").forEach((img) => {
+        img.onclick = () => {
+          const n = state.notes.find((x) => x.id === img.dataset.zoomNote);
+          if (n && n.image) openLightbox(n.image, n.title, n.content);
+        };
+      });
+
+      container.querySelectorAll("[data-edit-note]").forEach((btn) => {
+        btn.onclick = () => {
+          const n = state.notes.find((x) => x.id === btn.dataset.editNote);
+          if (n) openNoteModal(n, "single");
+        };
+      });
+
+      container.querySelectorAll("[data-del-note]").forEach((btn) => {
+        btn.onclick = async () => {
+          if (!confirm("削除しますか？")) return;
+          state.notes = state.notes.filter((x) => x.id !== btn.dataset.delNote);
+          await dbSet("notes", state.notes);
+          pushCloudSnapshot(true);
+          renderNotes();
+          showToast("削除しました");
+        };
+      });
+    }
+
+    /* ==================== MODALS & LIGHTBOX ==================== */
+    function openLightbox(src, title, desc) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox-title").textContent = title || "";
+      document.getElementById("lightbox-desc").textContent = desc || "";
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function updateVocabBatchPreview() {
+      const raw = document.getElementById("vb-raw").value;
+      const group = document.getElementById("vb-group").value.trim() || "屋根";
+      const parsed = parseBatchVocab(raw, group);
+      const box = document.getElementById("vb-preview-box");
+      if (parsed.length === 0) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      document.getElementById("vb-preview-count").textContent = `${parsed.length}件を認識`;
+      document.getElementById("vb-preview-list").innerHTML = parsed
+        .map((p) => `<div class="batch-preview-row">[${p.group}] <strong>${p.term}</strong>${p.kana ? `（${p.kana}）` : ""}：${p.meaning}${p.zhMeaning ? ` / ${p.zhMeaning}` : ""}</div>`)
+        .join("");
+    }
+
+    function openVocabModal(item = null, presetGroup = "") {
+      document.getElementById("vocab-modal-title").textContent = item ? "図鑑・単語 編集" : "図鑑・単語 登録";
+      document.getElementById("v-edit-id").value = item ? item.id : "";
+      document.getElementById("vb-group").value = item ? (item.group || "屋根") : (presetGroup || (state.vocabGroupFilter !== "ALL" ? state.vocabGroupFilter : "屋根"));
+
+      if (item) {
+        document.getElementById("vb-raw").value = [
+          item.group || "",
+          item.term || "",
+          item.kana || "",
+          item.meaning || "",
+          item.zhMeaning || "",
+          item.note || "",
+          item.zhNote || ""
+        ].join(" | ");
+        updateVocabBatchPreview();
+      } else {
+        document.getElementById("vb-raw").value = "";
+        document.getElementById("vb-preview-box").style.display = "none";
+      }
+
+      state.tempVocabImg = item ? item.image || "" : "";
+      const prev = document.getElementById("v-img-preview");
+      const remBtn = document.getElementById("v-remove-img");
+      if (state.tempVocabImg) {
+        prev.src = state.tempVocabImg;
+        prev.style.display = "block";
+        remBtn.style.display = "inline-block";
+      } else {
+        prev.style.display = "none";
+        remBtn.style.display = "none";
+      }
+      document.getElementById("vocab-modal").classList.add("open");
+    }
+
+    function updateNoteBatchPreview() {
+      const raw = document.getElementById("nb-raw").value;
+      const subj = document.getElementById("nb-subject").value;
+      const isTrap = document.getElementById("nb-is-trap").checked;
+      const parsed = parseBatchNotes(raw, subj, isTrap);
+      const box = document.getElementById("nb-preview-box");
+      if (parsed.length === 0) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      document.getElementById("nb-preview-count").textContent = `${parsed.length}件を認識`;
+      document.getElementById("nb-preview-list").innerHTML = parsed
+        .map((p) => `<div class="batch-preview-row">[${p.subject}${p.isTrap ? "・注意" : ""}] <strong>${p.title}</strong>：${p.content}</div>`)
+        .join("");
+    }
+
+    function openNoteModal(item = null) {
+      document.getElementById("note-modal-title").textContent = item ? "要点ノート 編集" : "要点ノート 登録";
+      document.getElementById("n-edit-id").value = item ? item.id : "";
+      document.getElementById("nb-subject").value = item ? (item.subject || "法規") : (state.noteSubjectFilter !== "ALL" ? state.noteSubjectFilter : "法規");
+      document.getElementById("nb-is-trap").checked = item ? !!item.isTrap : false;
+
+      if (item) {
+        document.getElementById("nb-raw").value = [
+          item.subject || "法規",
+          item.title || "",
+          item.zhTitle || "",
+          (item.content || "").replace(/\n/g, "\\n"),
+          (item.zhContent || "").replace(/\n/g, "\\n"),
+          item.isTrap ? "1" : "0"
+        ].join(" | ");
+        updateNoteBatchPreview();
+      } else {
+        document.getElementById("nb-raw").value = "";
+        document.getElementById("nb-preview-box").style.display = "none";
+      }
+
+      state.tempNoteImg = item ? item.image || "" : "";
+      const prev = document.getElementById("n-img-preview");
+      const remBtn = document.getElementById("n-remove-img");
+      if (state.tempNoteImg) {
+        prev.src = state.tempNoteImg;
+        prev.style.display = "block";
+        remBtn.style.display = "inline-block";
+      } else {
+        prev.style.display = "none";
+        remBtn.style.display = "none";
+      }
+      document.getElementById("note-modal").classList.add("open");
+    }
+
+    /* ==================== WIRE ALL EVENTS ==================== */
+    document.addEventListener("DOMContentLoaded", async () => {
+      await initStorage();
+      document.getElementById("ai-prompt-text").value = AI_PROMPT_TEMPLATE;
+
+      document.getElementById("btn-open-quiz-catalog").onclick = () => openQuizCatalog();
+      document.getElementById("btn-backfill-catalog-meta").onclick = async () => {
+        const count = backfillLegacyQuestionMeta();
+        await dbSet("questions", state.questions);
+        pushCloudSnapshot(true);
+        openQuizCatalog(state.catalogYear);
+        showToast(count > 0 ? `${count}問の欄位を補齊しました` : "全問の欄位を確認済みです");
+      };
+      document.getElementById("close-catalog-modal").onclick = () => {
+        document.getElementById("catalog-modal").classList.remove("open");
+      };
+      document.getElementById("catalog-modal").onclick = (e) => {
+        if (e.target.id === "catalog-modal") {
+          document.getElementById("catalog-modal").classList.remove("open");
+        }
+      };
+
+      // Tab Switching
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.onclick = () => {
+          const tabIdx = btn.dataset.tab;
+          document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          document.getElementById("tab-" + tabIdx).classList.add("active");
+          const isQuiz = tabIdx === "0";
+          document.getElementById("btn-prev-q").style.visibility = isQuiz ? "visible" : "hidden";
+          document.getElementById("btn-next-q").style.visibility = isQuiz ? "visible" : "hidden";
+          stopSpeech();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      });
+
+      // Global Chinese Subtext Toggle
+      document.getElementById("btn-toggle-zh").onclick = async function () {
+        state.showZh = !state.showZh;
+        document.body.classList.toggle("hide-zh", !state.showZh);
+        this.textContent = state.showZh ? "中訳 隠す" : "中訳 表示";
+        await dbSet("showZh", state.showZh);
+      };
+
+      // Quiz Subject Pills
+      document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          state.quizSubject = btn.dataset.subj;
+          state.qIndex = 0;
+          state.qSubpage = "conclusion";
+          state.qPickedOption = null;
+          renderQuiz();
+        };
+      });
+
+      document.getElementById("quiz-search").oninput = (e) => {
+        state.quizSearch = e.target.value;
+        state.qIndex = 0;
+        state.qSubpage = "conclusion";
+        state.qPickedOption = null;
+        renderQuiz();
+      };
+
+      document.getElementById("toggle-wrong-only").onclick = function () {
+        state.wrongOnly = !state.wrongOnly;
+        this.classList.toggle("active", state.wrongOnly);
+        state.qIndex = 0;
+        state.qSubpage = "conclusion";
+        state.qPickedOption = null;
+        renderQuiz();
+      };
+
+      // Prev / Next Question
+      document.getElementById("btn-prev-q").onclick = () => {
+        stopSpeech();
+        state.qIndex -= 1;
+        state.qSubpage = "conclusion";
+        state.qPickedOption = null;
+        renderQuiz();
+      };
+
+      document.getElementById("btn-next-q").onclick = () => {
+        stopSpeech();
+        state.qIndex += 1;
+        state.qSubpage = "conclusion";
+        state.qPickedOption = null;
+        renderQuiz();
+      };
+
+      // Vocab Events
+      document.getElementById("vocab-search").oninput = (e) => {
+        state.vocabSearch = e.target.value;
+        renderVocab();
+      };
+      document.getElementById("btn-open-vocab-modal").onclick = () => openVocabModal(null, "");
+      document.getElementById("close-vocab-modal").onclick = () => document.getElementById("vocab-modal").classList.remove("open");
+
+      document.getElementById("vb-raw").oninput = updateVocabBatchPreview;
+      document.getElementById("vb-group").oninput = updateVocabBatchPreview;
+
+      function upsertVocabList(newEntries) {
+        let updatedCount = 0;
+        let addedCount = 0;
+        newEntries.forEach((entry) => {
+          const idx = state.vocab.findIndex(
+            (x) => (x.group || "未分類") === entry.group && x.term === entry.term
+          );
+          if (idx !== -1) {
+            state.vocab[idx] = {
+              ...state.vocab[idx],
+              ...entry,
+              id: state.vocab[idx].id,
+              image: entry.image || state.vocab[idx].image || ""
+            };
+            updatedCount += 1;
+          } else {
+            state.vocab.unshift(entry);
+            addedCount += 1;
+          }
+        });
+        return { updatedCount, addedCount };
+      }
+
+      document.getElementById("btn-save-vocab-batch").onclick = async () => {
+        const raw = document.getElementById("vb-raw").value;
+        const group = document.getElementById("vb-group").value.trim() || "屋根";
+        const parsed = parseBatchVocab(raw, group);
+        if (parsed.length === 0) {
+          showToast("固定フォーマットを入力してください");
+          return;
+        }
+        const editId = document.getElementById("v-edit-id").value;
+        if (editId) {
+          const idx = state.vocab.findIndex((x) => x.id === editId);
+          if (idx !== -1) {
+            state.vocab[idx] = {
+              ...parsed[0],
+              id: editId,
+              image: state.tempVocabImg || ""
+            };
+          }
+        } else {
+          if (state.tempVocabImg && parsed.length > 0) {
+            parsed[0].image = state.tempVocabImg;
+          }
+          upsertVocabList(parsed);
+        }
+        await dbSet("vocab", state.vocab);
+        pushCloudSnapshot(true);
+        document.getElementById("vocab-modal").classList.remove("open");
+        renderVocab();
+        showToast(editId ? "更新しました" : `${parsed.length}件保存しました`);
+      };
+
+      document.getElementById("v-upload-trigger").onclick = () => document.getElementById("v-file-input").click();
+      document.getElementById("v-file-input").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          state.tempVocabImg = await compressImage(file);
+          const prev = document.getElementById("v-img-preview");
+          prev.src = state.tempVocabImg;
+          prev.style.display = "block";
+          document.getElementById("v-remove-img").style.display = "inline-block";
+        } catch (err) {
+          showToast("読込エラー");
+        }
+      };
+
+      document.getElementById("v-remove-img").onclick = () => {
+        state.tempVocabImg = "";
+        document.getElementById("v-img-preview").style.display = "none";
+        document.getElementById("v-remove-img").style.display = "none";
+      };
+
+      // Note Events
+      document.querySelectorAll("#note-subject-pills .pill[data-nsub]").forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll("#note-subject-pills .pill[data-nsub]").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          state.noteSubjectFilter = btn.dataset.nsub;
+          renderNotes();
+        };
+      });
+
+      document.getElementById("toggle-trap-only").onclick = function () {
+        state.trapOnly = !state.trapOnly;
+        this.classList.toggle("active", state.trapOnly);
+        renderNotes();
+      };
+
+      document.getElementById("note-search").oninput = (e) => {
+        state.noteSearch = e.target.value;
+        renderNotes();
+      };
+
+      document.getElementById("btn-open-note-modal").onclick = () => openNoteModal(null);
+      document.getElementById("close-note-modal").onclick = () => document.getElementById("note-modal").classList.remove("open");
+
+      document.getElementById("nb-raw").oninput = updateNoteBatchPreview;
+      document.getElementById("nb-subject").onchange = updateNoteBatchPreview;
+      document.getElementById("nb-is-trap").onchange = updateNoteBatchPreview;
+
+      function upsertNotesList(newEntries) {
+        let updatedCount = 0;
+        let addedCount = 0;
+        newEntries.forEach((entry) => {
+          const idx = state.notes.findIndex(
+            (x) => x.subject === entry.subject && x.title === entry.title
+          );
+          if (idx !== -1) {
+            state.notes[idx] = {
+              ...state.notes[idx],
+              ...entry,
+              id: state.notes[idx].id,
+              image: entry.image || state.notes[idx].image || ""
+            };
+            updatedCount += 1;
+          } else {
+            state.notes.unshift(entry);
+            addedCount += 1;
+          }
+        });
+        return { updatedCount, addedCount };
+      }
+
+      document.getElementById("btn-save-note-batch").onclick = async () => {
+        const raw = document.getElementById("nb-raw").value;
+        const subj = document.getElementById("nb-subject").value;
+        const isTrap = document.getElementById("nb-is-trap").checked;
+        const parsed = parseBatchNotes(raw, subj, isTrap);
+        if (parsed.length === 0) {
+          showToast("固定フォーマットを入力してください");
+          return;
+        }
+        const editId = document.getElementById("n-edit-id").value;
+        if (editId) {
+          const idx = state.notes.findIndex((x) => x.id === editId);
+          if (idx !== -1) {
+            state.notes[idx] = {
+              ...parsed[0],
+              id: editId,
+              image: state.tempNoteImg || ""
+            };
+          }
+        } else {
+          if (state.tempNoteImg && parsed.length > 0) {
+            parsed[0].image = state.tempNoteImg;
+          }
+          upsertNotesList(parsed);
+        }
+        await dbSet("notes", state.notes);
+        pushCloudSnapshot(true);
+        document.getElementById("note-modal").classList.remove("open");
+        renderNotes();
+        showToast(editId ? "更新しました" : `${parsed.length}件保存しました`);
+      };
+
+      document.getElementById("n-upload-trigger").onclick = () => document.getElementById("n-file-input").click();
+      document.getElementById("n-file-input").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          state.tempNoteImg = await compressImage(file);
+          const prev = document.getElementById("n-img-preview");
+          prev.src = state.tempNoteImg;
+          prev.style.display = "block";
+          document.getElementById("n-remove-img").style.display = "inline-block";
+        } catch (err) {
+          showToast("読込エラー");
+        }
+      };
+
+      document.getElementById("n-remove-img").onclick = () => {
+        state.tempNoteImg = "";
+        document.getElementById("n-img-preview").style.display = "none";
+        document.getElementById("n-remove-img").style.display = "none";
+      };
+
+      // Lightbox Close
+      document.getElementById("lightbox").onclick = () => {
+        document.getElementById("lightbox").classList.remove("open");
+      };
+
+      // Import & Backup Events
+      document.getElementById("btn-copy-prompt").onclick = () => {
+        navigator.clipboard?.writeText(AI_PROMPT_TEMPLATE);
+        showToast("コピーしました");
+      };
+
+      function extractAndRepairJson(rawText) {
+        let text = rawText.trim();
+        const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fenceMatch) {
+          text = fenceMatch[1].trim();
+        }
+
+        const firstBrace = text.indexOf("{");
+        const firstBracket = text.indexOf("[");
+        let start = -1;
+        let end = -1;
+
+        if (firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
+          const afterBracket = text.slice(firstBracket + 1).trimStart();
+          if (afterBracket.startsWith("{") || afterBracket.startsWith("[") || afterBracket.startsWith('"') || afterBracket.startsWith("]")) {
+            start = firstBracket;
+            end = text.lastIndexOf("]");
+          }
+        }
+        if (start === -1 && firstBrace !== -1) {
+          start = firstBrace;
+          end = text.lastIndexOf("}");
+        }
+        if (start === -1 || end === -1 || end <= start) {
+          throw new Error("JSONの [ ... ] または { ... } が見つかりません");
+        }
+
+        let candidate = text.slice(start, end + 1);
+        try {
+          const direct = JSON.parse(candidate);
+          return Array.isArray(direct) ? direct : [direct];
+        } catch (_) {}
+
+        let repaired = candidate.replace(/<([a-zA-Z0-9]+)([^<>]*?)>/g, (match, tag, attrs) => {
+          const fixedAttrs = attrs.replace(/"([^"]*)"/g, "'$1'");
+          return `<${tag}${fixedAttrs}>`;
+        });
+        repaired = repaired.replace(/,\s*([}\]])/g, "$1");
+        repaired = repaired.replace(/[\u201C\u201D]/g, '"');
+
+        const parsed = JSON.parse(repaired);
+        return Array.isArray(parsed) ? parsed : [parsed];
+      }
+
+      async function handleJsonImport(replaceMode) {
+        const raw = document.getElementById("json-import-input").value.trim();
+        const errBox = document.getElementById("json-import-error");
+        if (errBox) {
+          errBox.style.display = "none";
+          errBox.textContent = "";
+        }
+        if (!raw) {
+          showToast("JSONを入力してください");
+          return;
+        }
+        try {
+          const parsed = extractAndRepairJson(raw);
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            throw new Error("問題データが空です");
+          }
+          const normalized = parsed.map((item, i) => ({
+            id: item.id || `imp-${Date.now()}-${i}`,
+            subject: ["計画", "事例", "法規", "構造", "施工"].includes(item.subject) ? item.subject : "法規",
+            year: item.year ? String(item.year).trim() : "",
+            questionNo: item.questionNo !== undefined && item.questionNo !== null && item.questionNo !== "" ? item.questionNo : "",
+            jaQuestion: item.jaQuestion || item.zhQuestion || item.question || "問題",
+            zhQuestion: item.zhQuestion || "",
+            jaOptions: Array.isArray(item.jaOptions) ? item.jaOptions : (Array.isArray(item.options) ? item.options : ["1", "2", "3", "4"]),
+            zhOptions: Array.isArray(item.zhOptions) ? item.zhOptions : [],
+            answer: typeof item.answer === "number" ? item.answer : (Number(item.answer) || 0),
+            jaSummary: item.jaSummary || item.summary || "",
+            zhSummary: item.zhSummary || "",
+            jaMnemonic: item.jaMnemonic || item.mnemonic || "",
+            zhMnemonic: item.zhMnemonic || "",
+            jaOptionNotes: Array.isArray(item.jaOptionNotes) ? item.jaOptionNotes : (Array.isArray(item.optionNotes) ? item.optionNotes : []),
+            zhOptionNotes: Array.isArray(item.zhOptionNotes) ? item.zhOptionNotes : []
+          }));
+
+          if (replaceMode) {
+            state.questions = normalized;
+          } else {
+            normalized.forEach((item) => {
+              const idx = state.questions.findIndex(
+                (q) => q.subject === item.subject && q.jaQuestion === item.jaQuestion
+              );
+              if (idx !== -1) {
+                state.questions[idx] = {
+                  ...item,
+                  id: state.questions[idx].id,
+                  memo: item.memo || state.questions[idx].memo || ""
+                };
+              } else {
+                state.questions.unshift(item);
+              }
+            });
+          }
+          await dbSet("questions", state.questions);
+          pushCloudSnapshot(true);
+          document.getElementById("json-import-input").value = "";
+          state.qIndex = 0;
+          state.qSubpage = "conclusion";
+          renderQuiz();
+          showToast(`${normalized.length}問を取り込みました`);
+        } catch (err) {
+          showToast("JSONエラー");
+          if (errBox) {
+            errBox.style.display = "block";
+            errBox.textContent = "エラー詳細: " + err.message;
+          }
+        }
+      }
+
+      document.getElementById("btn-import-append").onclick = () => handleJsonImport(false);
+      document.getElementById("btn-import-replace").onclick = () => {
+        if (confirm("上書きしますか？")) handleJsonImport(true);
+      };
+
+      document.getElementById("btn-export-backup").onclick = () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          questions: state.questions,
+          wrongIds: state.wrongIds,
+          vocab: state.vocab,
+          notes: state.notes
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `kenchikushi-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("書き出しました");
+      };
+
+      document.getElementById("btn-trigger-restore").onclick = () => document.getElementById("restore-file-input").click();
+      document.getElementById("restore-file-input").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (Array.isArray(data.questions)) state.questions = data.questions;
+            if (Array.isArray(data.wrongIds)) state.wrongIds = data.wrongIds;
+            if (Array.isArray(data.vocab)) state.vocab = data.vocab;
+            if (Array.isArray(data.notes)) state.notes = data.notes;
+            await dbSet("questions", state.questions);
+            await dbSet("wrongIds", state.wrongIds);
+            await dbSet("vocab", state.vocab);
+            await dbSet("notes", state.notes);
+            pushCloudSnapshot(true);
+            renderQuiz();
+            renderVocab();
+            renderNotes();
+            showToast("復元しました");
+          } catch (err) {
+            showToast("読込エラー");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      const gasUrlInput = document.getElementById("gas-web-app-url");
+      const syncInput = document.getElementById("sync-room-key");
+      if (gasUrlInput) gasUrlInput.value = state.gasUrl;
+      if (syncInput) syncInput.value = state.syncKey;
+      if (hasGasConfig()) {
+        updateSyncStatusUi(state.lastSyncedAt ? `設定済み（最終${state.lastSyncedAt}）` : "設定済み・自動同期中");
+      }
+
+      document.getElementById("btn-sync-save-key").onclick = async () => {
+        const urlEl = document.getElementById("gas-web-app-url");
+        const keyEl = document.getElementById("sync-room-key");
+        const newUrl = (urlEl ? urlEl.value : "").trim();
+        const newKey = (keyEl ? keyEl.value : "").trim();
+        state.gasUrl = newUrl;
+        state.syncKey = newKey;
+        state.isSyncing = false;
+        try {
+          await dbSet("gasUrl", newUrl);
+          await dbSet("syncKey", newKey);
+        } catch (e) {}
+        if (!newUrl || !newKey) {
+          updateSyncStatusUi("未設定");
+          showToast("URLと同期キーを入力してください");
+          return;
+        }
+        updateSyncStatusUi("保存・送信中...");
+        showToast("保存・同期中...");
+        await pushCloudSnapshot(false);
+      };
+
+      document.getElementById("btn-sync-pull").onclick = async () => {
+        const urlEl = document.getElementById("gas-web-app-url");
+        const keyEl = document.getElementById("sync-room-key");
+        const newUrl = (urlEl ? urlEl.value : "").trim();
+        const newKey = (keyEl ? keyEl.value : "").trim();
+        if (newUrl) {
+          state.gasUrl = newUrl;
+          try { await dbSet("gasUrl", newUrl); } catch (e) {}
+        }
+        if (newKey) {
+          state.syncKey = newKey;
+          try { await dbSet("syncKey", newKey); } catch (e) {}
+        }
+        state.isSyncing = false;
+        if (!hasGasConfig()) {
+          showToast("URLと同期キーを入力してください");
+          return;
+        }
+        updateSyncStatusUi("Driveから同期中...");
+        showToast("Googleドライブから同期中...");
+        await pullCloudSnapshot(false, true);
+      };
+
+      // Initial Render
+      renderQuiz();
+      renderVocab();
+      renderNotes();
+
+      // Manual sync buttons are primary and never blocked by background locks
+    });
+  </script>
+</body>
+</html>
