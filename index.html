@@ -1865,7 +1865,9 @@
   {
     "subject": "法規",
     "year": "令和8年",
+    "domain": "",
     "questionNo": 1,
+    "topic": "短いテーマ名",
     "jaQuestion": "日本語の過去問問題文",
     "zhQuestion": "繁体字中国語の問題文訳",
     "jaOptions": ["選択肢1（日本語）", "選択肢2（日本語）", "選択肢3（日本語）", "選択肢4（日本語）"],
@@ -2343,17 +2345,6 @@
       return "";
     }
 
-    function yearSortRank(yr) {
-      if (yr === "年度未指定") return -999999;
-      const mR = yr.match(/^令和(\d+)年$/);
-      if (mR) return 10000 + parseInt(mR[1], 10);
-      const mH = yr.match(/^平成(\d+)年$/);
-      if (mH) return 5000 + parseInt(mH[1], 10);
-      const mY = yr.match(/^(20\d{2})年$/);
-      if (mY) return parseInt(mY[1], 10);
-      return -1000;
-    }
-
     function inferDomainFromMeta(subject, numSort, explicitDomain) {
       if (explicitDomain && String(explicitDomain).trim()) {
         return String(explicitDomain).trim();
@@ -2365,11 +2356,24 @@
       return subject || "未分類";
     }
 
+    function cleanShortTopicText(rawTopic, qNo) {
+      let t = String(rawTopic || "").trim();
+      if (!t) return "";
+      t = t
+        .replace(/^(?:【[^】]*】|\[[^\]]*\])\s*/g, "")
+        .replace(/^(?:令和|平成|R|H)?\s*(?:元|\d{1,2})?年?\s*(?:学科[ⅠⅡⅢⅣI1-4]+\s*)?(?:No\.?|問)?\s*\d{0,3}[】\]\s :：-]*/i, "")
+        .replace(/^(?:学科[ⅠⅡⅢⅣI1-4]+\s*)?(?:No\.?|問)\s*\d{1,3}[】\]\s :：-]*/i, "")
+        .trim();
+      if (!t) return /^\d+$/.test(String(qNo)) ? `No.${qNo}` : "問題";
+      return t;
+    }
+
     function inferShortTopic(q, qNo) {
-      if (q.topic && String(q.topic).trim()) return String(q.topic).trim();
+      if (q.topic && String(q.topic).trim()) {
+        return cleanShortTopicText(q.topic, qNo);
+      }
       const stem = String(q.jaQuestion || "").trim();
-      // Strip leading brackets like "【令和元年 学科I No.9】"
-      const stripped = stem.replace(/^(?:[【\[]?(?:令和|平成|R|H)?\s*(?:元|\d{1,2})?年?\s*(?:学科[ⅠIⅡII12]+)?\s*(?:No\.?|問)?\s*\d{0,3}[\s　:：]*[】\]]?\s*)+/i, "").trim();
+      const stripped = cleanShortTopicText(stem, qNo);
       const mAbout = stripped.match(/^([^、。]{2,16})に関する/);
       if (mAbout) return mAbout[1].trim();
       const mFirstPhrase = stripped.match(/^([^、。]{2,14})/);
@@ -2391,7 +2395,6 @@
         qNo = mNo ? mNo[1] : rawNo;
       } else {
         const stem = String(q.jaQuestion || "").trim();
-        // Match No.9 / 問9 anywhere in the header/prefix, including inside "【令和元年 学科I No.9】"
         const mPrefixNo = stem.match(/(?:No\.?|問|第)\s*(\d{1,3})(?:\s*番|\s*[\.．\)）\]】:\s]|$)/i);
         if (mPrefixNo) {
           qNo = mPrefixNo[1];
@@ -2430,7 +2433,7 @@
           ? q.questionNo
           : (meta.qNo !== "—" ? meta.qNo : "");
         const nextDomain = (q.domain && String(q.domain).trim()) ? String(q.domain).trim() : (meta.domain !== (q.subject || "未分類") ? meta.domain : (q.domain || ""));
-        const nextTopic = (q.topic && String(q.topic).trim()) ? String(q.topic).trim() : (meta.topic && meta.topic !== "問題" ? meta.topic : "");
+        const nextTopic = (q.topic && String(q.topic).trim()) ? cleanShortTopicText(q.topic, nextNo) : (meta.topic && meta.topic !== "問題" ? meta.topic : "");
 
         const changed = (
           nextYear !== (q.year || "") ||
@@ -2489,7 +2492,12 @@
       const activeYear = state.catalogYear;
       const yearItems = byYear[activeYear] || [];
 
-      const domainOrder = ["建築史", "環境工学", "各種建築物の計画", "建築設備", "計画", "事例", "法規", "構造", "施工"];
+      const domainOrder = [
+        "建築史", "環境工学", "各種建築物の計画", "建築設備",
+        "施工計画・法令", "地盤・躯体工事", "木工事・仕上げ工事",
+        "設備・改修・測量・積算・契約", "設備・改修・機械器具・積算・契約",
+        "計画", "事例", "法規", "構造", "施工"
+      ];
       const domainMap = {};
       yearItems.forEach((entry) => {
         const d = entry.meta.domain;
@@ -2601,6 +2609,8 @@
         const zhNoteStr = Array.isArray(q.zhOptionNotes) ? q.zhOptionNotes.join(" ") : "";
         const haystack = [
           q.subject || "",
+          q.domain || "",
+          q.topic || "",
           q.jaQuestion || "",
           q.zhQuestion || "",
           q.question || "",
@@ -2915,8 +2925,6 @@
       utter.rate = rate;
       window.speechSynthesis.speak(utter);
     }
-
-
 
     function renderVocab() {
       const groups = [...new Set(state.vocab.map((v) => v.group || "未分類"))];
@@ -3632,7 +3640,9 @@
             id: item.id || `imp-${Date.now()}-${i}`,
             subject: ["計画", "事例", "法規", "構造", "施工"].includes(item.subject) ? item.subject : "法規",
             year: item.year ? String(item.year).trim() : "",
+            domain: item.domain ? String(item.domain).trim() : (item.area ? String(item.area).trim() : ""),
             questionNo: item.questionNo !== undefined && item.questionNo !== null && item.questionNo !== "" ? item.questionNo : "",
+            topic: item.topic ? String(item.topic).trim() : (item.theme ? String(item.theme).trim() : ""),
             jaQuestion: item.jaQuestion || item.zhQuestion || item.question || "問題",
             zhQuestion: item.zhQuestion || "",
             jaOptions: Array.isArray(item.jaOptions) ? item.jaOptions : (Array.isArray(item.options) ? item.options : ["1", "2", "3", "4"]),
@@ -3788,8 +3798,6 @@
       renderQuiz();
       renderVocab();
       renderNotes();
-
-      // Manual sync buttons are primary and never blocked by background locks
     });
   </script>
 </body>
