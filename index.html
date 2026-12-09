@@ -1073,6 +1073,36 @@
         grid-template-columns: repeat(4, 1fr);
       }
     }
+    .q-memo-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--hairline-mid);
+      background: var(--warn-bg);
+    }
+    .q-memo-label {
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      color: var(--chrome-muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .q-memo-textarea {
+      width: 100%;
+      min-height: 68px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-white);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ja-main);
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
   </style>
 </head>
 <body>
@@ -2175,6 +2205,7 @@
       if (state.qSubpage === "conclusion") {
         const jaSum = q.jaSummary || q.summary || "";
         const zhSum = q.zhSummary || "";
+        const memoVal = q.memo || "";
 
         bodyHtml = `
           <div class="legend-bar">
@@ -2185,7 +2216,16 @@
             <div class="exp-summary-ja">${jaSum}</div>
             ${zhSum ? `<span class="zh-sub">${zhSum}</span>` : ""}
           </div>
-          <button class="go-test-btn" id="btn-go-test-page">問題へ →</button>
+          <div class="q-memo-box">
+            <div class="q-memo-label">
+              <span>MEMO</span>
+              <span id="q-memo-saved-hint" style="font-size:9.5px;color:var(--chrome-faint);">自動保存</span>
+            </div>
+            <textarea id="q-memo-input" class="q-memo-textarea" placeholder="個人メモ・補足・気付きを入力...">${memoVal.replace(/</g, "&lt;")}</textarea>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="go-test-btn" id="btn-go-test-page">問題へ →</button>
+          </div>
         `;
       } else if (state.qSubpage === "special") {
         const jaMnem = q.jaMnemonic || q.mnemonic || "";
@@ -2297,6 +2337,26 @@
           renderQuiz();
         };
       });
+
+      const memoInput = document.getElementById("q-memo-input");
+      if (memoInput) {
+        memoInput.oninput = (e) => {
+          const val = e.target.value;
+          q.memo = val;
+          const hint = document.getElementById("q-memo-saved-hint");
+          if (hint) hint.textContent = "保存中...";
+          clearTimeout(memoInput._saveTimer);
+          memoInput._saveTimer = setTimeout(async () => {
+            try {
+              await dbSet("questions", state.questions);
+              pushCloudSnapshot(true);
+              if (hint) hint.textContent = "保存済み";
+            } catch (_) {
+              if (hint) hint.textContent = "保存失敗";
+            }
+          }, 300);
+        };
+      }
 
       const goTestBtn = document.getElementById("btn-go-test-page");
       if (goTestBtn) {
@@ -3124,7 +3184,11 @@
                 (q) => q.subject === item.subject && q.jaQuestion === item.jaQuestion
               );
               if (idx !== -1) {
-                state.questions[idx] = { ...item, id: state.questions[idx].id };
+                state.questions[idx] = {
+                  ...item,
+                  id: state.questions[idx].id,
+                  memo: item.memo || state.questions[idx].memo || ""
+                };
               } else {
                 state.questions.unshift(item);
               }
