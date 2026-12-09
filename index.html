@@ -103,7 +103,7 @@
 
     /* Question Card */
     .q-card { background: var(--bg-white); border: 1px solid var(--hairline); border-radius: var(--radius-lg); padding: 14px 15px; }
-    .q-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; flex-wrap: wrap; }
+    .q-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .q-meta-line { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; color: var(--chrome-muted); letter-spacing: 0.03em; }
     .q-meta-wrong { color: var(--chrome-active); font-weight: 500; }
 
@@ -325,7 +325,7 @@
       outline: none;
       font-family: inherit;
     }
-    .batch-textarea { min-height: 120px; font-size: 12.5px; line-height: 1.65; resize: vertical; }
+    .batch-textarea { min-height: 150px; font-size: 12.5px; line-height: 1.65; resize: vertical; }
     .batch-textarea::placeholder { color: var(--chrome-faint); font-size: 11.5px; }
     .q-memo-textarea { min-height: 68px; line-height: 1.6; resize: vertical; }
 
@@ -337,13 +337,12 @@
     .upload-zone { border: 1px dashed var(--hairline-mid); border-radius: var(--radius-md); padding: 11px; text-align: center; cursor: pointer; font-size: 11px; color: var(--chrome-muted); }
     .preview-img { width: 100%; max-height: 170px; object-fit: contain; border-radius: var(--radius-md); margin-top: 8px; display: none; }
 
-    /* Catalog (科目 → 題號 1, 2, 3, 4, 5, 6...) */
-    .cat-subj-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--hairline); }
-    .cat-subj-pill { flex: 0 0 auto; border: 1px solid var(--hairline-mid); background: var(--bg-white); color: var(--chrome-active); border-radius: 999px; padding: 4px 11px; font-size: 11px; cursor: pointer; }
-    .cat-subj-pill.active { background: var(--chrome-active); border-color: var(--chrome-active); color: #FFF; font-weight: 500; }
-
+    /* Catalog */
+    .cat-year-pills { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .cat-year-pill { flex: 0 0 auto; border: 1px solid var(--hairline-mid); background: var(--bg-white); color: var(--chrome-active); border-radius: 999px; padding: 4px 11px; font-size: 11px; cursor: pointer; }
+    .cat-year-pill.active { background: var(--chrome-active); border-color: var(--chrome-active); color: #FFF; font-weight: 500; }
     .cat-table { border: 1px solid var(--hairline-mid); border-radius: var(--radius-lg); overflow: hidden; }
-    .cat-row { display: grid; grid-template-columns: 104px 1fr; border-bottom: 1px solid var(--hairline); }
+    .cat-row { display: grid; grid-template-columns: 118px 1fr; border-bottom: 1px solid var(--hairline); }
     .cat-row:last-child { border-bottom: none; }
     .cat-domain-cell { padding: 11px 12px; border-right: 1px solid var(--hairline); background: var(--warn-bg); display: flex; flex-direction: column; justify-content: center; }
     .cat-domain-name { font-size: 12px; font-weight: 600; color: var(--ja-main); line-height: 1.4; }
@@ -382,14 +381,6 @@
     }
     .cat-topic-pill.is-wrong .cat-num-badge { background: var(--err-fg); }
     .cat-topic-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
-
-    .cat-syntax-box {
-      margin-top: 12px;
-      border: 1px solid var(--hairline-mid);
-      border-radius: var(--radius-lg);
-      padding: 11px 12px;
-      background: var(--warn-bg);
-    }
 
     /* Lightbox & Toast */
     .lightbox { display: none; position: fixed; inset: 0; background: rgba(24, 24, 23, 0.94); z-index: 80; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
@@ -436,7 +427,7 @@
       .modal-backdrop { align-items: center; }
       .modal-sheet { max-width: 560px; border-radius: 14px; border: 1px solid var(--hairline-mid); }
       .catalog-sheet { max-width: 760px; border-radius: 14px; border: 1px solid var(--hairline-mid); }
-      .cat-row { grid-template-columns: 150px 1fr; }
+      .cat-row { grid-template-columns: 168px 1fr; }
       .cat-topic-text { max-width: 220px; }
     }
     @media (min-width: 1024px) {
@@ -569,7 +560,7 @@
       </div>
     </section>
 
-    <div class="thumb-bar">
+    <div class="thumb-bar" id="global-thumb-bar">
       <button class="thumb-btn" id="btn-prev-q">← 前</button>
       <button class="thumb-btn lang-btn" id="btn-toggle-zh">中訳 隠す</button>
       <button class="thumb-btn" id="btn-next-q">次 →</button>
@@ -602,7 +593,7 @@
       <div class="form-group">
         <label class="form-label">固定フォーマット入力（1行1語・複数行一括対応）</label>
         <div style="font-size:10px;color:var(--chrome-muted);margin-bottom:4px;">形式：分類 | 用語 | ふりがな | 意味 | 中国語訳 | 解説メモ | 中国語メモ</div>
-        <textarea id="vb-raw" class="batch-textarea" placeholder="屋根 | 切妻屋根 | きりづまやね | 二方向に傾斜する屋根 | 雙坡人字形屋頂 | 妻側に高窓を設けやすい | 兩側山牆利於採光通風"></textarea>
+        <textarea id="vb-raw" class="batch-textarea" placeholder="屋根 | 切妻屋根 | きりづまやね | 二方向に傾斜する屋根 | 雙坡人字形屋頂 | 妻側に高窓を設けやすい | 兩側山牆利於採光通風&#10;防水 | パラペット | ぱらぺっと | 屋上周囲の立ち上がり壁 | 女兒牆 | 笠木・防水層の立ち上がり処理が重要 | 需注意壓頂與防水收頭"></textarea>
       </div>
       <div class="batch-preview-box" id="vb-preview-box" style="display:none;">
         <div class="batch-preview-head" id="vb-preview-count">0件</div>
@@ -644,7 +635,7 @@
       <div class="form-group">
         <label class="form-label">固定フォーマット入力（1行1件・複数行一括対応）</label>
         <div style="font-size:10px;color:var(--chrome-muted);margin-bottom:4px;">形式：科目 | 日本語タイトル | 中国語タイトル | 日本語内容 | 中国語訳 | 注意(1/0)</div>
-        <textarea id="nb-raw" class="batch-textarea" placeholder="法規 | 特定防火設備と防火設備 | 特定防火設備vs防火設備 | 面積区画・竪穴区画は1時間、延焼ラインは20分 | 面積區劃1小時，延燒線20分鐘 | 1"></textarea>
+        <textarea id="nb-raw" class="batch-textarea" placeholder="法規 | 特定防火設備と防火設備 | 特定防火設備vs防火設備 | 面積区画・竪穴区画は1時間（特定防火設備）、延焼ラインは20分（防火設備） | 面積區劃用1小時，延燒線用20分鐘 | 1&#10;構造 | 柱の帯筋比 | 柱箍筋比規定 | 帯筋比0.2%以上、間隔15cm以下（柱頭柱脚10cm以下）、135度フック | 箍筋比0.2%以上，端部135度彎鉤 | 0"></textarea>
       </div>
       <div class="batch-preview-box" id="nb-preview-box" style="display:none;">
         <div class="batch-preview-head" id="nb-preview-count">0件</div>
@@ -661,7 +652,7 @@
     </div>
   </div>
 
-  <!-- MODAL: PAST EXAM CATALOG (科目 → 題號 1,2,3,4,5,6... + 語法標題輸入) -->
+  <!-- MODAL: PAST EXAM CATALOG -->
   <div id="catalog-modal" class="modal-backdrop">
     <div class="catalog-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -672,40 +663,8 @@
         </div>
         <button class="quiet-link-btn" style="font-size:14px;" id="close-catalog-modal">✕</button>
       </div>
-      <div style="font-size:10.5px;color:var(--chrome-muted);margin-bottom:10px;">科目 → 題號 1, 2, 3, 4, 5, 6…（タップで移動 · 赤枠は復習 · 標題は後で個別／語法入力可）</div>
+      <div style="font-size:10.5px;color:var(--chrome-muted);margin-bottom:10px;">年度 → 領域（題號範圍）→ 題號・テーマ（タップで移動 · 赤枠は復習）</div>
       <div id="catalog-body"></div>
-
-      <div class="cat-syntax-box">
-        <div style="font-size:11px;font-weight:600;color:var(--chrome-active);margin-bottom:4px;">語法で題號標題を一括設定（後追い入力可）</div>
-        <div style="font-size:10px;color:var(--chrome-muted);line-height:1.5;margin-bottom:6px;">
-          例：<br/>
-          <code>施工 1: ネットワーク工程表</code>（[年度] 科目 題號: 標題）<br/>
-          <code>計画 1-5: 住宅, 集合住宅, 事務所, 福祉, 建築計画</code>（連番カンマ区切り）
-        </div>
-        <textarea id="topic-syntax-input" class="batch-textarea" style="min-height:76px;font-size:11.5px;" placeholder="施工 1: ネットワーク工程表&#10;施工 2: 届出と提出先&#10;計画 1: 住宅の計画"></textarea>
-        <div class="btn-row">
-          <button class="go-test-btn" id="btn-apply-topic-syntax">語法を適用して保存</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: SINGLE TOPIC EDIT (單獨輸入/修改目前題目之標題與題號) -->
-  <div id="single-topic-modal" class="modal-backdrop">
-    <div class="modal-sheet">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span style="font-size:12px;font-weight:500;color:var(--chrome-active);">題號・標題 單獨設定</span>
-        <button class="quiet-link-btn" style="font-size:14px;" id="close-single-topic-modal">✕</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">題號（例：1、2、3…）</label>
-        <input type="text" id="st-qno" class="form-input" placeholder="例：1" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">標題（留空則顯示題號）</label>
-        <input type="text" id="st-topic" class="form-input" placeholder="例：ネットワーク工程表" />
-      </div>
-      <button class="go-test-btn" id="btn-save-single-topic">保存</button>
     </div>
   </div>
 
@@ -723,32 +682,74 @@
 
     const DEFAULT_QUESTIONS = [
       {
-        id: "q-keikaku-01", subject: "計画", questionNo: 1, topic: "",
-        jaQuestion: "住宅の建築計画に関する次の記述のうち、最も不適当なものはどれか。",
-        zhQuestion: "關於住宅建築計畫之下列敘述，最不適當者為哪一項？",
-        jaOptions: ["居間と食堂・台所を連続させた空間構成とし、家族のコミュニケーションを高めた。", "寝室は北側又は東側に配置し、日射による室温上昇を抑えた。", "階段の勾配は緩やかにし、踏面寸法を大きくとることで昇降の安全性を高めた。", "玄関土間は外部からの出入りのため、幅を60cmとし段差を設けないこととした。"],
-        zhOptions: ["將客廳與餐廚空間連通，提升家人互動。", "臥室配置於北側或東側，抑制日照造成室溫上升。", "放緩樓梯坡度並加大踏面尺寸以提升上下樓安全性。", "玄關玄關土間為方便進出，寬度設 60cm 且不設高差。"],
-        answer: 3,
-        jaSummary: "玄関の踏込み・土間は靴の脱ぎ履きや出入りに十分な余裕が必要であり、一般に<mark class='hl-principle'>幅75〜90cm以上</mark>を確保する。60cmとする選択肢4は狭すぎるため不適当である。",
-        zhSummary: "玄關土間需留有穿脫鞋與進出空間，一般寬度約 75〜90cm 以上；60cm 過窄，故選項4最不適當。",
-        jaMnemonic: "「玄関幅は 75〜90cm 以上！60cm は狭すぎ」と覚える。",
-        zhMnemonic: "「玄關寬度需 75〜90cm 以上，60cm 太窄」，選 4。",
-        jaOptionNotes: ["○ LDK連続計画は適当である。", "○ 寝室の北・東側配置は適当である。", "○ 緩勾配・広踏面の階段計画は適当である。", "× 玄関幅60cmは狭く不適当である。"],
-        zhOptionNotes: ["○ 客餐廚連通適當。", "○ 臥室朝北或東適當。", "○ 樓梯安全尺寸適當。", "× 玄關寬度不足，為本題答案。"]
+        id: "q-toshi-01", subject: "法規",
+        jaQuestion: "都市計画法に基づく準工業地域内において、建築してはならない建築物は次のうちどれか。",
+        zhQuestion: "依都市計畫法規定，在「準工業地域」內，下列何者為不得建築之建築物？",
+        jaOptions: ["ホテル又は旅館", "床面積の合計が300㎡の自動車修理工場", "火薬類取締法の火薬類を使用して玩具煙火を製造する工場", "ボウリング場及びスケート場"],
+        zhOptions: ["飯店或旅館", "總樓地板面積 300㎡ 之汽車修理廠", "使用火藥類製造玩具煙火之工廠", "保齡球館及滑冰場"],
+        answer: 2,
+        jaSummary: "準工業地域では、ホテル・自動車修理工場・ボウリング場等は建築できる。<mark class='hl-exception'>ただし、火薬類・石油類等の危険物の貯蔵・処理量が大きい工場（玩具煙火製造工場など）</mark>は<mark class='hl-principle'>建築してはならない</mark>。",
+        zhSummary: "準工業地域允許旅館、汽車修理廠、保齡球館；但製造玩具煙火等使用火藥的危險工廠嚴格禁止建築。",
+        jaMnemonic: "準工業は何でもOK、ただし「火薬・毒ガス系工場」だけはNG。",
+        zhMnemonic: "口訣：準工業什麼都准，只有『火藥毒氣』不准進！",
+        jaOptionNotes: ["○ 建築可：ホテル・旅館は準工業地域で建築可能。", "○ 建築可：自動車修理工場は準工業地域では面積制限なく建築可能。", "× 建築不可（正答）：玩具煙火製造工場は危険性が大きいため禁止。", "○ 建築可：ボウリング場等は準工業地域で建築可能。"],
+        zhOptionNotes: ["可蓋：飯店旅館在準工業地域可建。", "可蓋：汽車修理廠在準工業地域不受面積限制。", "禁止（正解）：製造玩具煙火屬危險性大工廠，準工業地域嚴格禁止。", "可蓋：保齡球館等運動娛樂設施皆可設置。"]
       },
       {
-        id: "q-sekou-05", subject: "施工", questionNo: 1, topic: "",
+        id: "q-kijun-02", subject: "法規",
+        jaQuestion: "建築基準法における道路斜線制限及び天空率に関する次の記述のうち、正しいものはどれか。",
+        zhQuestion: "關於建築基準法中之「道路斜線限制」與「天空率」，下列敘述何者正確？",
+        jaOptions: ["天空率が適合建築物の天空率より大きくても、道路斜線制限の高さ限度を満たす必要がある", "建築物の各部分の天空率が、基準適合建築物の天空率以上である場合、道路斜線制限は適用されない", "天空率による緩和は商業地域に限り適用され、住居系用途地域では適用されない", "天空率の算定において、屋上の階段室や昇降機塔は投影面積に算入しない"],
+        zhOptions: ["即使建築物天空率大於基準建築物，仍須同時滿足道路斜線高度限制", "當建築物各部分天空率在基準適合建築物之天空率「以上」時，不適用道路斜線制限", "天空率緩和僅適用於商業地域，住宅區一概不適用", "計算天空率時，屋頂樓梯間與電梯機房不計入投影面積"],
+        answer: 1,
+        jaSummary: "建築物の各部分の天空率が、道路斜線制限に適合する基準建築物の天空率<mark class='hl-principle'>以上である場合</mark>は、<mark class='hl-exception'>道路斜線制限は適用されない</mark>（全用途地域で適用可）。",
+        zhSummary: "只要建築物各部分天空率「不小於（以上）」基準適合建築物，即不適用道路斜線限制（所有用途地域皆可適用）。",
+        jaMnemonic: "天空率が基準「以上（≧）」なら、道路斜線制限は不適用。",
+        zhMnemonic: "口訣：天空比標準開闊（天空率大於等於基準），道路斜線就放行！",
+        jaOptionNotes: ["× 誤り：天空率の基準を満たせば道路斜線制限そのものが適用除外となる。", "○ 正しい（正答）：天空率が適合建築物の天空率「以上」であれば適用されない。", "× 誤り：天空率制度はすべての用途地域で適用可能である。", "× 誤り：階段室等の屋上突出物も建築物として算入する。"],
+        zhOptionNotes: ["錯誤：天空率通過後即可免除道路斜線限制。", "正確（正解）：天空率「以上（≧）」基準建築物時，不適用道路斜線制限。", "錯誤：天空率制度適用於所有用途地域。", "錯誤：計算天空率時，屋頂突出物仍須計入投影。"]
+      },
+      {
+        id: "q-kouzou-03", subject: "構造",
+        jaQuestion: "鉄筋コンクリート造の柱における帯筋の配筋に関する次の記述のうち、最も不適当なものはどれか。",
+        zhQuestion: "關於鋼筋混凝土造（RC）柱之「帯筋（箍筋）」配筋規定，下列敘述何者最不適當？",
+        jaOptions: ["柱の帯筋比は、0.2%以上としなければならない", "一般部分の帯筋間隔は、15cm以下で、かつ、最も細い主筋の径の15倍以下とする", "柱頭及び柱脚部分は、せん断力が集中するため帯筋間隔を10cm以下とする", "帯筋端部のフックを90度折り曲げとした場合、135度フックと同等の拘束効果が得られる"],
+        zhOptions: ["柱的箍筋比（帯筋比）必須在 0.2% 以上", "一般區間之箍筋間距應在 15cm 以下，且不超過最細主筋徑之 15 倍", "柱頭及柱腳部分因剪力集中，箍筋間距應縮小至 10cm 以下", "箍筋末端彎鉤採 90 度彎折時，與 135 度彎鉤具有同等束制效果"],
+        answer: 3,
+        jaSummary: "RC柱の帯筋は、<mark class='hl-principle'>帯筋比0.2%以上、間隔15cm以下（柱頭・柱脚は10cm以下）</mark>とし、末端は<mark class='hl-principle'>135度以上のフック</mark>を設ける。<mark class='hl-exception'>90度フックはかぶりコンクリート剥落時に開くため不可</mark>。",
+        zhSummary: "RC 柱箍筋比需 0.2% 以上、間距 15cm 以下（柱頭柱腳 10cm 以下），且末端必須做 135 度以上彎鉤（不可用 90 度彎鉤）。",
+        jaMnemonic: "帯筋は「0.2%・15cm・柱頭柱脚10cm・135度フック」。",
+        zhMnemonic: "口訣：柱箍 0.2、15 10、135 度勾緊緊！",
+        jaOptionNotes: ["○ 適当：柱の帯筋比は0.2%以上と規定されている。", "○ 適当：一般部分の帯筋間隔は15cm以下かつ主筋最小径の15倍以下。", "○ 適当：柱頭・柱脚は10cm以下に密配筋する。", "× 不適当（正答）：かぶりコンクリート剥落時に90度フックは外れるため、135度フックとする。"],
+        zhOptionNotes: ["正確：法規規定 RC 柱帯筋比至少 0.2% 以上。", "正確：一般區間箍筋間距上限為 15cm 且 ≦ 15d。", "正確：柱頭與柱腳需加密至 10cm 以下。", "錯誤（正解）：90 度彎鉤容易鬆脫，必須使用 135 度彎鉤。"]
+      },
+      {
+        id: "q-keikaku-04", subject: "計画",
+        jaQuestion: "高齢者・車椅子使用者配慮の建築計画における寸法に関する次の記述のうち、最も不適当なものはどれか。",
+        zhQuestion: "關於高齡者與輪椅使用者無障礙建築計畫尺寸，下列敘述何者最不適當？",
+        jaOptions: ["車椅子が単独で通行する廊下の有効幅員は、90cm以上（すれ違いは180cm以上）とする", "車椅子が360度回転するために必要なスペースの直径は、150cm以上とする", "屋内における車椅子用傾斜路の勾配は、原則として1/12以下とする", "車椅子使用者用便房の出入口の戸は、内開き戸とすることが最も望ましい"],
+        zhOptions: ["供輪椅單向通行之走廊有效淨寬應在 90cm 以上（雙向會車 180cm 以上）", "輪椅原地 360 度迴轉所需空間直徑應在 150cm 以上", "室內輪椅坡道之坡度原則上應控制在 1/12 以下", "無障礙廁所出入口之門扇採用內開門最為理想"],
+        answer: 3,
+        jaSummary: "車椅子対応寸法の基本は、<mark class='hl-principle'>廊下幅90cm（すれ違い180cm）、回転直径150cm、屋内勾配1/12以下</mark>。便所の出入口は<mark class='hl-exception'>内開き戸としてはならない</mark>（内部で倒れた際に救助不能となるため）。",
+        zhSummary: "輪椅走廊單向淨寬 90cm（會車 180cm）、迴轉直徑 150cm、室內坡度 1/12 以下；廁所門嚴禁內開門（應採拉門或外開門）。",
+        jaMnemonic: "車椅子は「幅90・すれ違い180・回転150・勾配1/12・トイレは引戸」。",
+        zhMnemonic: "口訣：單9雙18、轉圈150、坡度1/12、廁所用拉門！",
+        jaOptionNotes: ["○ 適当：単独通行は90cm以上、すれ違いは180cm以上が基準。", "○ 適当：車椅子の360度回転直径は150cm以上を確保する。", "○ 適当：屋内傾斜路は1/12以下（屋外は1/15以下）とする。", "× 不適当（正答）：内開き戸は回転スペースを狭め、緊急時の救助も妨げるため引戸又は外開き戸とする。"],
+        zhOptionNotes: ["正確：輪椅單行最小淨寬 90cm，雙向交會需 180cm。", "正確：輪椅 360 度迴轉直徑基準為 150cm。", "正確：室內坡道 1/12 以下（室外坡道要求 1/15 以下）。", "錯誤（正解）：內開門會占用迴轉空間且緊急時無法從外部推開救援。"]
+      },
+      {
+        id: "q-sekou-05", subject: "施工",
         jaQuestion: "コンクリートの打込み後の湿潤養生期間に関する次の記述のうち、最も適当なものはどれか。",
         zhQuestion: "關於混凝土澆置後之「濕潤養生」期間，下列敘述何者最適當？",
         jaOptions: ["普通ポルトランドセメントを用いた場合、湿潤養生期間は原則として5日以上とする", "早強ポルトランドセメントを用いた場合、初期強度が高いため湿潤養生は不要である", "高炉セメントB種を用いた場合、普通セメントより短い2日以上の湿潤養生とする", "気温が25℃を超える暑中コンクリートでは、打込み後24時間で湿潤養生を終了してよい"],
         zhOptions: ["使用普通波特蘭水泥時，濕潤養生期間原則上應在 5 日以上", "使用早強波特蘭水泥時，因初期強度高，不需進行濕潤養生", "使用高爐水泥 B 種時，濕潤養生期間可比普通水泥縮短為 2 日以上", "氣溫超過 25℃ 之暑期混凝土施工，澆置後 24 小時即可結束濕潤養生"],
         answer: 0,
-        jaSummary: "湿潤養生期間の原則は、<mark class='hl-principle'>普通ポルトランドセメントで5日以上、早強ポルトランドセメントで3日以上</mark>。<mark class='hl-exception'>高炉セメントB種等の混合セメントは7日以上</mark>必要となる。",
-        zhSummary: "濕潤養生原則：普通水泥 5 日以上、早強水泥 3 日以上；高爐水泥 B 種等混合水泥需 7 日以上。",
+        jaSummary: "湿潤養生期間の原則は、<mark class='hl-principle'>普通ポルトランドセメントで5日以上、早強ポルトランドセメントで3日以上</mark>。<mark class='hl-exception'>高炉セメントB種等の混合セメントは初期強度発現が遅いため7日以上</mark>必要となる。",
+        zhSummary: "濕潤養生天數原則：普通水泥 5 日以上、早強水泥 3 日以上；高爐水泥 B 種等混合水泥水化較慢，需 7 日以上。",
         jaMnemonic: "湿潤養生は「早強3日・普通5日・混合7日」。",
         zhMnemonic: "口訣：早三、普五、混合七！",
-        jaOptionNotes: ["○ 適当（正答）：普通ポルトランドセメントは5日以上。", "× 不適当：早強セメントも原則3日以上。", "× 不適当：高炉セメントB種は7日以上。", "× 不適当：暑中コンクリートも十分な湿潤養生が必要。"],
-        zhOptionNotes: ["正確（正解）：普通水泥 5 日以上。", "錯誤：早強水泥仍需 3 日以上。", "錯誤：高爐水泥 B 種需 7 日以上。", "錯誤：暑期高溫更需濕潤養生。"]
+        jaOptionNotes: ["○ 適当（正答）：普通ポルトランドセメントは5日以上の湿潤養生が必要。", "× 不適当：早強ポルトランドセメントでも原則3日以上の湿潤養生が必要。", "× 不適当：高炉セメントB種は水和反応が遅いため7日以上が必要。", "× 不適当：暑中コンクリートは急激な水分蒸発を防ぐため丁寧な湿潤養生が必要。"],
+        zhOptionNotes: ["正確（正解）：普通波特蘭水泥濕潤養生標準為 5 日以上。", "錯誤：早強水泥仍需至少 3 日以上的濕潤養生。", "錯誤：高爐水泥 B 種水化反應較慢，需更長的 7 日以上養生。", "錯誤：夏季高溫水分蒸發劇烈，更需加強覆蓋與灑水濕潤養生。"]
       }
     ];
 
@@ -766,10 +767,11 @@
     const AI_PROMPT_TEMPLATE = `以下の日本建築士試験の過去問・要点（画像またはテキスト）を、日本語主体＋中国語小字併記のJSON配列に変換してください（JSONのみ出力し、説明文は不要です）：
 [
   {
-    "subject": "計画",
-    "year": "",
+    "subject": "法規",
+    "year": "令和8年",
+    "domain": "",
     "questionNo": 1,
-    "topic": "",
+    "topic": "短いテーマ名",
     "jaQuestion": "日本語の過去問問題文",
     "zhQuestion": "繁体字中国語の問題文訳",
     "jaOptions": ["選択肢1（日本語）", "選択肢2（日本語）", "選択肢3（日本語）", "選択肢4（日本語）"],
@@ -783,7 +785,7 @@
     "zhOptionNotes": ["選項1繁體中文簡短排雷", "選項2繁體中文簡短排雷", "選項3繁體中文簡短排雷", "選項4繁體中文簡短排雷"]
   }
 ]
-注意：subject は "計画"・"事例"・"法規"・"構造"・"施工" のいずれか、answer は 0〜3 の整数（0が1番目）、topic は後から個別または語法入力するため空文字 "" でも構いません。`;
+注意：subject は "計画"・"事例"・"法規"・"構造"・"施工" のいずれか、answer は 0〜3 の整数（0が1番目）にしてください。`;
 
     /* ==================== INDEXEDDB + LOCALSTORAGE ==================== */
     const DB_NAME = "KenchikushiStudyDB_v4";
@@ -838,7 +840,7 @@
       noteSubjectFilter: "ALL", trapOnly: false, noteSearch: "",
       tempVocabImg: "", tempNoteImg: "",
       gasUrl: "", syncKey: "", localUpdatedAt: 0, lastSyncedAt: "", isSyncing: false,
-      catalogSubject: "ALL", editingQuestionId: ""
+      catalogYear: ""
     };
 
     const $ = (id) => document.getElementById(id);
@@ -955,7 +957,7 @@
       } finally { state.isSyncing = false; }
     }
 
-    /* ==================== PARSERS & SUBJECT-NUMBER CATALOG ==================== */
+    /* ==================== PARSERS & CATALOG META ==================== */
     function parseBatchVocab(rawText, defaultGroup) {
       return rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line, i) => {
         const cleaned = line.replace(/^[・•\-\*\u2022]+\s*/, "").trim();
@@ -997,8 +999,52 @@
       });
     }
 
-    function extractQuestionMeta(q, fallbackIndex = 0) {
-      const subject = q.subject || "未分類";
+    const STANDARD_DOMAIN_RANGES = [
+      { subject: "計画", domain: "建築史", min: 1, max: 2, rangeLabel: "No.1〜2" },
+      { subject: "計画", domain: "環境工学", min: 3, max: 10, rangeLabel: "No.3〜10" },
+      { subject: "計画", domain: "各種建築物の計画", min: 11, max: 18, rangeLabel: "No.11〜18" },
+      { subject: "計画", domain: "建築設備", min: 19, max: 25, rangeLabel: "No.19〜25" }
+    ];
+
+    function normalizeYearLabel(rawYear) {
+      const y = String(rawYear || "").trim().replace(/\s+/g, "");
+      if (!y) return "";
+      if (/^(?:令和|R)(?:元|1)年?$/i.test(y)) return "令和1年";
+      const mR = y.match(/^(?:令和|R)(\d+)(?:年)?$/i);
+      if (mR) return `令和${parseInt(mR[1], 10)}年`;
+      if (/^(?:平成|H)(?:元|1)年?$/i.test(y)) return "平成1年";
+      const mH = y.match(/^(?:平成|H)(\d+)(?:年)?$/i);
+      if (mH) return `平成${parseInt(mH[1], 10)}年`;
+      const mY = y.match(/^(20\d{2})(?:年)?$/);
+      return mY ? `${mY[1]}年` : y;
+    }
+
+    function parseYearFromString(str) {
+      const s = String(str || "");
+      const mEra = s.match(/(?:令和|平成)\s*(?:元|\d{1,2})\s*年?|(?:^|[^A-Za-z])(?:R|H)\s*(?:元|\d{1,2})(?:年|(?![A-Za-z0-9]))/i);
+      if (mEra) return normalizeYearLabel(mEra[0].replace(/^[^令和平成RHrh]+/, ""));
+      const mAd = s.match(/(?:^|[^0-9])(20(?:1[5-9]|2[0-9]))年/);
+      return mAd ? `${mAd[1]}年` : "";
+    }
+
+    function yearSortRank(yr) {
+      if (yr === "年度未指定") return -999999;
+      let m = yr.match(/^令和(\d+)年$/); if (m) return 10000 + +m[1];
+      m = yr.match(/^平成(\d+)年$/); if (m) return 5000 + +m[1];
+      m = yr.match(/^(20\d{2})年$/); return m ? +m[1] : -1000;
+    }
+
+    function cleanShortTopicText(rawTopic, qNo) {
+      const t = String(rawTopic || "").trim()
+        .replace(/^(?:【[^】]*】|\[[^\]]*\])\s*/g, "")
+        .replace(/^(?:令和|平成|R|H)?\s*(?:元|\d{1,2})?年?\s*(?:学科[ⅠⅡⅢⅣI1-4]+\s*)?(?:No\.?|問)?\s*\d{0,3}[】\]\s :：-]*/i, "")
+        .replace(/^(?:学科[ⅠⅡⅢⅣI1-4]+\s*)?(?:No\.?|問)\s*\d{1,3}[】\]\s :：-]*/i, "")
+        .trim();
+      return t || (/^\d+$/.test(String(qNo)) ? `No.${qNo}` : "問題");
+    }
+
+    function extractQuestionMeta(q) {
+      const year = normalizeYearLabel(q.year) || parseYearFromString(q.jaQuestion) || parseYearFromString(q.zhQuestion) || parseYearFromString(q.id) || "年度未指定";
       let qNo = "";
       if (q.questionNo !== undefined && q.questionNo !== null && String(q.questionNo).trim() !== "") {
         const mNo = String(q.questionNo).trim().match(/^(?:No\.?|問|第)?\s*(\d{1,3})\s*$/i);
@@ -1007,91 +1053,48 @@
         const mPrefix = String(q.jaQuestion || "").trim().match(/(?:No\.?|問|第)\s*(\d{1,3})(?:\s*番|\s*[\.．\)）\]】:\s]|$)/i);
         if (mPrefix) qNo = mPrefix[1];
         else if (!/^imp-\d{10,}-\d+$/i.test(String(q.id || ""))) {
-          const mId = String(q.id || "").match(/(?:^|[-_])(?:no|q|問)_?0*(\d{1,3})$/i);
-          qNo = mId ? mId[1] : String(fallbackIndex + 1);
-        } else {
-          qNo = String(fallbackIndex + 1);
+          const mId = String(q.id || "").match(/(?:^|[-_])(?:no|q|問)_?0*(\d{1,2})$/i);
+          if (mId) qNo = mId[1];
         }
       }
-
       const numMatch = String(qNo).match(/\d+/);
       const numSort = numMatch ? parseInt(numMatch[0], 10) : 9999;
-      const customTopic = String(q.topic || "").trim();
-      const pillLabel = customTopic || (/^\d+$/.test(String(qNo)) ? `第${qNo}問` : qNo);
+      const subject = q.subject || "未分類";
+      const explicitDom = q.domain || q.area || q.category;
+      const stdHit = subject === "計画" && numSort >= 1 && numSort <= 25 ? STANDARD_DOMAIN_RANGES.find((d) => numSort >= d.min && numSort <= d.max) : null;
+      const domain = (explicitDom && String(explicitDom).trim()) ? String(explicitDom).trim() : (stdHit ? stdHit.domain : subject);
 
-      return {
-        subject,
-        qNo: qNo || String(fallbackIndex + 1),
-        topic: customTopic,
-        pillLabel,
-        numSort: isNaN(numSort) ? 9999 : numSort
-      };
+      let topic = "";
+      if (q.topic && String(q.topic).trim()) topic = cleanShortTopicText(q.topic, qNo);
+      else {
+        const stripped = cleanShortTopicText(q.jaQuestion, qNo);
+        const mAbout = stripped.match(/^([^、。]{2,16})に関する/);
+        const mFirst = stripped.match(/^([^、。]{2,14})/);
+        topic = mAbout ? mAbout[1].trim() : (mFirst ? mFirst[1].trim() : (/^\d+$/.test(String(qNo)) ? `No.${qNo}` : "問題"));
+      }
+      return { subject, year, domain, qNo: qNo || "—", topic, numSort: isNaN(numSort) ? 9999 : numSort };
     }
 
-    function backfillQuestionNumbers() {
+    function backfillLegacyQuestionMeta() {
       let updated = 0;
-      const bySubjCount = {};
       state.questions = state.questions.map((q) => {
         if (!q || typeof q !== "object") return q;
-        const subj = q.subject || "未分類";
-        bySubjCount[subj] = (bySubjCount[subj] || 0) + 1;
-        const meta = extractQuestionMeta(q, bySubjCount[subj] - 1);
-        const nextNo = (q.questionNo !== undefined && q.questionNo !== null && String(q.questionNo).trim() !== "") ? q.questionNo : meta.qNo;
-        const nextTopic = String(q.topic || "").trim();
-        if (String(nextNo) !== String(q.questionNo || "") || nextTopic !== (q.topic || "")) {
+        const meta = extractQuestionMeta(q);
+        const nextYear = (q.year && String(q.year).trim()) ? normalizeYearLabel(q.year) : (meta.year !== "年度未指定" ? meta.year : "");
+        const nextNo = (q.questionNo !== undefined && q.questionNo !== null && String(q.questionNo).trim() !== "") ? q.questionNo : (meta.qNo !== "—" ? meta.qNo : "");
+        const nextDomain = (q.domain && String(q.domain).trim()) ? String(q.domain).trim() : (meta.domain !== (q.subject || "未分類") ? meta.domain : (q.domain || ""));
+        const nextTopic = (q.topic && String(q.topic).trim()) ? cleanShortTopicText(q.topic, nextNo) : (meta.topic && meta.topic !== "問題" ? meta.topic : "");
+        if (nextYear !== (q.year || "") || String(nextNo) !== String(q.questionNo || "") || nextDomain !== (q.domain || "") || nextTopic !== (q.topic || "")) {
           updated += 1;
-          return { ...q, questionNo: nextNo, topic: nextTopic };
+          return { ...q, year: nextYear, questionNo: nextNo, domain: nextDomain, topic: nextTopic };
         }
         return q;
       });
       return updated;
     }
 
-    function applyTopicSyntax(rawText) {
-      const SUBJECTS = ["計画", "事例", "法規", "構造", "施工"];
-      let applied = 0;
-      const lines = String(rawText || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-
-      lines.forEach((line) => {
-        // Optional leading era tag like "令和7年 " or "[令和7年] "
-        const cleanLine = line.replace(/^(?:【[^】]*】|\[[^\]]*\]|(?:令和|平成|R|H)\s*(?:元|\d{1,2})年?\s*)/i, "").trim();
-        const m = cleanLine.match(/^(計画|事例|法規|構造|施工)\s+(?:No\.?|問|第)?\s*(\d{1,3})(?:\s*[-〜~]\s*(?:No\.?|問|第)?\s*(\d{1,3}))?\s*[:：=＝\t]\s*(.+)$/i);
-        if (!m) return;
-
-        const subj = SUBJECTS.find((s) => s === m[1]) || m[1];
-        const startNo = parseInt(m[2], 10);
-        const endNo = m[3] ? parseInt(m[3], 10) : startNo;
-        const rhs = m[4].trim();
-
-        const targetIndicesBySubj = state.questions
-          .map((q, idx) => ({ q, idx, meta: extractQuestionMeta(q, idx) }))
-          .filter((x) => x.q.subject === subj);
-
-        if (endNo > startNo && /[、,，]/.test(rhs)) {
-          const parts = rhs.split(/[、,，]/).map((s) => s.trim()).filter(Boolean);
-          for (let n = startNo; n <= endNo; n++) {
-            const tVal = parts[n - startNo];
-            if (!tVal) continue;
-            const hit = targetIndicesBySubj.find((x) => x.meta.numSort === n);
-            if (hit) {
-              state.questions[hit.idx] = { ...state.questions[hit.idx], topic: tVal };
-              applied += 1;
-            }
-          }
-        } else {
-          const hit = targetIndicesBySubj.find((x) => x.meta.numSort === startNo);
-          if (hit) {
-            state.questions[hit.idx] = { ...state.questions[hit.idx], topic: rhs };
-            applied += 1;
-          }
-        }
-      });
-
-      return applied;
-    }
-
-    /* ==================== CATALOG RENDERING (科目 → 題號 1,2,3,4,5,6...) ==================== */
-    function openQuizCatalog() {
+    /* ==================== CATALOG RENDERING ==================== */
+    function openQuizCatalog(selectedYear = "") {
       const body = $("catalog-body");
       $("catalog-total-stat").textContent = `${state.questions.length}問`;
       if (!state.questions.length) {
@@ -1101,63 +1104,50 @@
       }
 
       const currentQ = getFilteredQuestions()[state.qIndex] || null;
-      const subjectOrder = ["計画", "事例", "法規", "構造", "施工"];
-      const bySubj = {};
-      const subjSeq = {};
-
+      const byYear = {};
       state.questions.forEach((q) => {
-        const s = q.subject || "未分類";
-        subjSeq[s] = (subjSeq[s] || 0) + 1;
-        const meta = extractQuestionMeta(q, subjSeq[s] - 1);
-        (bySubj[s] ||= []).push({ q, meta });
+        const meta = extractQuestionMeta(q);
+        (byYear[meta.year] ||= []).push({ q, meta });
       });
 
-      const subjects = Object.keys(bySubj).sort((a, b) => {
-        const ia = subjectOrder.indexOf(a), ib = subjectOrder.indexOf(b);
+      const years = Object.keys(byYear).sort((a, b) => yearSortRank(b) - yearSortRank(a));
+      if (selectedYear && byYear[selectedYear]) state.catalogYear = selectedYear;
+      else if (!state.catalogYear || !byYear[state.catalogYear]) {
+        const curYr = currentQ ? extractQuestionMeta(currentQ).year : "";
+        state.catalogYear = (curYr && byYear[curYr]) ? curYr : years[0];
+      }
+
+      const activeYear = state.catalogYear;
+      const domainOrder = ["建築史", "環境工学", "各種建築物の計画", "建築設備", "施工計画・法令", "地盤・躯体工事", "木工事・仕上げ工事", "設備・改修・測量・積算・契約", "設備・改修・機械器具・積算・契約", "計画", "事例", "法規", "構造", "施工"];
+      const domainMap = {};
+      (byYear[activeYear] || []).forEach((e) => (domainMap[e.meta.domain] ||= []).push(e));
+
+      const domains = Object.keys(domainMap).sort((a, b) => {
+        const ia = domainOrder.indexOf(a), ib = domainOrder.indexOf(b);
         if (ia !== -1 && ib !== -1) return ia - ib;
         if (ia !== -1) return -1;
         if (ib !== -1) return 1;
-        return a.localeCompare(b, "ja");
+        const minA = Math.min(...domainMap[a].map((x) => x.meta.numSort));
+        const minB = Math.min(...domainMap[b].map((x) => x.meta.numSort));
+        return minA !== minB ? minA - minB : a.localeCompare(b, "ja");
       });
 
-      if (state.catalogSubject !== "ALL" && !bySubj[state.catalogSubject]) {
-        state.catalogSubject = "ALL";
-      }
-
-      const subjTabsHtml = [
-        `<button class="cat-subj-pill ${state.catalogSubject === "ALL" ? "active" : ""}" data-cat-subj="ALL">すべて（${state.questions.length}）</button>`,
-        ...subjects.map((s) => `<button class="cat-subj-pill ${state.catalogSubject === s ? "active" : ""}" data-cat-subj="${s}">${s}（${bySubj[s].length}）</button>`)
-      ].join("");
-
-      const visibleSubjects = state.catalogSubject === "ALL" ? subjects : subjects.filter((s) => s === state.catalogSubject);
-
-      const rowsHtml = visibleSubjects.map((subj) => {
-        const items = bySubj[subj].slice().sort((a, b) => a.meta.numSort - b.meta.numSort);
+      const yearPillsHtml = years.map((yr) => `<button class="cat-year-pill ${yr === activeYear ? "active" : ""}" data-cat-year="${yr}">${yr}（${byYear[yr].length}）</button>`).join("");
+      const rowsHtml = domains.map((dom) => {
+        const items = domainMap[dom].slice().sort((a, b) => a.meta.numSort - b.meta.numSort);
+        const stdDef = STANDARD_DOMAIN_RANGES.find((d) => d.domain === dom);
+        const validNums = items.map((x) => x.meta.numSort).filter((n) => n < 9000);
+        const rangeText = stdDef ? stdDef.rangeLabel : (validNums.length ? (Math.min(...validNums) === Math.max(...validNums) ? `No.${Math.min(...validNums)}` : `No.${Math.min(...validNums)}〜${Math.max(...validNums)}`) : `${items.length}問`);
         const pillsHtml = items.map(({ q, meta }) => `
           <button class="cat-topic-pill ${currentQ && currentQ.id === q.id ? "is-current" : ""} ${state.wrongIds.includes(q.id) ? "is-wrong" : ""}" data-cat-qid="${q.id}" title="${escHtml((q.jaQuestion || "").slice(0, 60))}">
             <span class="cat-num-badge">${meta.qNo}</span>
-            <span class="cat-topic-text">${meta.pillLabel}</span>
+            <span class="cat-topic-text">${meta.topic}</span>
           </button>`).join("");
-
-        return `
-          <div class="cat-row">
-            <div class="cat-domain-cell">
-              <div class="cat-domain-name">${subj}</div>
-              <div class="cat-domain-range">${items.length}問</div>
-            </div>
-            <div class="cat-items-cell">${pillsHtml}</div>
-          </div>`;
+        return `<div class="cat-row"><div class="cat-domain-cell"><div class="cat-domain-name">${dom}</div><div class="cat-domain-range">${rangeText}</div></div><div class="cat-items-cell">${pillsHtml}</div></div>`;
       }).join("");
 
-      body.innerHTML = `<div class="cat-subj-tabs">${subjTabsHtml}</div><div class="cat-table">${rowsHtml}</div>`;
-
-      body.querySelectorAll("[data-cat-subj]").forEach((b) => {
-        b.onclick = () => {
-          state.catalogSubject = b.dataset.catSubj;
-          openQuizCatalog();
-        };
-      });
-
+      body.innerHTML = `<div class="cat-year-pills">${yearPillsHtml}</div><div class="cat-table">${rowsHtml}</div>`;
+      body.querySelectorAll("[data-cat-year]").forEach((b) => (b.onclick = () => openQuizCatalog(b.dataset.catYear)));
       body.querySelectorAll("[data-cat-qid]").forEach((b) => {
         b.onclick = () => {
           state.quizSubject = "ALL"; state.wrongOnly = false; state.quizSearch = "";
@@ -1170,17 +1160,7 @@
           renderQuiz();
         };
       });
-
       $("catalog-modal").classList.add("open");
-    }
-
-    function openSingleTopicModal(q) {
-      if (!q) return;
-      state.editingQuestionId = q.id;
-      const meta = extractQuestionMeta(q, 0);
-      $("st-qno").value = meta.qNo;
-      $("st-topic").value = meta.topic;
-      $("single-topic-modal").classList.add("open");
     }
 
     /* ==================== QUIZ, VOCAB & NOTES RENDERING ==================== */
@@ -1190,7 +1170,7 @@
         if (state.quizSubject !== "ALL" && q.subject !== state.quizSubject) return false;
         if (state.wrongOnly && !state.wrongIds.includes(q.id)) return false;
         if (!kw) return true;
-        return [q.subject, q.topic, q.jaQuestion, q.zhQuestion, q.question, ...(q.jaOptions || q.options || []), ...(q.zhOptions || []), q.jaSummary, q.zhSummary, q.summary, q.jaMnemonic, q.zhMnemonic, q.mnemonic, ...(q.jaOptionNotes || q.optionNotes || []), ...(q.zhOptionNotes || [])]
+        return [q.subject, q.domain, q.topic, q.jaQuestion, q.zhQuestion, q.question, ...(q.jaOptions || q.options || []), ...(q.zhOptions || []), q.jaSummary, q.zhSummary, q.summary, q.jaMnemonic, q.zhMnemonic, q.mnemonic, ...(q.jaOptionNotes || q.optionNotes || []), ...(q.zhOptionNotes || [])]
           .filter(Boolean).join(" ").toLowerCase().includes(kw);
       });
     }
@@ -1203,7 +1183,6 @@
 
       state.qIndex = ((state.qIndex % list.length) + list.length) % list.length;
       const q = list[state.qIndex];
-      const meta = extractQuestionMeta(q, state.qIndex);
       const isWrong = state.wrongIds.includes(q.id);
       const jaOpts = Array.isArray(q.jaOptions) && q.jaOptions.length ? q.jaOptions : (q.options || []);
       const zhOpts = Array.isArray(q.zhOptions) ? q.zhOptions : [];
@@ -1246,12 +1225,12 @@
           <div class="q-options">${optsHtml}</div>${fbHtml}`;
       }
 
+      const noLabel = q.questionNo ? ` No.${String(q.questionNo).replace(/^(?:No\.?|問|第)\s*/i, "")}` : "";
       container.innerHTML = `
         <div class="q-card">
           <div class="q-card-top">
-            <span class="q-meta-line">${state.qIndex + 1}/${list.length} · ${q.subject} · 題${meta.qNo}${meta.topic ? ` · ${escHtml(meta.topic)}` : ""}${isWrong ? ` · <span class="q-meta-wrong">復習</span>` : ""}</span>
+            <span class="q-meta-line">${state.qIndex + 1}/${list.length} · ${q.subject}${q.year ? ` · ${normalizeYearLabel(q.year)}` : ""}${noLabel}${isWrong ? ` · <span class="q-meta-wrong">復習</span>` : ""}</span>
             <div style="display:flex;gap:8px;align-items:center;">
-              <button class="quiet-link-btn" id="btn-edit-topic">題名</button>
               <button class="quiet-link-btn" id="btn-read-q">読み上げ</button>
               <button class="quiet-link-btn" id="btn-stop-q">停止</button>
               <button class="quiet-link-btn" id="btn-del-q">削除</button>
@@ -1267,8 +1246,6 @@
         </div>`;
 
       container.querySelectorAll(".subpage-btn").forEach((b) => (b.onclick = () => { state.qSubpage = b.dataset.subpage; renderQuiz(); }));
-      $("btn-edit-topic").onclick = () => openSingleTopicModal(q);
-
       const memoInput = $("q-memo-input");
       if (memoInput) {
         memoInput.oninput = (e) => {
@@ -1522,52 +1499,22 @@
       $("btn-toggle-zh").textContent = state.showZh ? "中訳 隠す" : "中訳 表示";
       $("ai-prompt-text").value = AI_PROMPT_TEMPLATE;
 
-      const backfilled = backfillQuestionNumbers();
+      const backfilled = backfillLegacyQuestionMeta();
       if (!savedQ || backfilled > 0) await dbSet("questions", state.questions);
       if (!savedVocab) await dbSet("vocab", state.vocab);
       if (!savedNotes) await dbSet("notes", state.notes);
 
-      // Catalog & Topic Syntax / Single Topic
+      // Catalog
       $("btn-open-quiz-catalog").onclick = () => openQuizCatalog();
       $("btn-backfill-catalog-meta").onclick = async () => {
-        const count = backfillQuestionNumbers();
+        const count = backfillLegacyQuestionMeta();
         await dbSet("questions", state.questions);
         pushCloudSnapshot(true);
-        openQuizCatalog();
-        showToast(count > 0 ? `${count}問の題號を補齊しました` : "全問の題號を確認済みです");
+        openQuizCatalog(state.catalogYear);
+        showToast(count > 0 ? `${count}問の欄位を補齊しました` : "全問の欄位を確認済みです");
       };
       $("close-catalog-modal").onclick = () => $("catalog-modal").classList.remove("open");
       $("catalog-modal").onclick = (e) => { if (e.target.id === "catalog-modal") $("catalog-modal").classList.remove("open"); };
-
-      $("btn-apply-topic-syntax").onclick = async () => {
-        const count = applyTopicSyntax($("topic-syntax-input").value);
-        if (!count) return showToast("一致する題號が見つかりませんでした");
-        await dbSet("questions", state.questions);
-        pushCloudSnapshot(true);
-        $("topic-syntax-input").value = "";
-        openQuizCatalog();
-        renderQuiz();
-        showToast(`${count}問の標題を更新しました`);
-      };
-
-      $("close-single-topic-modal").onclick = () => $("single-topic-modal").classList.remove("open");
-      $("single-topic-modal").onclick = (e) => { if (e.target.id === "single-topic-modal") $("single-topic-modal").classList.remove("open"); };
-      $("btn-save-single-topic").onclick = async () => {
-        const idx = state.questions.findIndex((x) => x.id === state.editingQuestionId);
-        if (idx === -1) return;
-        const rawNo = $("st-qno").value.trim().replace(/^(?:No\.?|問|第)\s*/i, "");
-        const nextTopic = $("st-topic").value.trim();
-        state.questions[idx] = {
-          ...state.questions[idx],
-          questionNo: rawNo || state.questions[idx].questionNo,
-          topic: nextTopic
-        };
-        await dbSet("questions", state.questions);
-        pushCloudSnapshot(true);
-        $("single-topic-modal").classList.remove("open");
-        renderQuiz();
-        showToast("標題を保存しました");
-      };
 
       // Navigation & Global Controls
       document.querySelectorAll(".nav-item").forEach((btn) => {
@@ -1698,6 +1645,8 @@
           const normalized = parsed.map((item, i) => ({
             id: item.id || `imp-${Date.now()}-${i}`,
             subject: ["計画", "事例", "法規", "構造", "施工"].includes(item.subject) ? item.subject : "法規",
+            year: item.year ? String(item.year).trim() : "",
+            domain: String(item.domain || item.area || "").trim(),
             questionNo: item.questionNo ?? "",
             topic: String(item.topic || item.theme || "").trim(),
             jaQuestion: item.jaQuestion || item.zhQuestion || item.question || "問題",
@@ -1716,7 +1665,7 @@
           if (replaceMode) state.questions = normalized;
           else normalized.forEach((item) => {
             const idx = state.questions.findIndex((q) => q.subject === item.subject && q.jaQuestion === item.jaQuestion);
-            if (idx !== -1) state.questions[idx] = { ...item, id: state.questions[idx].id, topic: item.topic || state.questions[idx].topic || "", memo: item.memo || state.questions[idx].memo || "" };
+            if (idx !== -1) state.questions[idx] = { ...item, id: state.questions[idx].id, memo: item.memo || state.questions[idx].memo || "" };
             else state.questions.unshift(item);
           });
 
