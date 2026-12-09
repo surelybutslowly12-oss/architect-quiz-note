@@ -78,13 +78,7 @@
     .ed-stat { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; letter-spacing: 0.04em; color: var(--chrome-muted); }
 
     .filter-area { padding: 2px 20px 0; background: var(--bg-white); }
-    .pill-row {
-      display: flex;
-      gap: 14px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      border-bottom: 1px solid var(--hairline);
-    }
+    .pill-row { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--hairline); }
     .pill-row::-webkit-scrollbar, .cat-year-pills::-webkit-scrollbar { display: none; }
 
     .pill {
@@ -227,7 +221,7 @@
       border-top: 1px solid var(--hairline);
     }
     .thumb-bar { bottom: 44px; height: 38px; padding: 0 20px; display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: center; z-index: 30; }
-    .thumb-btn { border: none; background: transparent; color: var(--chrome-muted); font-size: 11px; height: 100%; cursor: pointer; }
+    .thumb-btn { border: none; background: transparent; color: var(--chrome-muted); font-size: 11px; height: 100%; cursor: pointer; text-align: center; }
     .thumb-btn.lang-btn { color: var(--chrome-active); font-weight: 500; border-left: 1px solid var(--hairline); border-right: 1px solid var(--hairline); }
 
     .bottom-nav { bottom: 0; height: 44px; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40; }
@@ -365,6 +359,7 @@
       color: var(--ja-body);
       font-size: 11.5px;
       cursor: pointer;
+      text-align: left;
       max-width: 100%;
     }
     .cat-topic-pill.is-current { border-color: var(--chrome-active); background: var(--warn-bg); font-weight: 600; }
@@ -565,7 +560,7 @@
       </div>
     </section>
 
-    <div class="thumb-bar">
+    <div class="thumb-bar" id="global-thumb-bar">
       <button class="thumb-btn" id="btn-prev-q">← 前</button>
       <button class="thumb-btn lang-btn" id="btn-toggle-zh">中訳 隠す</button>
       <button class="thumb-btn" id="btn-next-q">次 →</button>
@@ -598,7 +593,7 @@
       <div class="form-group">
         <label class="form-label">固定フォーマット入力（1行1語・複数行一括対応）</label>
         <div style="font-size:10px;color:var(--chrome-muted);margin-bottom:4px;">形式：分類 | 用語 | ふりがな | 意味 | 中国語訳 | 解説メモ | 中国語メモ</div>
-        <textarea id="vb-raw" class="batch-textarea" placeholder="屋根 | 切妻屋根 | きりづまやね | 二方向に傾斜する屋根 | 雙坡人字形屋頂 | 妻側に高窓を設けやすい | 兩側山牆利於採光通風"></textarea>
+        <textarea id="vb-raw" class="batch-textarea" placeholder="屋根 | 切妻屋根 | きりづまやね | 二方向に傾斜する屋根 | 雙坡人字形屋頂 | 妻側に高窓を設けやすい | 兩側山牆利於採光通風&#10;防水 | パラペット | ぱらぺっと | 屋上周囲の立ち上がり壁 | 女兒牆 | 笠木・防水層の立ち上がり処理が重要 | 需注意壓頂與防水收頭"></textarea>
       </div>
       <div class="batch-preview-box" id="vb-preview-box" style="display:none;">
         <div class="batch-preview-head" id="vb-preview-count">0件</div>
@@ -640,7 +635,7 @@
       <div class="form-group">
         <label class="form-label">固定フォーマット入力（1行1件・複数行一括対応）</label>
         <div style="font-size:10px;color:var(--chrome-muted);margin-bottom:4px;">形式：科目 | 日本語タイトル | 中国語タイトル | 日本語内容 | 中国語訳 | 注意(1/0)</div>
-        <textarea id="nb-raw" class="batch-textarea" placeholder="法規 | 特定防火設備と防火設備 | 特定防火設備vs防火設備 | 面積区画・竪穴区画は1時間、延焼ラインは20分 | 面積區劃1小時，延燒線20分鐘 | 1"></textarea>
+        <textarea id="nb-raw" class="batch-textarea" placeholder="法規 | 特定防火設備と防火設備 | 特定防火設備vs防火設備 | 面積区画・竪穴区画は1時間（特定防火設備）、延焼ラインは20分（防火設備） | 面積區劃用1小時，延燒線用20分鐘 | 1&#10;構造 | 柱の帯筋比 | 柱箍筋比規定 | 帯筋比0.2%以上、間隔15cm以下（柱頭柱脚10cm以下）、135度フック | 箍筋比0.2%以上，端部135度彎鉤 | 0"></textarea>
       </div>
       <div class="batch-preview-box" id="nb-preview-box" style="display:none;">
         <div class="batch-preview-head" id="nb-preview-count">0件</div>
