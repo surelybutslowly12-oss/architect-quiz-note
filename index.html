@@ -1102,6 +1102,86 @@
     .q-memo-textarea::placeholder {
       color: var(--chrome-faint);
     }
+
+    /* Past Exam Catalog (目錄) Modal/Drawer */
+    .catalog-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--bg-white);
+      border-top: 1px solid var(--hairline);
+      border-radius: 14px 14px 0 0;
+      padding: 16px 20px 26px 20px;
+    }
+    @media (min-width: 768px) {
+      .catalog-sheet {
+        max-width: 680px;
+        border-radius: 14px;
+        border: 1px solid var(--hairline-mid);
+      }
+    }
+    .cat-subj-group {
+      margin-bottom: 14px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .cat-subj-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ja-main);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 8px;
+    }
+    .cat-year-block {
+      margin-top: 8px;
+    }
+    .cat-year-head {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--chrome-active);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .cat-num-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cat-num-btn {
+      min-width: 46px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-mid);
+      background: var(--bg-white);
+      color: var(--ja-body);
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .cat-num-btn.is-current {
+      border-color: var(--chrome-active);
+      background: var(--chrome-active);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .cat-num-btn.is-wrong {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+      color: var(--err-fg);
+    }
+    .cat-num-btn.is-current.is-wrong {
+      background: var(--err-fg);
+      border-color: var(--err-fg);
+      color: #FFFFFF;
+    }
   </style>
 </head>
 <body>
@@ -1112,7 +1192,10 @@
     <section id="tab-0" class="tab-panel active">
       <div class="ed-header">
         <h1 class="ed-title">過去問</h1>
-        <span class="ed-stat" id="quiz-header-stat">0問 · 復習0</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="quiet-add-btn" id="btn-open-quiz-catalog" style="padding:3px 9px;font-size:10.5px;">目錄</button>
+          <span class="ed-stat" id="quiz-header-stat">0問 · 復習0</span>
+        </div>
       </div>
 
       <div class="filter-area">
@@ -1345,6 +1428,24 @@
       </div>
 
       <button class="go-test-btn" id="btn-save-note-batch">保存</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL: PAST EXAM CATALOG (目錄) ==================== -->
+  <div id="catalog-modal" class="modal-backdrop">
+    <div class="catalog-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div>
+          <span style="font-size:12.5px;font-weight:500;color:var(--chrome-active);">過去問 目錄</span>
+          <span id="catalog-total-stat" style="font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:10px;color:var(--chrome-muted);margin-left:8px;">0問</span>
+        </div>
+        <button class="quiet-link-btn" style="font-size:14px;" id="close-catalog-modal">✕</button>
+      </div>
+      <div style="font-size:10.5px;color:var(--chrome-muted);margin-bottom:10px;">
+        科目 → 年度 → 題號（タップでその問題へ移動 · 赤枠は復習対象）
+      </div>
+      <div id="catalog-body"></div>
     </div>
   </div>
 
@@ -1697,6 +1798,8 @@
 [
   {
     "subject": "法規",
+    "year": "R7",
+    "questionNo": 1,
     "jaQuestion": "日本語の過去問問題文",
     "zhQuestion": "繁体字中国語の問題文訳",
     "jaOptions": ["選択肢1（日本語）", "選択肢2（日本語）", "選択肢3（日本語）", "選択肢4（日本語）"],
@@ -2136,6 +2239,145 @@
       });
     }
 
+
+    /* ==================== PAST EXAM CATALOG (科目・年份・題號) ==================== */
+    function extractQuestionMeta(q, fallbackIndex) {
+      const textPool = [q.year, q.id, q.jaQuestion, q.zhQuestion].filter(Boolean).join(" ");
+      let year = q.year ? String(q.year).trim() : "";
+      if (!year) {
+        const mReiwa = textPool.match(/(令和\s*\d+\s*年?|R\s*\d+|H\s*\d+|平成\s*\d+\s*年?|20\d{2}\s*年?)/i);
+        if (mReiwa) {
+          year = mReiwa[1].replace(/\s+/g, "");
+        } else {
+          year = "年度未指定";
+        }
+      }
+
+      let qNo = "";
+      if (q.questionNo !== undefined && q.questionNo !== null && String(q.questionNo).trim() !== "") {
+        qNo = String(q.questionNo).trim();
+      } else {
+        const idNum = String(q.id || "").match(/(?:no|q|問|#|-|_0*)(\d{1,3})$/i);
+        const textNum = String(q.jaQuestion || "").match(/^(?:No\.?|問|第)?\s*(\d{1,3})[\.．\s\)）]/i);
+        if (textNum) qNo = textNum[1];
+        else if (idNum) qNo = idNum[1];
+        else qNo = String(fallbackIndex + 1);
+      }
+      const numSort = parseInt(qNo.replace(/[^0-9]/g, ""), 10);
+      return {
+        subject: q.subject || "未分類",
+        year,
+        qNo,
+        numSort: isNaN(numSort) ? 9999 : numSort
+      };
+    }
+
+    function openQuizCatalog() {
+      const body = document.getElementById("catalog-body");
+      const stat = document.getElementById("catalog-total-stat");
+      stat.textContent = `${state.questions.length}問`;
+
+      if (!state.questions.length) {
+        body.innerHTML = `<div class="empty-state">問題データがありません</div>`;
+        document.getElementById("catalog-modal").classList.add("open");
+        return;
+      }
+
+      const currentList = getFilteredQuestions();
+      const currentQ = currentList[state.qIndex] || null;
+
+      // Group by Subject -> Year -> Questions
+      const subjectOrder = ["計画", "事例", "法規", "構造", "施工"];
+      const tree = {};
+
+      state.questions.forEach((q, idx) => {
+        const meta = extractQuestionMeta(q, idx);
+        if (!tree[meta.subject]) tree[meta.subject] = {};
+        if (!tree[meta.subject][meta.year]) tree[meta.subject][meta.year] = [];
+        tree[meta.subject][meta.year].push({
+          q,
+          meta
+        });
+      });
+
+      const subjects = Object.keys(tree).sort((a, b) => {
+        const ia = subjectOrder.indexOf(a);
+        const ib = subjectOrder.indexOf(b);
+        if (ia === -1 && ib === -1) return a.localeCompare(b, "ja");
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+
+      body.innerHTML = subjects.map((subj) => {
+        const years = Object.keys(tree[subj]).sort((a, b) => {
+          if (a === "年度未指定") return 1;
+          if (b === "年度未指定") return -1;
+          return b.localeCompare(a, "ja", { numeric: true });
+        });
+        const subjTotal = years.reduce((acc, y) => acc + tree[subj][y].length, 0);
+
+        const yearsHtml = years.map((yr) => {
+          const items = tree[subj][yr].slice().sort((a, b) => a.meta.numSort - b.meta.numSort);
+          const btnsHtml = items.map(({ q, meta }) => {
+            const isCurrent = currentQ && currentQ.id === q.id;
+            const isWrong = state.wrongIds.includes(q.id);
+            const label = /^\d+$/.test(meta.qNo) ? `問${meta.qNo}` : meta.qNo;
+            return `<button class="cat-num-btn ${isCurrent ? "is-current" : ""} ${isWrong ? "is-wrong" : ""}" data-cat-qid="${q.id}" title="${(q.jaQuestion || "").slice(0, 40)}">${label}</button>`;
+          }).join("");
+
+          return `
+            <div class="cat-year-block">
+              <div class="cat-year-head">
+                <span>${yr}</span>
+                <span style="font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:10px;color:var(--chrome-muted);">${items.length}問</span>
+              </div>
+              <div class="cat-num-grid">${btnsHtml}</div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="cat-subj-group">
+            <div class="cat-subj-head">
+              <span>${subj}</span>
+              <span style="font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:10.5px;color:var(--chrome-muted);">${subjTotal}問</span>
+            </div>
+            ${yearsHtml}
+          </div>
+        `;
+      }).join("");
+
+      body.querySelectorAll("[data-cat-qid]").forEach((btn) => {
+        btn.onclick = () => {
+          const targetId = btn.dataset.catQid;
+          const targetQ = state.questions.find((x) => x.id === targetId);
+          if (!targetQ) return;
+
+          // Reset filters if the target question is hidden by current filter
+          state.quizSubject = "ALL";
+          state.wrongOnly = false;
+          state.quizSearch = "";
+          document.getElementById("quiz-search").value = "";
+          document.getElementById("toggle-wrong-only").classList.remove("active");
+          document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((p) => {
+            p.classList.toggle("active", p.dataset.subj === "ALL");
+          });
+
+          const allFiltered = getFilteredQuestions();
+          const newIdx = allFiltered.findIndex((x) => x.id === targetId);
+          state.qIndex = newIdx !== -1 ? newIdx : 0;
+          state.qSubpage = "conclusion";
+          state.qPickedOption = null;
+
+          document.getElementById("catalog-modal").classList.remove("open");
+          renderQuiz();
+        };
+      });
+
+      document.getElementById("catalog-modal").classList.add("open");
+    }
+
     /* ==================== TAB 0: QUIZ RENDERING ==================== */
     function getFilteredQuestions() {
       const kw = (state.quizSearch || "").trim().toLowerCase();
@@ -2308,7 +2550,7 @@
       container.innerHTML = `
         <div class="q-card">
           <div class="q-card-top">
-            <span class="q-meta-line">${state.qIndex + 1}/${list.length} · ${q.subject}${isWrong ? ` · <span class="q-meta-wrong">復習</span>` : ""}</span>
+            <span class="q-meta-line">${state.qIndex + 1}/${list.length} · ${q.subject}${q.year ? ` · ${q.year}` : ""}${q.questionNo ? ` 問${q.questionNo}` : ""}${isWrong ? ` · <span class="q-meta-wrong">復習</span>` : ""}</span>
             <div style="display:flex;gap:8px;align-items:center;">
               <button class="quiet-link-btn" id="btn-read-q">読み上げ</button>
               <button class="quiet-link-btn" id="btn-stop-q">停止</button>
@@ -2827,6 +3069,16 @@
       await initStorage();
       document.getElementById("ai-prompt-text").value = AI_PROMPT_TEMPLATE;
 
+      document.getElementById("btn-open-quiz-catalog").onclick = openQuizCatalog;
+      document.getElementById("close-catalog-modal").onclick = () => {
+        document.getElementById("catalog-modal").classList.remove("open");
+      };
+      document.getElementById("catalog-modal").onclick = (e) => {
+        if (e.target.id === "catalog-modal") {
+          document.getElementById("catalog-modal").classList.remove("open");
+        }
+      };
+
       // Tab Switching
       document.querySelectorAll(".nav-item").forEach((btn) => {
         btn.onclick = () => {
@@ -3162,6 +3414,8 @@
           const normalized = parsed.map((item, i) => ({
             id: item.id || `imp-${Date.now()}-${i}`,
             subject: ["計画", "事例", "法規", "構造", "施工"].includes(item.subject) ? item.subject : "法規",
+            year: item.year ? String(item.year).trim() : "",
+            questionNo: item.questionNo !== undefined && item.questionNo !== null && item.questionNo !== "" ? item.questionNo : "",
             jaQuestion: item.jaQuestion || item.zhQuestion || item.question || "問題",
             zhQuestion: item.zhQuestion || "",
             jaOptions: Array.isArray(item.jaOptions) ? item.jaOptions : (Array.isArray(item.options) ? item.options : ["1", "2", "3", "4"]),
