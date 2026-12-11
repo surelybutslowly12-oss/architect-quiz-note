@@ -12,17 +12,13 @@
       --bg-white: #FFFFFF;
       --hairline: #F0F0EC;
       --hairline-mid: #E2E2DC;
-      /* Primary Japanese Content Hierarchy */
       --ja-main: #1C1C1A;
       --ja-body: #2C2C29;
       --ja-sub: #52524E;
-      /* Secondary Small Chinese Translation Hierarchy */
       --zh-sub: #8E8E88;
-      /* Whisper-Quiet Chrome / UI Controls */
       --chrome-active: #4A4A46;
       --chrome-muted: #B8B8B2;
       --chrome-faint: #CECEC8;
-      /* Semantic Highlights */
       --principle-bg: #FCE7ED;
       --principle-fg: #9D174D;
       --exception-bg: #E3F0FC;
@@ -53,7 +49,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Toggleable Chinese Subtext */
     .zh-sub {
       display: block;
       font-size: 11.5px;
@@ -78,7 +73,6 @@
       padding-bottom: 94px;
     }
 
-    /* Ultra-Quiet Compact Header */
     .ed-header {
       padding: 14px 20px 6px 20px;
       background: var(--bg-white);
@@ -102,7 +96,6 @@
       color: var(--chrome-muted);
     }
 
-    /* Whisper-Quiet Filter Strip */
     .filter-area {
       padding: 2px 20px 0 20px;
       background: var(--bg-white);
@@ -139,7 +132,6 @@
       font-weight: 500;
     }
 
-    /* Highlights */
     mark.hl-principle {
       background: var(--principle-bg);
       color: var(--principle-fg);
@@ -156,7 +148,6 @@
       font-weight: 600;
     }
 
-    /* Main Content Area */
     .tab-panel {
       display: none;
       flex: 1;
@@ -172,7 +163,6 @@
       background: var(--bg-white);
     }
 
-    /* Question Card (Japanese Content Primary) */
     .q-card {
       background: var(--bg-white);
       border: 1px solid var(--hairline);
@@ -199,7 +189,6 @@
       font-weight: 500;
     }
 
-    /* Minimalist Subpage Switcher */
     .subpage-switch {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -225,20 +214,12 @@
       font-weight: 500;
     }
 
-    /* Subpage 1: Explanation First */
     .legend-bar {
       display: flex;
       gap: 8px;
       font-size: 9.5px;
       margin-bottom: 10px;
       opacity: 0.85;
-    }
-
-    .exp-label {
-      font-size: 9.5px;
-      letter-spacing: 0.08em;
-      color: var(--chrome-faint);
-      margin-bottom: 4px;
     }
 
     .exp-summary-box {
@@ -331,7 +312,6 @@
       cursor: pointer;
     }
 
-    /* Subpage 2: Quiz Practice */
     .q-stem-box {
       margin-bottom: 14px;
     }
@@ -446,7 +426,6 @@
       justify-content: flex-end;
     }
 
-    /* Ultra-Compact Thumb Bar */
     .thumb-bar {
       position: fixed;
       bottom: 44px;
@@ -482,7 +461,6 @@
       border-right: 1px solid var(--hairline);
     }
 
-    /* Visual Archive & Vocab (Tab 1) */
     .toolbar-row {
       display: flex;
       align-items: center;
@@ -579,19 +557,6 @@
       display: block;
     }
 
-    .v-no-img {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      font-weight: 500;
-      color: var(--chrome-muted);
-      padding: 12px;
-      text-align: center;
-    }
-
     .v-body {
       padding: 9px 10px 8px 10px;
       flex: 1;
@@ -650,7 +615,6 @@
       color: var(--chrome-active);
     }
 
-    /* Exam Notes (Tab 2) */
     .note-card {
       background: var(--bg-white);
       border: 1px solid var(--hairline);
@@ -710,7 +674,6 @@
       border-top: 1px solid var(--hairline);
     }
 
-    /* Import & Backup (Tab 3) */
     .box-card {
       background: var(--bg-white);
       border: 1px solid var(--hairline);
@@ -758,7 +721,6 @@
       touch-action: manipulation;
     }
 
-    /* Ultra-Quiet Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -792,7 +754,6 @@
       font-weight: 500;
     }
 
-    /* Modals & Batch Preview */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -818,30 +779,6 @@
       padding: 16px 20px 26px 20px;
     }
 
-    .modal-mode-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-bottom: 1px solid var(--hairline);
-      margin-bottom: 12px;
-    }
-
-    .modal-mode-btn {
-      border: none;
-      border-bottom: 1.5px solid transparent;
-      background: transparent;
-      padding: 6px 2px;
-      margin-bottom: -1px;
-      font-size: 11px;
-      color: var(--chrome-muted);
-      cursor: pointer;
-    }
-
-    .modal-mode-btn.active {
-      color: var(--chrome-active);
-      border-bottom-color: var(--chrome-active);
-      font-weight: 500;
-    }
-
     .form-group {
       margin-bottom: 10px;
     }
@@ -853,7 +790,7 @@
       margin-bottom: 4px;
     }
 
-    .form-input, .form-select, .form-textarea {
+    .form-input, .form-select {
       width: 100%;
       border: 1px solid var(--hairline-mid);
       background: var(--bg-white);
@@ -863,11 +800,6 @@
       color: var(--ja-main);
       outline: none;
       font-family: inherit;
-    }
-
-    .form-textarea {
-      min-height: 68px;
-      resize: vertical;
     }
 
     .batch-textarea {
@@ -938,7 +870,6 @@
       display: none;
     }
 
-    /* Lightbox */
     .lightbox {
       display: none;
       position: fixed;
@@ -969,7 +900,6 @@
       max-width: 380px;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       top: 14px;
@@ -1002,7 +932,6 @@
       line-height: 1.65;
     }
 
-    /* iPad & Tablet App-Like Adaptive Layout */
     @media (min-width: 768px) {
       .app-shell {
         max-width: 820px;
@@ -1073,9 +1002,11 @@
         grid-template-columns: repeat(4, 1fr);
       }
     }
+
     .q-memo-box {
       margin-top: 12px;
     }
+
     .q-memo-label {
       font-size: 10px;
       letter-spacing: 0.04em;
@@ -1085,6 +1016,7 @@
       justify-content: space-between;
       align-items: center;
     }
+
     .q-memo-textarea {
       width: 100%;
       min-height: 68px;
@@ -1099,11 +1031,12 @@
       outline: none;
       font-family: inherit;
     }
+
     .q-memo-textarea::placeholder {
       color: var(--chrome-faint);
     }
 
-    /* Past Exam Catalog (年度 → 領域＋題號範圍 → 題號) */
+    /* Past Exam Catalog */
     .catalog-sheet {
       width: 100%;
       max-width: 440px;
@@ -1398,7 +1331,7 @@
     </nav>
   </div>
 
-  <!-- ==================== MODAL: VOCAB (FIXED FORMAT + OPTIONAL IMAGE) ==================== -->
+  <!-- ==================== MODAL: VOCAB ==================== -->
   <div id="vocab-modal" class="modal-backdrop">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -1444,7 +1377,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: NOTES (FIXED FORMAT + OPTIONAL IMAGE) ==================== -->
+  <!-- ==================== MODAL: NOTES ==================== -->
   <div id="note-modal" class="modal-backdrop">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -1496,7 +1429,6 @@
     </div>
   </div>
 
-
   <!-- ==================== MODAL: PAST EXAM CATALOG (目錄) ==================== -->
   <div id="catalog-modal" class="modal-backdrop">
     <div class="catalog-sheet">
@@ -1509,7 +1441,7 @@
         <button class="quiet-link-btn" style="font-size:14px;" id="close-catalog-modal">✕</button>
       </div>
       <div style="font-size:10.5px;color:var(--chrome-muted);margin-bottom:10px;">
-        年度 → 領域（題號範圍）→ 題號・テーマ（タップで移動 · 赤枠は復習）
+        年度 → 領域（題號範圍）→ 題號（タップで移動 · 赤枠は復習）
       </div>
       <div id="catalog-body"></div>
     </div>
@@ -1971,7 +1903,7 @@
       wrongOnly: false,
       quizSearch: "",
       qIndex: 0,
-      qSubpage: "conclusion", // "conclusion" (結論) | "test" (問題) | "special" (特別解説)
+      qSubpage: "conclusion",
       qPickedOption: null,
       vocabGroupFilter: "ALL",
       vocabSearch: "",
@@ -1984,7 +1916,8 @@
       syncKey: "",
       localUpdatedAt: 0,
       lastSyncedAt: "",
-      isSyncing: false
+      isSyncing: false,
+      catalogYear: ""
     };
 
     function stripImagesForCloud(list) {
@@ -2308,7 +2241,6 @@
       });
     }
 
-
     /* ==================== PAST EXAM CATALOG (年度 → 領域＋題號範圍 → 題號) ==================== */
     const STANDARD_DOMAIN_RANGES = [
       { subject: "計画", domain: "建築史", min: 1, max: 2, rangeLabel: "No.1〜2" },
@@ -2365,18 +2297,6 @@
       return subject || "未分類";
     }
 
-    function inferShortTopic(q, qNo) {
-      if (q.topic && String(q.topic).trim()) return String(q.topic).trim();
-      const stem = String(q.jaQuestion || "").trim();
-      // Strip leading brackets like "【令和元年 学科I No.9】"
-      const stripped = stem.replace(/^(?:[【\[]?(?:令和|平成|R|H)?\s*(?:元|\d{1,2})?年?\s*(?:学科[ⅠIⅡII12]+)?\s*(?:No\.?|問)?\s*\d{0,3}[\s　:：]*[】\]]?\s*)+/i, "").trim();
-      const mAbout = stripped.match(/^([^、。]{2,16})に関する/);
-      if (mAbout) return mAbout[1].trim();
-      const mFirstPhrase = stripped.match(/^([^、。]{2,14})/);
-      if (mFirstPhrase) return mFirstPhrase[1].trim();
-      return /^\d+$/.test(String(qNo)) ? `No.${qNo}` : "問題";
-    }
-
     function extractQuestionMeta(q) {
       let year = normalizeYearLabel(q.year);
       if (!year) {
@@ -2391,8 +2311,7 @@
         qNo = mNo ? mNo[1] : rawNo;
       } else {
         const stem = String(q.jaQuestion || "").trim();
-        // Match No.9 / 問9 anywhere in the header/prefix, including inside "【令和元年 学科I No.9】"
-        const mPrefixNo = stem.match(/(?:No\.?|問|第)\s*(\d{1,3})(?:\s*番|\s*[\.．\)）\]】:\s]|$)/i);
+        const mPrefixNo = stem.match(/(?:No\.?|問|第)\s*(\d{1,3})(?:\s*番|\s*[\\.．\)）\]】:\s]|$)/i);
         if (mPrefixNo) {
           qNo = mPrefixNo[1];
         } else {
@@ -2408,14 +2327,12 @@
       const numSort = numMatch ? parseInt(numMatch[0], 10) : 9999;
       const subject = q.subject || "未分類";
       const domain = inferDomainFromMeta(subject, numSort, q.domain || q.area || q.category);
-      const topic = inferShortTopic(q, qNo);
 
       return {
         subject,
         year,
         domain,
         qNo: qNo || "—",
-        topic,
         numSort: isNaN(numSort) ? 9999 : numSort
       };
     }
@@ -2430,13 +2347,11 @@
           ? q.questionNo
           : (meta.qNo !== "—" ? meta.qNo : "");
         const nextDomain = (q.domain && String(q.domain).trim()) ? String(q.domain).trim() : (meta.domain !== (q.subject || "未分類") ? meta.domain : (q.domain || ""));
-        const nextTopic = (q.topic && String(q.topic).trim()) ? String(q.topic).trim() : (meta.topic && meta.topic !== "問題" ? meta.topic : "");
 
         const changed = (
           nextYear !== (q.year || "") ||
           String(nextNo) !== String(q.questionNo || "") ||
-          nextDomain !== (q.domain || "") ||
-          nextTopic !== (q.topic || "")
+          nextDomain !== (q.domain || "")
         );
 
         if (changed) {
@@ -2445,16 +2360,13 @@
             ...q,
             year: nextYear,
             questionNo: nextNo,
-            domain: nextDomain,
-            topic: nextTopic
+            domain: nextDomain
           };
         }
         return q;
       });
       return updatedCount;
     }
-
-    state.catalogYear = "";
 
     function openQuizCatalog(selectedYear = "") {
       const body = document.getElementById("catalog-body");
@@ -2534,7 +2446,6 @@
           return `
             <button class="cat-topic-pill ${isCurrent ? "is-current" : ""} ${isWrong ? "is-wrong" : ""}" data-cat-qid="${q.id}" title="${(q.jaQuestion || "").slice(0, 60)}">
               <span class="cat-num-badge">${meta.qNo}</span>
-              <span class="cat-topic-text">${meta.topic}</span>
             </button>
           `;
         }).join("");
@@ -2916,8 +2827,7 @@
       window.speechSynthesis.speak(utter);
     }
 
-
-
+    /* ==================== TAB 1: VOCAB RENDERING ==================== */
     function renderVocab() {
       const groups = [...new Set(state.vocab.map((v) => v.group || "未分類"))];
       document.getElementById("vocab-header-stat").textContent = `${state.vocab.length}語 · ${groups.length}分類`;
@@ -3033,7 +2943,7 @@
       });
 
       container.querySelectorAll("[data-add-to-group]").forEach((btn) => {
-        btn.onclick = () => openVocabModal(null, btn.dataset.addToGroup, "batch");
+        btn.onclick = () => openVocabModal(null, btn.dataset.addToGroup);
       });
 
       container.querySelectorAll("[data-del-vgroup]").forEach((btn) => {
@@ -3052,7 +2962,7 @@
       container.querySelectorAll("[data-edit-vocab]").forEach((btn) => {
         btn.onclick = () => {
           const item = state.vocab.find((x) => x.id === btn.dataset.editVocab);
-          if (item) openVocabModal(item, "", "single");
+          if (item) openVocabModal(item, "");
         };
       });
 
@@ -3147,7 +3057,7 @@
       container.querySelectorAll("[data-edit-note]").forEach((btn) => {
         btn.onclick = () => {
           const n = state.notes.find((x) => x.id === btn.dataset.editNote);
-          if (n) openNoteModal(n, "single");
+          if (n) openNoteModal(n);
         };
       });
 
@@ -3296,7 +3206,6 @@
         }
       };
 
-      // Tab Switching
       document.querySelectorAll(".nav-item").forEach((btn) => {
         btn.onclick = () => {
           const tabIdx = btn.dataset.tab;
@@ -3312,7 +3221,6 @@
         };
       });
 
-      // Global Chinese Subtext Toggle
       document.getElementById("btn-toggle-zh").onclick = async function () {
         state.showZh = !state.showZh;
         document.body.classList.toggle("hide-zh", !state.showZh);
@@ -3320,7 +3228,6 @@
         await dbSet("showZh", state.showZh);
       };
 
-      // Quiz Subject Pills
       document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((btn) => {
         btn.onclick = () => {
           document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((p) => p.classList.remove("active"));
@@ -3350,7 +3257,6 @@
         renderQuiz();
       };
 
-      // Prev / Next Question
       document.getElementById("btn-prev-q").onclick = () => {
         stopSpeech();
         state.qIndex -= 1;
@@ -3367,7 +3273,6 @@
         renderQuiz();
       };
 
-      // Vocab Events
       document.getElementById("vocab-search").oninput = (e) => {
         state.vocabSearch = e.target.value;
         renderVocab();
@@ -3453,7 +3358,6 @@
         document.getElementById("v-remove-img").style.display = "none";
       };
 
-      // Note Events
       document.querySelectorAll("#note-subject-pills .pill[data-nsub]").forEach((btn) => {
         btn.onclick = () => {
           document.querySelectorAll("#note-subject-pills .pill[data-nsub]").forEach((p) => p.classList.remove("active"));
@@ -3557,12 +3461,10 @@
         document.getElementById("n-remove-img").style.display = "none";
       };
 
-      // Lightbox Close
       document.getElementById("lightbox").onclick = () => {
         document.getElementById("lightbox").classList.remove("open");
       };
 
-      // Import & Backup Events
       document.getElementById("btn-copy-prompt").onclick = () => {
         navigator.clipboard?.writeText(AI_PROMPT_TEMPLATE);
         showToast("コピーしました");
@@ -3784,12 +3686,9 @@
         await pullCloudSnapshot(false, true);
       };
 
-      // Initial Render
       renderQuiz();
       renderVocab();
       renderNotes();
-
-      // Manual sync buttons are primary and never blocked by background locks
     });
   </script>
 </body>
