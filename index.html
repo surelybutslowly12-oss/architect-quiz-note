@@ -1991,6 +1991,12 @@
       noteSearch: "",
       tempVocabImg: "",
       tempNoteImg: "",
+      activeTab: "0",
+      currentQuestionId: "",
+      pendingRestoreId: "",
+      uiScrollY: 0,
+      userScrolled: false,
+      uiScrollRestored: false,
       syncSettings: { owner: "surelybutslowly12-oss", repo: "a-note-data", branch: "main", path: "architect-quiz-note.json", token: "" },
       tombstones: { questions: [], vocab: [], notes: [] },
       wrongMeta: {},
@@ -2001,6 +2007,89 @@
       syncTimer: null,
       lastKnown: null
     };
+
+    /* ==================== LAST VIEWED PLACE (DEVICE-LOCAL) ====================
+       Tab, filters, current question (by id), subpage, picked option,
+       catalog year and scroll position are saved on this device only,
+       synchronously, so reopening the app returns to the same place. */
+    const UI_STATE_KEY = "aqn_ui_state_v1";
+
+    function saveUiState() {
+      try {
+        localStorage.setItem(UI_STATE_KEY, JSON.stringify({
+          activeTab: state.activeTab,
+          quizSubject: state.quizSubject,
+          wrongOnly: state.wrongOnly,
+          quizSearch: state.quizSearch,
+          currentQuestionId: state.currentQuestionId,
+          qIndex: state.qIndex,
+          qSubpage: state.qSubpage,
+          qPickedOption: state.qPickedOption,
+          vocabGroupFilter: state.vocabGroupFilter,
+          vocabSearch: state.vocabSearch,
+          noteSubjectFilter: state.noteSubjectFilter,
+          trapOnly: state.trapOnly,
+          noteSearch: state.noteSearch,
+          catalogYear: state.catalogYear || "",
+          scrollY: (state.uiScrollRestored || window.scrollY > 0) ? (window.scrollY || 0) : (state.uiScrollY || 0),
+          savedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
+    function loadUiState() {
+      let ui = null;
+      try { ui = JSON.parse(localStorage.getItem(UI_STATE_KEY) || "null"); } catch (_) {}
+      if (!ui || typeof ui !== "object") return null;
+      const subjects = ["ALL", "計画", "事例", "法規", "構造", "施工"];
+      if (["0", "1", "2", "3"].includes(String(ui.activeTab))) state.activeTab = String(ui.activeTab);
+      if (subjects.includes(ui.quizSubject)) state.quizSubject = ui.quizSubject;
+      state.wrongOnly = Boolean(ui.wrongOnly);
+      if (typeof ui.quizSearch === "string") state.quizSearch = ui.quizSearch.slice(0, 200);
+      if (typeof ui.currentQuestionId === "string") {
+        state.currentQuestionId = ui.currentQuestionId;
+        state.pendingRestoreId = ui.currentQuestionId;
+      }
+      if (Number.isInteger(ui.qIndex) && ui.qIndex >= 0) state.qIndex = ui.qIndex;
+      if (["conclusion", "test", "special"].includes(ui.qSubpage)) state.qSubpage = ui.qSubpage;
+      state.qPickedOption = Number.isInteger(ui.qPickedOption) && ui.qPickedOption >= 0 && ui.qPickedOption <= 4
+        ? ui.qPickedOption : null;
+      if (typeof ui.vocabGroupFilter === "string" && ui.vocabGroupFilter) {
+        const groups = new Set(state.vocab.map((v) => v.group || "未分類"));
+        state.vocabGroupFilter = ui.vocabGroupFilter === "ALL" || groups.has(ui.vocabGroupFilter)
+          ? ui.vocabGroupFilter : "ALL";
+      }
+      if (typeof ui.vocabSearch === "string") state.vocabSearch = ui.vocabSearch.slice(0, 200);
+      if (subjects.includes(ui.noteSubjectFilter)) state.noteSubjectFilter = ui.noteSubjectFilter;
+      state.trapOnly = Boolean(ui.trapOnly);
+      if (typeof ui.noteSearch === "string") state.noteSearch = ui.noteSearch.slice(0, 200);
+      if (typeof ui.catalogYear === "string") state.catalogYear = ui.catalogYear;
+      if (typeof ui.scrollY === "number" && ui.scrollY > 0) state.uiScrollY = ui.scrollY;
+      return ui;
+    }
+
+    function applyUiStateToDom() {
+      document.querySelectorAll(".nav-item").forEach((n) => {
+        n.classList.toggle("active", n.dataset.tab === state.activeTab);
+      });
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.classList.toggle("active", p.id === "tab-" + state.activeTab);
+      });
+      const isQuiz = state.activeTab === "0";
+      document.getElementById("btn-prev-q").style.visibility = isQuiz ? "visible" : "hidden";
+      document.getElementById("btn-next-q").style.visibility = isQuiz ? "visible" : "hidden";
+      document.querySelectorAll("#quiz-subject-pills .pill[data-subj]").forEach((p) => {
+        p.classList.toggle("active", p.dataset.subj === state.quizSubject);
+      });
+      document.getElementById("quiz-search").value = state.quizSearch || "";
+      document.getElementById("toggle-wrong-only").classList.toggle("active", state.wrongOnly);
+      document.getElementById("vocab-search").value = state.vocabSearch || "";
+      document.getElementById("note-search").value = state.noteSearch || "";
+      document.querySelectorAll("#note-subject-pills .pill[data-nsub]").forEach((p) => {
+        p.classList.toggle("active", p.dataset.nsub === state.noteSubjectFilter);
+      });
+      document.getElementById("toggle-trap-only").classList.toggle("active", state.trapOnly);
+    }
 
     /* ==================== GITHUB PRIVATE-REPO SYNC ====================
        Data (including images) lives in a private repo file, e.g.
@@ -2254,6 +2343,7 @@
         await dbSet("tombstones", state.tombstones);
         await dbSet("localUpdatedAt", state.localUpdatedAt);
       }
+      if (state.currentQuestionId) state.pendingRestoreId = state.currentQuestionId;
       resetLastKnown();
       return true;
     }
@@ -2476,6 +2566,7 @@
       }
       if (!savedVocab) await dbSet("vocab", state.vocab);
       if (!savedNotes) await dbSet("notes", state.notes);
+      loadUiState();
       resetLastKnown();
     }
 
@@ -2847,7 +2938,7 @@
       `;
 
       body.querySelectorAll("[data-cat-year]").forEach((btn) => {
-        btn.onclick = () => openQuizCatalog(btn.dataset.catYear);
+        btn.onclick = () => { openQuizCatalog(btn.dataset.catYear); saveUiState(); };
       });
 
       body.querySelectorAll("[data-cat-qid]").forEach((btn) => {
@@ -2934,13 +3025,21 @@
 
       if (list.length === 0) {
         container.innerHTML = `<div class="empty-state">該当なし</div>`;
+        saveUiState();
         return;
       }
 
+      if (state.pendingRestoreId) {
+        const restoreIdx = list.findIndex((x) => x.id === state.pendingRestoreId);
+        if (restoreIdx !== -1) state.qIndex = restoreIdx;
+        state.pendingRestoreId = "";
+      }
       if (state.qIndex >= list.length) state.qIndex = 0;
       if (state.qIndex < 0) state.qIndex = list.length - 1;
 
       const q = list[state.qIndex];
+      state.currentQuestionId = q.id;
+      saveUiState();
       const isWrong = state.wrongIds.includes(q.id);
 
       let bodyHtml = "";
@@ -3211,6 +3310,7 @@
 
 
     function renderVocab() {
+      saveUiState();
       const groups = [...new Set(state.vocab.map((v) => v.group || "未分類"))];
       document.getElementById("vocab-header-stat").textContent = `${state.vocab.length}語 · ${groups.length}分類`;
 
@@ -3362,6 +3462,7 @@
 
     /* ==================== TAB 2: EXAM NOTES ==================== */
     function renderNotes() {
+      saveUiState();
       const trapCount = state.notes.filter((n) => n.isTrap).length;
       document.getElementById("note-header-stat").textContent = `${state.notes.length}件 · 注意${trapCount}`;
 
@@ -3592,6 +3693,7 @@
       document.querySelectorAll(".nav-item").forEach((btn) => {
         btn.onclick = () => {
           const tabIdx = btn.dataset.tab;
+          state.activeTab = tabIdx;
           document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
           btn.classList.add("active");
           document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
@@ -3600,6 +3702,7 @@
           document.getElementById("btn-prev-q").style.visibility = isQuiz ? "visible" : "hidden";
           document.getElementById("btn-next-q").style.visibility = isQuiz ? "visible" : "hidden";
           stopSpeech();
+          saveUiState();
           window.scrollTo({ top: 0, behavior: "smooth" });
         };
       });
@@ -4078,10 +4181,30 @@
         await syncNow(true);
       };
 
-      // Initial Render
+      // Initial Render (back to the last viewed place)
+      applyUiStateToDom();
       renderQuiz();
       renderVocab();
       renderNotes();
+      if (state.uiScrollY > 0) {
+        requestAnimationFrame(() => { window.scrollTo(0, state.uiScrollY); state.uiScrollRestored = true; });
+        setTimeout(() => {
+          if (!state.userScrolled) window.scrollTo(0, state.uiScrollY);
+        }, 600);
+      }
+      if (!(state.uiScrollY > 0)) state.uiScrollRestored = true;
+      ["wheel", "touchmove", "pointerdown"].forEach((evt) => {
+        window.addEventListener(evt, () => { state.userScrolled = true; state.uiScrollRestored = true; }, { passive: true, once: true });
+      });
+      let scrollSaveTimer = null;
+      window.addEventListener("scroll", () => {
+        clearTimeout(scrollSaveTimer);
+        scrollSaveTimer = setTimeout(saveUiState, 200);
+      }, { passive: true });
+      window.addEventListener("pagehide", saveUiState);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") saveUiState();
+      });
 
       // Auto-sync on open, when returning to the app, and when back online.
       if (hasSyncConfig()) syncNow(false);
