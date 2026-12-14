@@ -1353,19 +1353,30 @@
         </div>
 
         <div class="box-card">
-          <h3 class="box-title">3. Google ドライブ 自動同期</h3>
-          <p class="box-desc">GAS WebアプリURLと同期キーを設定し、「保存・同期」でDriveへ保存、「同期」でDriveから自動インポートします。</p>
+          <h3 class="box-title">3. GitHub 自動同期</h3>
+          <p class="box-desc">画像を含む全データを私人 repo に保存します。開いたときと変更後に自動同期します。token はこの端末だけに保存され、公開 repo には入りません。</p>
           <div class="form-group" style="margin-bottom:8px;">
-            <label class="form-label">GAS Webアプリ URL</label>
-            <input type="text" id="gas-web-app-url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+            <label class="form-label">GitHub アカウント</label>
+            <input type="text" id="gh-owner" class="form-input" value="surelybutslowly12-oss" autocomplete="off" />
           </div>
           <div class="form-group" style="margin-bottom:8px;">
-            <label class="form-label">同期キー</label>
-            <input type="text" id="sync-room-key" class="form-input" placeholder="例：kenchikushi-sync-2026" />
+            <label class="form-label">私人データ repo</label>
+            <input type="text" id="gh-repo" class="form-input" value="a-note-data" autocomplete="off" />
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label">ブランチ / ファイル</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" id="gh-branch" class="form-input" value="main" autocomplete="off" style="flex:0 0 90px;" />
+              <input type="text" id="gh-path" class="form-input" value="architect-quiz-note.json" autocomplete="off" style="flex:1;" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label">token（a-note-data の Contents 読み書き）</label>
+            <input type="password" id="gh-token" class="form-input" placeholder="github_pat_..." autocomplete="off" />
           </div>
           <div class="btn-row" style="flex-wrap:wrap;">
             <button class="go-test-btn" style="flex:1 1 130px;min-width:120px;touch-action:manipulation;" id="btn-sync-save-key">保存・同期</button>
-            <button class="go-test-btn" style="flex:1 1 90px;min-width:84px;touch-action:manipulation;" id="btn-sync-pull">同期</button>
+            <button class="go-test-btn" style="flex:1 1 90px;min-width:84px;touch-action:manipulation;" id="btn-sync-pull">今すぐ同期</button>
           </div>
           <div id="sync-status-line" style="margin-top:8px;font-size:10px;color:var(--chrome-muted);">未設定</div>
         </div>
@@ -1980,82 +1991,271 @@
       noteSearch: "",
       tempVocabImg: "",
       tempNoteImg: "",
-      gasUrl: "",
-      syncKey: "",
+      syncSettings: { owner: "surelybutslowly12-oss", repo: "a-note-data", branch: "main", path: "architect-quiz-note.json", token: "" },
+      tombstones: { questions: [], vocab: [], notes: [] },
+      wrongMeta: {},
       localUpdatedAt: 0,
       lastSyncedAt: "",
-      isSyncing: false
+      isSyncing: false,
+      syncQueued: false,
+      syncTimer: null,
+      lastKnown: null
     };
 
-    function stripImagesForCloud(list) {
-      if (!Array.isArray(list)) return [];
-      return list.map((item) => {
-        if (!item || typeof item !== "object") return item;
-        const copy = { ...item };
-        if ("image" in copy) copy.image = "";
-        return copy;
+    /* ==================== GITHUB PRIVATE-REPO SYNC ====================
+       Data (including images) lives in a private repo file, e.g.
+       a-note-data/architect-quiz-note.json. The token is stored only on
+       this device. Merge is per item id: newest updatedAt wins, deletions
+       travel as tombstones, wrong-mark changes travel as wrongMeta. */
+    const SYNC_COLLECTIONS = ["questions", "vocab", "notes"];
+
+    function cloneJSON(value) {
+      return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+    }
+
+    function stableStringify(value) {
+      if (value === null || typeof value !== "object") return JSON.stringify(value);
+      if (Array.isArray(value)) return "[" + value.map(stableStringify).join(",") + "]";
+      const keys = Object.keys(value).sort();
+      return "{" + keys.map((k) => JSON.stringify(k) + ":" + stableStringify(value[k])).join(",") + "}";
+    }
+
+    function normalizeTombstones(raw) {
+      const out = { questions: [], vocab: [], notes: [] };
+      if (!raw || typeof raw !== "object") return out;
+      SYNC_COLLECTIONS.forEach((col) => {
+        const byId = {};
+        (Array.isArray(raw[col]) ? raw[col] : []).forEach((t) => {
+          if (t && t.id) {
+            const id = String(t.id);
+            const at = Number(t.deletedAt) || 0;
+            if (!byId[id] || at > byId[id].deletedAt) byId[id] = { id, deletedAt: at };
+          }
+        });
+        out[col] = Object.keys(byId).map((id) => byId[id]);
+      });
+      return out;
+    }
+
+    function normalizeSnapshot(raw) {
+      const data = raw && typeof raw === "object" ? raw : {};
+      const snap = {
+        version: 2,
+        updatedAt: Number(data.updatedAt) || 0,
+        questions: Array.isArray(data.questions) ? data.questions.filter((x) => x && x.id) : [],
+        vocab: Array.isArray(data.vocab) ? data.vocab.filter((x) => x && x.id) : [],
+        notes: Array.isArray(data.notes) ? data.notes.filter((x) => x && x.id) : [],
+        wrongMeta: {},
+        wrongIds: [],
+        tombstones: normalizeTombstones(data.tombstones)
+      };
+      if (data.wrongMeta && typeof data.wrongMeta === "object") {
+        Object.keys(data.wrongMeta).forEach((id) => {
+          const m = data.wrongMeta[id] || {};
+          snap.wrongMeta[id] = { wrong: Boolean(m.wrong), at: Number(m.at) || 0 };
+        });
+      }
+      (Array.isArray(data.wrongIds) ? data.wrongIds : []).forEach((id) => {
+        if (!snap.wrongMeta[id]) snap.wrongMeta[id] = { wrong: true, at: 0 };
+      });
+      const qIds = new Set(snap.questions.map((q) => q.id));
+      snap.wrongIds = Object.keys(snap.wrongMeta).filter((id) => snap.wrongMeta[id].wrong && qIds.has(id));
+      return snap;
+    }
+
+    function canonicalSnapshot(raw) {
+      const snap = normalizeSnapshot(raw);
+      const byId = (a, b) => String(a.id) < String(b.id) ? -1 : 1;
+      return stableStringify({
+        questions: [...snap.questions].sort(byId),
+        vocab: [...snap.vocab].sort(byId),
+        notes: [...snap.notes].sort(byId),
+        wrongIds: [...snap.wrongIds].sort(),
+        wrongMeta: snap.wrongMeta,
+        tombstones: {
+          questions: [...snap.tombstones.questions].sort(byId),
+          vocab: [...snap.tombstones.vocab].sort(byId),
+          notes: [...snap.tombstones.notes].sort(byId)
+        }
       });
     }
 
-    function mergePreservingLocalImages(incomingList, existingList) {
-      if (!Array.isArray(incomingList)) return existingList || [];
-      const existingMap = new Map();
-      (existingList || []).forEach((item) => {
-        if (item && item.id) existingMap.set(item.id, item);
+    function mergeTombstones(a, b) {
+      const merged = normalizeTombstones(a);
+      const other = normalizeTombstones(b);
+      SYNC_COLLECTIONS.forEach((col) => {
+        const byId = {};
+        [...merged[col], ...other[col]].forEach((t) => {
+          if (!byId[t.id] || t.deletedAt > byId[t.id].deletedAt) byId[t.id] = t;
+        });
+        merged[col] = Object.keys(byId).map((id) => byId[id]);
       });
-      return incomingList.map((item) => {
-        if (!item || typeof item !== "object") return item;
-        const prev = item.id ? existingMap.get(item.id) : null;
-        if (!item.image && prev && prev.image) {
-          return { ...item, image: prev.image };
-        }
-        return item;
+      return merged;
+    }
+
+    function mergeLists(localList, remoteList, tombList) {
+      const tombById = {};
+      (tombList || []).forEach((t) => { tombById[t.id] = t.deletedAt; });
+      const winnerById = {};
+      const consider = (item) => {
+        if (!item || !item.id) return;
+        const prev = winnerById[item.id];
+        if (!prev) { winnerById[item.id] = item; return; }
+        const at = Number(item.updatedAt) || 0;
+        const prevAt = Number(prev.updatedAt) || 0;
+        if (at > prevAt) winnerById[item.id] = item;
+        else if (at === prevAt && stableStringify(item) > stableStringify(prev)) winnerById[item.id] = item;
+      };
+      (localList || []).forEach(consider);
+      (remoteList || []).forEach(consider);
+      const seen = new Set();
+      const out = [];
+      const emit = (item) => {
+        if (!item || !item.id || seen.has(item.id)) return;
+        seen.add(item.id);
+        const winner = winnerById[item.id];
+        const deletedAt = tombById[item.id] || 0;
+        if (deletedAt > 0 && deletedAt >= (Number(winner.updatedAt) || 0)) return;
+        out.push(cloneJSON(winner));
+      };
+      (localList || []).forEach(emit);
+      (remoteList || []).forEach(emit);
+      return out;
+    }
+
+    function mergeSnapshots(localRaw, remoteRaw) {
+      const local = normalizeSnapshot(localRaw);
+      const remote = normalizeSnapshot(remoteRaw);
+      const tombstones = mergeTombstones(local.tombstones, remote.tombstones);
+      const merged = {
+        version: 2,
+        updatedAt: Math.max(local.updatedAt, remote.updatedAt, Date.now()),
+        questions: mergeLists(local.questions, remote.questions, tombstones.questions),
+        vocab: mergeLists(local.vocab, remote.vocab, tombstones.vocab),
+        notes: mergeLists(local.notes, remote.notes, tombstones.notes),
+        wrongMeta: {},
+        wrongIds: [],
+        tombstones
+      };
+      const wrongIdsAll = new Set([...Object.keys(local.wrongMeta), ...Object.keys(remote.wrongMeta)]);
+      wrongIdsAll.forEach((id) => {
+        const a = local.wrongMeta[id];
+        const b = remote.wrongMeta[id];
+        if (a && b) merged.wrongMeta[id] = a.at > b.at ? a : b.at > a.at ? b : { wrong: a.wrong || b.wrong, at: a.at };
+        else merged.wrongMeta[id] = a || b;
       });
+      const qIds = new Set(merged.questions.map((q) => q.id));
+      merged.wrongIds = Object.keys(merged.wrongMeta).filter((id) => merged.wrongMeta[id].wrong && qIds.has(id));
+      return merged;
     }
 
     function buildFullSnapshot() {
       const now = Date.now();
       state.localUpdatedAt = now;
-      return {
+      return normalizeSnapshot({
+        version: 2,
         updatedAt: now,
         exportedAt: new Date(now).toISOString(),
-        questions: state.questions,
-        wrongIds: state.wrongIds,
-        vocab: stripImagesForCloud(state.vocab),
-        notes: stripImagesForCloud(state.notes)
-      };
+        questions: cloneJSON(state.questions),
+        wrongIds: [...state.wrongIds],
+        wrongMeta: cloneJSON(state.wrongMeta),
+        vocab: cloneJSON(state.vocab),
+        notes: cloneJSON(state.notes),
+        tombstones: cloneJSON(state.tombstones)
+      });
+    }
+
+    function itemFingerprint(item) {
+      const copy = { ...item };
+      delete copy.updatedAt;
+      return stableStringify(copy);
+    }
+
+    function resetLastKnown() {
+      const known = { wrongIds: new Set(state.wrongIds) };
+      SYNC_COLLECTIONS.forEach((col) => {
+        known[col] = {};
+        state[col].forEach((item) => { if (item && item.id) known[col][item.id] = itemFingerprint(item); });
+      });
+      state.lastKnown = known;
+    }
+
+    /* Stamp items changed since the last sync/init, and record deletions
+       as tombstones, so edits made through any existing handler sync. */
+    async function stampLocalChanges() {
+      if (!state.lastKnown) { resetLastKnown(); return; }
+      const now = Date.now();
+      let changed = false;
+      SYNC_COLLECTIONS.forEach((col) => {
+        const currentIds = new Set();
+        state[col].forEach((item) => {
+          if (!item || !item.id) return;
+          currentIds.add(item.id);
+          if (state.lastKnown[col][item.id] !== itemFingerprint(item)) {
+            item.updatedAt = now;
+            changed = true;
+          }
+        });
+        Object.keys(state.lastKnown[col]).forEach((id) => {
+          if (!currentIds.has(id)) {
+            const existing = state.tombstones[col].find((t) => t.id === id);
+            if (existing) existing.deletedAt = Math.max(existing.deletedAt, now);
+            else state.tombstones[col].push({ id, deletedAt: now });
+            changed = true;
+          }
+        });
+      });
+      const currentWrong = new Set(state.wrongIds);
+      const wrongAll = new Set([...state.lastKnown.wrongIds, ...currentWrong]);
+      wrongAll.forEach((id) => {
+        const was = state.lastKnown.wrongIds.has(id);
+        const is = currentWrong.has(id);
+        if (was !== is) {
+          state.wrongMeta[id] = { wrong: is, at: now };
+          changed = true;
+        }
+      });
+      if (changed) {
+        try {
+          await dbSet("questions", state.questions);
+          await dbSet("vocab", state.vocab);
+          await dbSet("notes", state.notes);
+          await dbSet("wrongIds", state.wrongIds);
+          await dbSet("wrongMeta", state.wrongMeta);
+          await dbSet("tombstones", state.tombstones);
+        } catch (_) {}
+      }
+      resetLastKnown();
+    }
+
+    function isPristineDefaults() {
+      const idsOf = (list) => list.map((x) => x.id).join(",");
+      return state.wrongIds.length === 0 &&
+        idsOf(state.questions) === idsOf(DEFAULT_QUESTIONS) &&
+        idsOf(state.vocab) === idsOf(DEFAULT_VOCAB) &&
+        idsOf(state.notes) === idsOf(DEFAULT_NOTES);
     }
 
     async function applySnapshotData(data, persistLocal = true) {
-      if (!data || typeof data !== "object") return false;
-      let changed = false;
-      if (Array.isArray(data.questions)) {
-        state.questions = data.questions;
-        changed = true;
-      }
-      if (Array.isArray(data.wrongIds)) {
-        state.wrongIds = data.wrongIds;
-        changed = true;
-      }
-      if (Array.isArray(data.vocab)) {
-        state.vocab = mergePreservingLocalImages(data.vocab, state.vocab);
-        changed = true;
-      }
-      if (Array.isArray(data.notes)) {
-        state.notes = mergePreservingLocalImages(data.notes, state.notes);
-        changed = true;
-      }
-      if (typeof data.updatedAt === "number" && data.updatedAt > 0) {
-        state.localUpdatedAt = data.updatedAt;
-      }
-      if (changed && persistLocal) {
+      const snap = normalizeSnapshot(data);
+      state.questions = snap.questions;
+      state.vocab = snap.vocab;
+      state.notes = snap.notes;
+      state.wrongIds = snap.wrongIds;
+      state.wrongMeta = snap.wrongMeta;
+      state.tombstones = snap.tombstones;
+      if (snap.updatedAt > 0) state.localUpdatedAt = snap.updatedAt;
+      if (persistLocal) {
         await dbSet("questions", state.questions);
         await dbSet("wrongIds", state.wrongIds);
+        await dbSet("wrongMeta", state.wrongMeta);
         await dbSet("vocab", state.vocab);
         await dbSet("notes", state.notes);
+        await dbSet("tombstones", state.tombstones);
         await dbSet("localUpdatedAt", state.localUpdatedAt);
       }
-      return changed;
+      resetLastKnown();
+      return true;
     }
 
     function updateSyncStatusUi(text) {
@@ -2063,84 +2263,150 @@
       if (el) el.textContent = text;
     }
 
-    function hasGasConfig() {
-      return Boolean((state.gasUrl || "").trim() && (state.syncKey || "").trim());
+    function hasSyncConfig() {
+      const s = state.syncSettings || {};
+      return Boolean((s.owner || "").trim() && (s.repo || "").trim() && (s.token || "").trim());
     }
 
-    async function pushCloudSnapshot(silent = true) {
-      const url = (state.gasUrl || "").trim();
-      const key = (state.syncKey || "").trim();
-      const nowTs = Date.now();
-      state.localUpdatedAt = nowTs;
-      try { await dbSet("localUpdatedAt", nowTs); } catch (_) {}
-      if (!url || !key) return;
-      state.isSyncing = true;
+    function encodeBase64Utf8(text) {
+      const bytes = new TextEncoder().encode(text);
+      let binary = "";
+      const chunk = 0x8000;
+      for (let k = 0; k < bytes.length; k += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(k, k + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function decodeBase64Utf8(base64) {
+      const binary = atob(String(base64).replace(/\s/g, ""));
+      const bytes = new Uint8Array(binary.length);
+      for (let k = 0; k < binary.length; k++) bytes[k] = binary.charCodeAt(k);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function syncContentsUrl(settings) {
+      const path = settings.path.split("/").map(encodeURIComponent).join("/");
+      return "https://api.github.com/repos/" + encodeURIComponent(settings.owner) + "/" +
+        encodeURIComponent(settings.repo) + "/contents/" + path;
+    }
+
+    function syncHeaders(settings) {
+      return {
+        "Authorization": "Bearer " + settings.token,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      };
+    }
+
+    async function fetchRemoteSnapshot(settings) {
+      const res = await fetch(syncContentsUrl(settings) + "?ref=" + encodeURIComponent(settings.branch), {
+        headers: syncHeaders(settings), cache: "no-store"
+      });
+      if (res.status === 404) return { exists: false, sha: null, data: null };
+      if (!res.ok) throw new Error("GitHub " + res.status);
+      const json = await res.json();
+      let data;
       try {
-        const snapshot = buildFullSnapshot();
-        const payloadStr = JSON.stringify({
-          action: "save_drive",
-          key,
-          snapshot
-        });
+        data = JSON.parse(decodeBase64Utf8(json.content || ""));
+      } catch (_) {
+        throw new Error("私人 repo のファイルが読めません（上書きしません）");
+      }
+      return { exists: true, sha: json.sha, data: normalizeSnapshot(data) };
+    }
 
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: payloadStr
-        });
+    async function pushRemoteSnapshot(settings, snapshot, sha) {
+      const body = {
+        message: "architect-quiz-note sync " + new Date().toISOString(),
+        content: encodeBase64Utf8(JSON.stringify(snapshot)),
+        branch: settings.branch
+      };
+      if (sha) body.sha = sha;
+      const res = await fetch(syncContentsUrl(settings), {
+        method: "PUT",
+        headers: { ...syncHeaders(settings), "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const err = new Error("GitHub " + res.status);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }
 
+    function renderAllAfterSync() {
+      try { renderQuiz(); } catch (_) {}
+      try { renderVocab(); } catch (_) {}
+      try { renderNotes(); } catch (_) {}
+    }
+
+    async function syncNow(manual = false) {
+      if (!hasSyncConfig()) {
+        updateSyncStatusUi("未設定（token を入力してください）");
+        if (manual) showToast("token を入力してください");
+        return false;
+      }
+      if (!navigator.onLine) {
+        updateSyncStatusUi("オフライン（この端末に保存済み）");
+        return false;
+      }
+      if (state.isSyncing) { state.syncQueued = true; return false; }
+      state.isSyncing = true;
+      updateSyncStatusUi("同期中...");
+      try {
+        await stampLocalChanges();
+        const settings = state.syncSettings;
+        const remote = await fetchRemoteSnapshot(settings);
+        let merged;
+        if (!remote.exists) merged = buildFullSnapshot();
+        else if (isPristineDefaults()) merged = remote.data;
+        else merged = mergeSnapshots(buildFullSnapshot(), remote.data);
+        await applySnapshotData(merged, true);
+        renderAllAfterSync();
+        if (!remote.exists || canonicalSnapshot(merged) !== canonicalSnapshot(remote.data)) {
+          try {
+            await pushRemoteSnapshot(settings, merged, remote.sha);
+          } catch (err) {
+            if (err.status !== 409 && err.status !== 422) throw err;
+            const fresh = await fetchRemoteSnapshot(settings);
+            const remerged = fresh.exists
+              ? mergeSnapshots(buildFullSnapshot(), fresh.data)
+              : buildFullSnapshot();
+            await applySnapshotData(remerged, true);
+            renderAllAfterSync();
+            await pushRemoteSnapshot(settings, remerged, fresh.sha);
+          }
+        }
         state.lastSyncedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
         try { await dbSet("lastSyncedAt", state.lastSyncedAt); } catch (_) {}
-        updateSyncStatusUi(`Drive送信済み（${state.lastSyncedAt}）`);
-        if (!silent) showToast("Googleドライブに保存しました");
+        updateSyncStatusUi(`同期済み（${state.lastSyncedAt}）`);
+        if (manual) showToast("同期しました");
+        return true;
       } catch (err) {
-        updateSyncStatusUi("ローカル保存済み");
-        if (!silent) showToast("保存済み（同期待機）");
+        updateSyncStatusUi(`同期失敗（${err.message}）・この端末には保存済み`);
+        if (manual) showToast("同期失敗：設定と token を確認してください");
+        return false;
       } finally {
         state.isSyncing = false;
+        if (state.syncQueued) {
+          state.syncQueued = false;
+          setTimeout(() => syncNow(false), 300);
+        }
       }
     }
 
-    async function pullCloudSnapshot(silent = true, forceApply = false) {
-      const url = (state.gasUrl || "").trim();
-      const key = (state.syncKey || "").trim();
-      if (!url || !key) return false;
-      state.isSyncing = true;
-      try {
-        const sep = url.includes("?") ? "&" : "?";
-        const endpoint = `${url}${sep}action=load_drive&key=${encodeURIComponent(key)}&_t=${Date.now()}`;
-        const res = await fetch(endpoint, {
-          method: "GET",
-          redirect: "follow",
-          cache: "no-store"
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const remote = json && json.snapshot ? json.snapshot : json;
-        if (!remote || typeof remote !== "object") {
-          updateSyncStatusUi("Driveに未保存（先に保存してください）");
-          return false;
-        }
-        const applied = await applySnapshotData(remote, true);
-        if (applied) {
-          state.lastSyncedAt = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
-          try { await dbSet("lastSyncedAt", state.lastSyncedAt); } catch (_) {}
-          renderQuiz();
-          renderVocab();
-          renderNotes();
-          updateSyncStatusUi(`Drive取得完了（${state.lastSyncedAt}）`);
-          if (!silent) showToast("ドライブから取得しました");
-          return true;
-        }
-        return false;
-      } catch (err) {
-        updateSyncStatusUi("Drive取得失敗（URL・権限を確認）");
-        if (!silent) showToast("取得失敗");
-        return false;
-      } finally {
-        state.isSyncing = false;
-      }
+    /* Existing handlers call this after every local change. */
+    function pushCloudSnapshot(silent = true) {
+      if (!silent) return syncNow(true);
+      if (!hasSyncConfig()) return Promise.resolve(false);
+      clearTimeout(state.syncTimer);
+      state.syncTimer = setTimeout(() => syncNow(false), 2500);
+      return Promise.resolve(true);
+    }
+
+    function pullCloudSnapshot(silent = true, forceApply = false) {
+      return syncNow(!silent);
     }
 
     function showToast(msg) {
@@ -2189,12 +2455,18 @@
       document.body.classList.toggle("hide-zh", !state.showZh);
       document.getElementById("btn-toggle-zh").textContent = state.showZh ? "中訳 隠す" : "中訳 表示";
 
-      const savedGasUrl = await dbGet("gasUrl");
-      const savedSyncKey = await dbGet("syncKey");
+      const savedSyncSettings = await dbGet("ghSyncSettings");
+      if (savedSyncSettings && typeof savedSyncSettings === "object") {
+        state.syncSettings = { ...state.syncSettings, ...savedSyncSettings };
+      }
+      state.tombstones = normalizeTombstones(await dbGet("tombstones"));
+      const savedWrongMeta = await dbGet("wrongMeta");
+      state.wrongMeta = savedWrongMeta && typeof savedWrongMeta === "object" ? savedWrongMeta : {};
+      state.wrongIds.forEach((id) => {
+        if (!state.wrongMeta[id]) state.wrongMeta[id] = { wrong: true, at: 0 };
+      });
       const savedLocalUpdated = await dbGet("localUpdatedAt");
       const savedLastSync = await dbGet("lastSyncedAt");
-      state.gasUrl = typeof savedGasUrl === "string" ? savedGasUrl : "";
-      state.syncKey = typeof savedSyncKey === "string" ? savedSyncKey : "";
       state.localUpdatedAt = typeof savedLocalUpdated === "number" ? savedLocalUpdated : 0;
       state.lastSyncedAt = typeof savedLastSync === "string" ? savedLastSync : "";
 
@@ -2204,6 +2476,7 @@
       }
       if (!savedVocab) await dbSet("vocab", state.vocab);
       if (!savedNotes) await dbSet("notes", state.notes);
+      resetLastKnown();
     }
 
     /* ==================== FIXED-FORMAT PARSERS ==================== */
@@ -2365,15 +2638,33 @@
       return subject || "未分類";
     }
 
+    function cleanTopicLabel(raw) {
+      let t = String(raw || "").trim();
+      t = t.replace(/^【[^】]*】\s*/, "");
+      t = t.replace(/^(?:学科[ⅠⅡⅢⅣI1-4]+|計画|法規|構造|施工|事例)\s*No\.?\s*\d+\s*】?\s*/i, "");
+      t = t.replace(/^[^】]{0,20}?No\.?\s*\d+\s*】\s*/i, "");
+      return t.trim();
+    }
+
+    function isPollutedTopic(raw) {
+      return /^(?:【[^】]*】|(?:学科[ⅠⅡⅢⅣI1-4]+|計画|法規|構造|施工|事例)\s*No\.?\s*\d+|[^】]{0,20}?No\.?\s*\d+\s*】)/.test(String(raw || "").trim());
+    }
+
     function inferShortTopic(q, qNo) {
-      if (q.topic && String(q.topic).trim()) return String(q.topic).trim();
+      if (q.topic && String(q.topic).trim() && !isPollutedTopic(q.topic)) {
+        return cleanTopicLabel(q.topic);
+      }
       const stem = String(q.jaQuestion || "").trim();
-      // Strip leading brackets like "【令和元年 学科I No.9】"
-      const stripped = stem.replace(/^(?:[【\[]?(?:令和|平成|R|H)?\s*(?:元|\d{1,2})?年?\s*(?:学科[ⅠIⅡII12]+)?\s*(?:No\.?|問)?\s*\d{0,3}[\s　:：]*[】\]]?\s*)+/i, "").trim();
+      // Strip any leading header bracket, e.g. "【令和元年 学科I No.9】"
+      // or "【平成29年 法規 No.1】", then a bare "法規 No.1" style prefix.
+      let stripped = stem.replace(/^【[^】]*】\s*/, "");
+      stripped = stripped.replace(/^(?:(?:令和|平成|R|H)\s*(?:元|\d{1,2})年?\s*)?(?:学科[ⅠⅡⅢⅣI1-4]+|計画|法規|構造|施工|事例)\s*(?:No\.?|問)\s*\d+\s*[:：]?\s*/i, "").trim();
       const mAbout = stripped.match(/^([^、。]{2,16})に関する/);
-      if (mAbout) return mAbout[1].trim();
+      if (mAbout) return cleanTopicLabel(mAbout[1]);
       const mFirstPhrase = stripped.match(/^([^、。]{2,14})/);
-      if (mFirstPhrase) return mFirstPhrase[1].trim();
+      if (mFirstPhrase) return cleanTopicLabel(mFirstPhrase[1]);
+      const cleanedSaved = cleanTopicLabel(q.topic);
+      if (cleanedSaved) return cleanedSaved;
       return /^\d+$/.test(String(qNo)) ? `No.${qNo}` : "問題";
     }
 
@@ -2430,7 +2721,7 @@
           ? q.questionNo
           : (meta.qNo !== "—" ? meta.qNo : "");
         const nextDomain = (q.domain && String(q.domain).trim()) ? String(q.domain).trim() : (meta.domain !== (q.subject || "未分類") ? meta.domain : (q.domain || ""));
-        const nextTopic = (q.topic && String(q.topic).trim()) ? String(q.topic).trim() : (meta.topic && meta.topic !== "問題" ? meta.topic : "");
+        const nextTopic = (meta.topic && meta.topic !== "問題") ? meta.topic : cleanTopicLabel(q.topic);
 
         const changed = (
           nextYear !== (q.year || "") ||
@@ -2840,6 +3131,7 @@
           if (picked !== q.answer && !state.wrongIds.includes(q.id)) {
             state.wrongIds.push(q.id);
             await dbSet("wrongIds", state.wrongIds);
+            pushCloudSnapshot(true);
           }
           renderQuiz();
         };
@@ -3643,7 +3935,10 @@
             jaMnemonic: item.jaMnemonic || item.mnemonic || "",
             zhMnemonic: item.zhMnemonic || "",
             jaOptionNotes: Array.isArray(item.jaOptionNotes) ? item.jaOptionNotes : (Array.isArray(item.optionNotes) ? item.optionNotes : []),
-            zhOptionNotes: Array.isArray(item.zhOptionNotes) ? item.zhOptionNotes : []
+            zhOptionNotes: Array.isArray(item.zhOptionNotes) ? item.zhOptionNotes : [],
+            domain: item.domain ? String(item.domain).trim() : "",
+            topic: item.topic ? String(item.topic).trim() : "",
+            memo: item.memo || ""
           }));
 
           if (replaceMode) {
@@ -3690,8 +3985,10 @@
           exportedAt: new Date().toISOString(),
           questions: state.questions,
           wrongIds: state.wrongIds,
+          wrongMeta: state.wrongMeta,
           vocab: state.vocab,
-          notes: state.notes
+          notes: state.notes,
+          tombstones: state.tombstones
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -3715,10 +4012,14 @@
             if (Array.isArray(data.wrongIds)) state.wrongIds = data.wrongIds;
             if (Array.isArray(data.vocab)) state.vocab = data.vocab;
             if (Array.isArray(data.notes)) state.notes = data.notes;
+            if (data.wrongMeta && typeof data.wrongMeta === "object") state.wrongMeta = data.wrongMeta;
+            if (data.tombstones) state.tombstones = normalizeTombstones(data.tombstones);
             await dbSet("questions", state.questions);
             await dbSet("wrongIds", state.wrongIds);
+            await dbSet("wrongMeta", state.wrongMeta);
             await dbSet("vocab", state.vocab);
             await dbSet("notes", state.notes);
+            await dbSet("tombstones", state.tombstones);
             pushCloudSnapshot(true);
             renderQuiz();
             renderVocab();
@@ -3731,57 +4032,50 @@
         reader.readAsText(file);
       };
 
-      const gasUrlInput = document.getElementById("gas-web-app-url");
-      const syncInput = document.getElementById("sync-room-key");
-      if (gasUrlInput) gasUrlInput.value = state.gasUrl;
-      if (syncInput) syncInput.value = state.syncKey;
-      if (hasGasConfig()) {
+      const syncFieldIds = { owner: "gh-owner", repo: "gh-repo", branch: "gh-branch", path: "gh-path", token: "gh-token" };
+      Object.keys(syncFieldIds).forEach((key) => {
+        const el = document.getElementById(syncFieldIds[key]);
+        if (el) el.value = state.syncSettings[key] || "";
+      });
+      if (hasSyncConfig()) {
         updateSyncStatusUi(state.lastSyncedAt ? `設定済み（最終${state.lastSyncedAt}）` : "設定済み・自動同期中");
+      } else {
+        updateSyncStatusUi("未設定（token を入力してください）");
+      }
+
+      async function readAndSaveSyncSettings() {
+        const read = (id, fallback) => {
+          const el = document.getElementById(id);
+          const value = el ? el.value.trim() : "";
+          return value || fallback;
+        };
+        state.syncSettings = {
+          owner: read("gh-owner", "surelybutslowly12-oss"),
+          repo: read("gh-repo", "a-note-data"),
+          branch: read("gh-branch", "main"),
+          path: read("gh-path", "architect-quiz-note.json"),
+          token: read("gh-token", "")
+        };
+        try { await dbSet("ghSyncSettings", state.syncSettings); } catch (_) {}
+        return hasSyncConfig();
       }
 
       document.getElementById("btn-sync-save-key").onclick = async () => {
-        const urlEl = document.getElementById("gas-web-app-url");
-        const keyEl = document.getElementById("sync-room-key");
-        const newUrl = (urlEl ? urlEl.value : "").trim();
-        const newKey = (keyEl ? keyEl.value : "").trim();
-        state.gasUrl = newUrl;
-        state.syncKey = newKey;
-        state.isSyncing = false;
-        try {
-          await dbSet("gasUrl", newUrl);
-          await dbSet("syncKey", newKey);
-        } catch (e) {}
-        if (!newUrl || !newKey) {
-          updateSyncStatusUi("未設定");
-          showToast("URLと同期キーを入力してください");
+        if (!(await readAndSaveSyncSettings())) {
+          updateSyncStatusUi("未設定（token を入力してください）");
+          showToast("token を入力してください");
           return;
         }
-        updateSyncStatusUi("保存・送信中...");
-        showToast("保存・同期中...");
-        await pushCloudSnapshot(false);
+        await syncNow(true);
       };
 
       document.getElementById("btn-sync-pull").onclick = async () => {
-        const urlEl = document.getElementById("gas-web-app-url");
-        const keyEl = document.getElementById("sync-room-key");
-        const newUrl = (urlEl ? urlEl.value : "").trim();
-        const newKey = (keyEl ? keyEl.value : "").trim();
-        if (newUrl) {
-          state.gasUrl = newUrl;
-          try { await dbSet("gasUrl", newUrl); } catch (e) {}
-        }
-        if (newKey) {
-          state.syncKey = newKey;
-          try { await dbSet("syncKey", newKey); } catch (e) {}
-        }
-        state.isSyncing = false;
-        if (!hasGasConfig()) {
-          showToast("URLと同期キーを入力してください");
+        if (!(await readAndSaveSyncSettings())) {
+          updateSyncStatusUi("未設定（token を入力してください）");
+          showToast("token を入力してください");
           return;
         }
-        updateSyncStatusUi("Driveから同期中...");
-        showToast("Googleドライブから同期中...");
-        await pullCloudSnapshot(false, true);
+        await syncNow(true);
       };
 
       // Initial Render
@@ -3789,7 +4083,14 @@
       renderVocab();
       renderNotes();
 
-      // Manual sync buttons are primary and never blocked by background locks
+      // Auto-sync on open, when returning to the app, and when back online.
+      if (hasSyncConfig()) syncNow(false);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && hasSyncConfig()) syncNow(false);
+      });
+      window.addEventListener("online", () => {
+        if (hasSyncConfig()) syncNow(false);
+      });
     });
   </script>
 </body>
