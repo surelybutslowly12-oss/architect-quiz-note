@@ -2396,9 +2396,21 @@
       if (res.status === 404) return { exists: false, sha: null, data: null };
       if (!res.ok) throw new Error("GitHub " + res.status);
       const json = await res.json();
+      let text = "";
+      if (json.content && json.encoding !== "none") {
+        text = decodeBase64Utf8(json.content);
+      } else {
+        // Files over 1 MB come back with empty content; fetch raw instead.
+        const rawRes = await fetch(syncContentsUrl(settings) + "?ref=" + encodeURIComponent(settings.branch), {
+          headers: { ...syncHeaders(settings), "Accept": "application/vnd.github.raw+json" },
+          cache: "no-store"
+        });
+        if (!rawRes.ok) throw new Error("GitHub " + rawRes.status);
+        text = await rawRes.text();
+      }
       let data;
       try {
-        data = JSON.parse(decodeBase64Utf8(json.content || ""));
+        data = JSON.parse(text);
       } catch (_) {
         throw new Error("私人 repo のファイルが読めません（上書きしません）");
       }
