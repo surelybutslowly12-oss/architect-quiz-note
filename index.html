@@ -1453,8 +1453,8 @@
         <option value="日本建築史/時代詞彙"></option>
         <option value="日本建築史/寺院建築"></option>
         <option value="建築意匠"></option>
-        <option value="屋根"></option>
-        <option value="構造・配筋"></option>
+        <option value="建築意匠/屋根"></option>
+        <option value="構造/配筋"></option>
         <option value="計画/環境工学"></option>
         <option value="計画/建築設備"></option>
         <option value="法規/防火・避難"></option>
@@ -2647,7 +2647,7 @@
           const p = cleaned.split(/[|｜]/).map((s) => s.trim());
           return {
             id: `v-${Date.now()}-${i}`,
-            group: p[0] || defaultGroup || "屋根",
+            group: p[0] || defaultGroup || "建築意匠/屋根",
             term: p[1] || "",
             kana: p[2] || "",
             meaning: p[3] || "—",
@@ -2673,7 +2673,7 @@
         }
         return {
           id: `v-${Date.now()}-${i}`,
-          group: defaultGroup || "屋根",
+          group: defaultGroup || "建築意匠/屋根",
           term,
           kana,
           meaning: right.replace(/[。．]+$/, "").trim() || "—",
@@ -10158,6 +10158,19 @@
         await dbSet("vocabGroupMigratedV1", true);
         if (changed) { await dbSet("vocab", state.vocab); pushCloudSnapshot(true); }
       } catch (_) {}
+      try {
+        if (await dbGet("vocabGroupMigratedV2")) return;
+        let changed2 = false;
+        state.vocab.forEach((v) => {
+          if (v.group === "屋根") { v.group = "建築意匠/屋根"; changed2 = true; }
+          else if (v.group === "構造・配筋") {
+            v.group = /モーメント/.test(v.term || "") ? "構造/荷重・応力" : "構造/配筋";
+            changed2 = true;
+          }
+        });
+        await dbSet("vocabGroupMigratedV2", true);
+        if (changed2) { await dbSet("vocab", state.vocab); pushCloudSnapshot(true); }
+      } catch (_) {}
     }
 
     /* Architecture terms extracted from the user's questions
@@ -10663,7 +10676,7 @@
       const groups = [...new Set(state.vocab.map((v) => v.group || "未分類"))];
       document.getElementById("vocab-header-stat").textContent = `${state.vocab.length}語 · ${groups.length}分類`;
 
-      const topOrder = ["日本建築史", "建築意匠", "屋根", "構造・配筋", "計画", "法規", "構造", "施工"];
+      const topOrder = ["日本建築史", "建築意匠", "計画", "法規", "構造", "施工"];
       const tops = [...new Set(groups.map((g) => vocabGroupParts(g).top))]
         .sort((a, b) => {
           const ia = topOrder.indexOf(a), ib = topOrder.indexOf(b);
@@ -10968,7 +10981,7 @@
 
     function updateVocabBatchPreview() {
       const raw = document.getElementById("vb-raw").value;
-      const group = document.getElementById("vb-group").value.trim() || "屋根";
+      const group = document.getElementById("vb-group").value.trim() || "建築意匠/屋根";
       const parsed = parseBatchVocab(raw, group);
       const box = document.getElementById("vb-preview-box");
       if (parsed.length === 0) {
@@ -10985,7 +10998,7 @@
     function openVocabModal(item = null, presetGroup = "") {
       document.getElementById("vocab-modal-title").textContent = item ? "図鑑・単語 編集" : "図鑑・単語 登録";
       document.getElementById("v-edit-id").value = item ? item.id : "";
-      document.getElementById("vb-group").value = item ? (item.group || "屋根") : (presetGroup || (state.vocabGroupFilter !== "ALL" ? state.vocabGroupFilter + (state.vocabSubGroupFilter !== "ALL" ? "/" + state.vocabSubGroupFilter : "") : "屋根"));
+      document.getElementById("vb-group").value = item ? (item.group || "建築意匠/屋根") : (presetGroup || (state.vocabGroupFilter !== "ALL" ? state.vocabGroupFilter + (state.vocabSubGroupFilter !== "ALL" ? "/" + state.vocabSubGroupFilter : "") : "建築意匠/屋根"));
 
       if (item) {
         document.getElementById("vb-raw").value = [
@@ -11213,7 +11226,7 @@
 
       document.getElementById("btn-save-vocab-batch").onclick = async () => {
         const raw = document.getElementById("vb-raw").value;
-        const group = document.getElementById("vb-group").value.trim() || "屋根";
+        const group = document.getElementById("vb-group").value.trim() || "建築意匠/屋根";
         const parsed = parseBatchVocab(raw, group);
         if (parsed.length === 0) {
           showToast("固定フォーマットを入力してください");
