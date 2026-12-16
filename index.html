@@ -9024,6 +9024,7 @@
 過剰	かじょう
 過半	かはん
 過去	かこ
+過去問	かこもん
 過大	かだい
 過度	かど
 過敏	かびん
@@ -10171,6 +10172,16 @@
         await dbSet("vocabGroupMigratedV2", true);
         if (changed2) { await dbSet("vocab", state.vocab); pushCloudSnapshot(true); }
       } catch (_) {}
+      try {
+        // Drop the 過去問N問に登場 frequency line from auto-added cards.
+        let changed3 = false;
+        state.vocab.forEach((v) => {
+          if (String(v.id).startsWith("auto-") && /^過去問[0-9]+問に登場$/.test(v.meaning || "")) {
+            v.meaning = ""; v.zhMeaning = ""; changed3 = true;
+          }
+        });
+        if (changed3) { await dbSet("vocab", state.vocab); pushCloudSnapshot(true); }
+      } catch (_) {}
     }
 
     /* Architecture terms extracted from the user's questions
@@ -10649,8 +10660,8 @@
           if (!count) continue;
           added.push({
             id, group: t.group, term: t.term, kana: t.kana,
-            meaning: `過去問${count}問に登場`,
-            zhMeaning: `出現在 ${count} 題過去問`,
+            meaning: "",
+            zhMeaning: "",
             note: best ? best.sent.slice(0, 120) : "",
             zhNote: best ? best.zh.slice(0, 120) : "",
             image: "",
