@@ -10149,7 +10149,6 @@
     /* One-time: 寺院建築 moves under 日本建築史, 時代 terms to 時代詞彙. */
     async function migrateVocabGroups() {
       try {
-        if (await dbGet("vocabGroupMigratedV1")) return;
         let changed = false;
         state.vocab.forEach((v) => {
           if (v.group === "寺院建築") { v.group = "日本建築史/寺院建築"; changed = true; }
@@ -10157,11 +10156,9 @@
             v.group = "日本建築史/時代詞彙"; changed = true;
           }
         });
-        await dbSet("vocabGroupMigratedV1", true);
         if (changed) { await dbSet("vocab", state.vocab); pushCloudSnapshot(true); }
       } catch (_) {}
       try {
-        if (await dbGet("vocabGroupMigratedV2")) return;
         let changed2 = false;
         state.vocab.forEach((v) => {
           if (v.group === "屋根") { v.group = "建築意匠/屋根"; changed2 = true; }
@@ -10170,7 +10167,6 @@
             changed2 = true;
           }
         });
-        await dbSet("vocabGroupMigratedV2", true);
         if (changed2) { await dbSet("vocab", state.vocab); pushCloudSnapshot(true); }
       } catch (_) {}
       try {
@@ -11650,7 +11646,9 @@
       // After a successful sync (so deletions from other devices are known),
       // auto-add any architecture terms not yet in 図鑑・単語.
       const syncThenAutoVocab = () => {
-        if (hasSyncConfig()) syncNow(false).then((ok) => { if (ok) autoAddVocabTerms(false); });
+        if (hasSyncConfig()) syncNow(false).then(async (ok) => {
+          if (ok) { await migrateVocabGroups(); renderVocab(); autoAddVocabTerms(false); }
+        });
         else autoAddVocabTerms(false);
       };
       syncThenAutoVocab();
