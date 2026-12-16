@@ -1324,6 +1324,7 @@
         </div>
         <div class="pill-row" id="vocab-group-pills"></div>
         <div class="pill-row" id="vocab-subgroup-pills" style="display:none;"></div>
+        <div class="pill-row" id="vocab-sub2group-pills" style="display:none;"></div>
       </div>
 
       <div class="section-pad" id="vocab-container"></div>
@@ -1454,7 +1455,7 @@
         <option value="日本建築史/時代詞彙"></option>
         <option value="日本建築史/寺院建築"></option>
         <option value="建築意匠"></option>
-        <option value="建築意匠/屋根"></option>
+        <option value="計画/建築意匠/屋根"></option>
         <option value="構造/配筋"></option>
         <option value="計画/環境工学"></option>
         <option value="計画/建築設備"></option>
@@ -1465,7 +1466,7 @@
 
       <div class="form-group">
         <label class="form-label">初期分類（行頭で省略時に適用）</label>
-        <input type="text" id="vb-group" class="form-input" list="group-suggestions" placeholder="例：日本建築史/寺院建築、屋根（/で子分類）" />
+        <input type="text" id="vb-group" class="form-input" list="group-suggestions" placeholder="例：計画/日本建築史/寺院建築（/で子分類）" />
       </div>
 
       <div class="form-group">
@@ -2023,6 +2024,7 @@
       qPickedOption: null,
       vocabGroupFilter: "ALL",
       vocabSubGroupFilter: "ALL",
+      vocabSub2GroupFilter: "ALL",
       vocabSearch: "",
       noteSubjectFilter: "ALL",
       trapOnly: false,
@@ -2065,6 +2067,7 @@
           qPickedOption: state.qPickedOption,
           vocabGroupFilter: state.vocabGroupFilter,
           vocabSubGroupFilter: state.vocabSubGroupFilter,
+          vocabSub2GroupFilter: state.vocabSub2GroupFilter,
           vocabSearch: state.vocabSearch,
           noteSubjectFilter: state.noteSubjectFilter,
           trapOnly: state.trapOnly,
@@ -2076,11 +2079,10 @@
       } catch (_) {}
     }
 
-    /* Two-level vocab groups: group = "親分類/子分類". */
+    /* Three-level vocab groups: group = "大分類/中分類/小分類". */
     function vocabGroupParts(g) {
-      const s = String(g || "未分類");
-      const i = s.indexOf("/");
-      return i < 0 ? { top: s, sub: "" } : { top: s.slice(0, i), sub: s.slice(i + 1) };
+      const parts = String(g || "未分類").split("/");
+      return { top: parts[0] || "未分類", sub: parts[1] || "", sub2: parts[2] || "" };
     }
 
     function loadUiState() {
@@ -2107,6 +2109,9 @@
       }
       if (typeof ui.vocabSubGroupFilter === "string" && ui.vocabSubGroupFilter) {
         state.vocabSubGroupFilter = ui.vocabSubGroupFilter;
+      }
+      if (typeof ui.vocabSub2GroupFilter === "string" && ui.vocabSub2GroupFilter) {
+        state.vocabSub2GroupFilter = ui.vocabSub2GroupFilter;
       }
       if (typeof ui.vocabSearch === "string") state.vocabSearch = ui.vocabSearch.slice(0, 200);
       if (subjects.includes(ui.noteSubjectFilter)) state.noteSubjectFilter = ui.noteSubjectFilter;
@@ -2648,7 +2653,7 @@
           const p = cleaned.split(/[|｜]/).map((s) => s.trim());
           return {
             id: `v-${Date.now()}-${i}`,
-            group: p[0] || defaultGroup || "建築意匠/屋根",
+            group: p[0] || defaultGroup || "計画/建築意匠/屋根",
             term: p[1] || "",
             kana: p[2] || "",
             meaning: p[3] || "—",
@@ -2674,7 +2679,7 @@
         }
         return {
           id: `v-${Date.now()}-${i}`,
-          group: defaultGroup || "建築意匠/屋根",
+          group: defaultGroup || "計画/建築意匠/屋根",
           term,
           kana,
           meaning: right.replace(/[。．]+$/, "").trim() || "—",
@@ -10161,7 +10166,7 @@
       try {
         let changed2 = false;
         state.vocab.forEach((v) => {
-          if (v.group === "屋根") { v.group = "建築意匠/屋根"; changed2 = true; }
+          if (v.group === "屋根") { v.group = "計画/建築意匠/屋根"; changed2 = true; }
           else if (v.group === "構造・配筋") {
             v.group = /モーメント/.test(v.term || "") ? "構造/荷重・応力" : "構造/配筋";
             changed2 = true;
@@ -10179,33 +10184,45 @@
         });
         if (changed3) { await dbSet("vocab", state.vocab); pushCloudSnapshot(true); }
       } catch (_) {}
+      try {
+        // 日本建築史 and 建築意匠 belong to the 計画 subject.
+        let changed4 = false;
+        state.vocab.forEach((v) => {
+          const g = String(v.group || "");
+          if (g === "日本建築史" || g.startsWith("日本建築史/") ||
+              g === "建築意匠" || g.startsWith("建築意匠/")) {
+            v.group = "計画/" + g; changed4 = true;
+          }
+        });
+        if (changed4) { await dbSet("vocab", state.vocab); pushCloudSnapshot(true); }
+      } catch (_) {}
     }
 
     /* Architecture terms extracted from the user's questions
        (term / kana / 親分類/子分類). Example sentences and counts are
        filled in from the questions on this device at add time. */
-    const AUTO_VOCAB_TERMS = `本殿	ほんでん	日本建築史/寺院建築
-神社	じんじゃ	日本建築史/寺院建築
-大仏	だいぶつ	日本建築史/寺院建築
-大仏様	だいぶつよう	日本建築史/時代詞彙
-聖堂	せいどう	日本建築史/寺院建築
-禅宗様	ぜんしゅうよう	日本建築史/時代詞彙
-拝殿	はいでん	日本建築史/寺院建築
-神明造り	しんめいづくり	日本建築史/時代詞彙
-回廊	かいろう	日本建築史/寺院建築
-権現造り	ごんげんづくり	日本建築史/時代詞彙
-内宮	ないくう	日本建築史/寺院建築
-大社造り	たいしゃづくり	日本建築史/時代詞彙
-仏堂	ぶつどう	日本建築史/寺院建築
-神社建築	じんじゃけんちく	日本建築史/寺院建築
-尖塔	せんとう	日本建築史/寺院建築
-数寄屋造り	すきやづくり	日本建築史/時代詞彙
-方形造り	ほうけいづくり	日本建築史/時代詞彙
-平安時代	へいあんじだい	日本建築史/時代詞彙
-流れ造り	ながれづくり	日本建築史/時代詞彙
-金堂	こんどう	日本建築史/寺院建築
-入母屋造り	いりもやづくり	日本建築史/時代詞彙
-書院造り	しょいんづくり	日本建築史/時代詞彙
+    const AUTO_VOCAB_TERMS = `本殿	ほんでん	計画/日本建築史/寺院建築
+神社	じんじゃ	計画/日本建築史/寺院建築
+大仏	だいぶつ	計画/日本建築史/寺院建築
+大仏様	だいぶつよう	計画/日本建築史/時代詞彙
+聖堂	せいどう	計画/日本建築史/寺院建築
+禅宗様	ぜんしゅうよう	計画/日本建築史/時代詞彙
+拝殿	はいでん	計画/日本建築史/寺院建築
+神明造り	しんめいづくり	計画/日本建築史/時代詞彙
+回廊	かいろう	計画/日本建築史/寺院建築
+権現造り	ごんげんづくり	計画/日本建築史/時代詞彙
+内宮	ないくう	計画/日本建築史/寺院建築
+大社造り	たいしゃづくり	計画/日本建築史/時代詞彙
+仏堂	ぶつどう	計画/日本建築史/寺院建築
+神社建築	じんじゃけんちく	計画/日本建築史/寺院建築
+尖塔	せんとう	計画/日本建築史/寺院建築
+数寄屋造り	すきやづくり	計画/日本建築史/時代詞彙
+方形造り	ほうけいづくり	計画/日本建築史/時代詞彙
+平安時代	へいあんじだい	計画/日本建築史/時代詞彙
+流れ造り	ながれづくり	計画/日本建築史/時代詞彙
+金堂	こんどう	計画/日本建築史/寺院建築
+入母屋造り	いりもやづくり	計画/日本建築史/時代詞彙
+書院造り	しょいんづくり	計画/日本建築史/時代詞彙
 建築基準法	けんちくきじゅんほう	法規/法令・行政
 延べ面積	のべめんせき	法規/一般構造・衛生
 床面積	ゆかめんせき	法規/一般構造・衛生
@@ -10684,7 +10701,7 @@
       const groups = [...new Set(state.vocab.map((v) => v.group || "未分類"))];
       document.getElementById("vocab-header-stat").textContent = `${state.vocab.length}語 · ${groups.length}分類`;
 
-      const topOrder = ["日本建築史", "建築意匠", "計画", "法規", "構造", "施工"];
+      const topOrder = ["計画", "法規", "構造", "施工"];
       const tops = [...new Set(groups.map((g) => vocabGroupParts(g).top))]
         .sort((a, b) => {
           const ia = topOrder.indexOf(a), ib = topOrder.indexOf(b);
@@ -10694,14 +10711,31 @@
       if (state.vocabGroupFilter !== "ALL" && !tops.includes(state.vocabGroupFilter)) {
         state.vocabGroupFilter = "ALL";
         state.vocabSubGroupFilter = "ALL";
+        state.vocabSub2GroupFilter = "ALL";
       }
+      const subOrder = ["日本建築史", "建築意匠"];
       const subs = state.vocabGroupFilter === "ALL" ? [] :
         [...new Set(groups
           .map((g) => vocabGroupParts(g))
           .filter((p) => p.top === state.vocabGroupFilter && p.sub)
-          .map((p) => p.sub))];
+          .map((p) => p.sub))]
+          .sort((a, b) => {
+            const ia = subOrder.indexOf(a), ib = subOrder.indexOf(b);
+            if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+            return a.localeCompare(b, "ja");
+          });
       if (state.vocabSubGroupFilter !== "ALL" && !subs.includes(state.vocabSubGroupFilter)) {
         state.vocabSubGroupFilter = "ALL";
+        state.vocabSub2GroupFilter = "ALL";
+      }
+      const sub2s = (state.vocabGroupFilter === "ALL" || state.vocabSubGroupFilter === "ALL") ? [] :
+        [...new Set(groups
+          .map((g) => vocabGroupParts(g))
+          .filter((p) => p.top === state.vocabGroupFilter && p.sub === state.vocabSubGroupFilter && p.sub2)
+          .map((p) => p.sub2))]
+          .sort((a, b) => a.localeCompare(b, "ja"));
+      if (state.vocabSub2GroupFilter !== "ALL" && !sub2s.includes(state.vocabSub2GroupFilter)) {
+        state.vocabSub2GroupFilter = "ALL";
       }
 
       const pillsEl = document.getElementById("vocab-group-pills");
@@ -10717,6 +10751,7 @@
         p.onclick = () => {
           state.vocabGroupFilter = p.dataset.vgroup;
           state.vocabSubGroupFilter = "ALL";
+          state.vocabSub2GroupFilter = "ALL";
           renderVocab();
         };
       });
@@ -10735,6 +10770,7 @@
         subPillsEl.querySelectorAll(".pill").forEach((p) => {
           p.onclick = () => {
             state.vocabSubGroupFilter = p.dataset.vsubgroup;
+            state.vocabSub2GroupFilter = "ALL";
             renderVocab();
           };
         });
@@ -10743,12 +10779,37 @@
         subPillsEl.innerHTML = "";
       }
 
+      const sub2PillsEl = document.getElementById("vocab-sub2group-pills");
+      if (sub2PillsEl) {
+        if (sub2s.length) {
+          sub2PillsEl.style.display = "";
+          sub2PillsEl.innerHTML = ["ALL", ...sub2s]
+            .map(
+              (g) =>
+                `<button class="pill ${state.vocabSub2GroupFilter === g ? "active" : ""}" data-vsub2group="${g}">${
+                  g === "ALL" ? "すべて" : g
+                }</button>`
+            )
+            .join("");
+          sub2PillsEl.querySelectorAll(".pill").forEach((p) => {
+            p.onclick = () => {
+              state.vocabSub2GroupFilter = p.dataset.vsub2group;
+              renderVocab();
+            };
+          });
+        } else {
+          sub2PillsEl.style.display = "none";
+          sub2PillsEl.innerHTML = "";
+        }
+      }
+
       const kw = state.vocabSearch.trim().toLowerCase();
       const filtered = state.vocab.filter((v) => {
         const g = v.group || "未分類";
         const parts = vocabGroupParts(g);
         if (state.vocabGroupFilter !== "ALL" && parts.top !== state.vocabGroupFilter) return false;
         if (state.vocabSubGroupFilter !== "ALL" && parts.sub !== state.vocabSubGroupFilter) return false;
+        if (state.vocabSub2GroupFilter !== "ALL" && parts.sub2 !== state.vocabSub2GroupFilter) return false;
         if (!kw) return true;
         return (
           (v.term || "").toLowerCase().includes(kw) ||
@@ -10989,7 +11050,7 @@
 
     function updateVocabBatchPreview() {
       const raw = document.getElementById("vb-raw").value;
-      const group = document.getElementById("vb-group").value.trim() || "建築意匠/屋根";
+      const group = document.getElementById("vb-group").value.trim() || "計画/建築意匠/屋根";
       const parsed = parseBatchVocab(raw, group);
       const box = document.getElementById("vb-preview-box");
       if (parsed.length === 0) {
@@ -11006,7 +11067,7 @@
     function openVocabModal(item = null, presetGroup = "") {
       document.getElementById("vocab-modal-title").textContent = item ? "図鑑・単語 編集" : "図鑑・単語 登録";
       document.getElementById("v-edit-id").value = item ? item.id : "";
-      document.getElementById("vb-group").value = item ? (item.group || "建築意匠/屋根") : (presetGroup || (state.vocabGroupFilter !== "ALL" ? state.vocabGroupFilter + (state.vocabSubGroupFilter !== "ALL" ? "/" + state.vocabSubGroupFilter : "") : "建築意匠/屋根"));
+      document.getElementById("vb-group").value = item ? (item.group || "計画/建築意匠/屋根") : (presetGroup || (state.vocabGroupFilter !== "ALL" ? state.vocabGroupFilter + (state.vocabSubGroupFilter !== "ALL" ? "/" + state.vocabSubGroupFilter + (state.vocabSub2GroupFilter !== "ALL" ? "/" + state.vocabSub2GroupFilter : "") : "") : "計画/建築意匠/屋根"));
 
       if (item) {
         document.getElementById("vb-raw").value = [
@@ -11234,7 +11295,7 @@
 
       document.getElementById("btn-save-vocab-batch").onclick = async () => {
         const raw = document.getElementById("vb-raw").value;
-        const group = document.getElementById("vb-group").value.trim() || "建築意匠/屋根";
+        const group = document.getElementById("vb-group").value.trim() || "計画/建築意匠/屋根";
         const parsed = parseBatchVocab(raw, group);
         if (parsed.length === 0) {
           showToast("固定フォーマットを入力してください");
