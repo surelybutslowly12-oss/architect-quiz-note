@@ -2259,7 +2259,13 @@
         const winner = winnerById[item.id];
         const deletedAt = tombById[item.id] || 0;
         if (deletedAt > 0 && deletedAt >= (Number(winner.updatedAt) || 0)) return;
-        out.push(cloneJSON(winner));
+        const copy = cloneJSON(winner);
+        if (!copy.memo) {
+          const other = [...(localList || []), ...(remoteList || [])]
+            .find((x) => x && x.id === item.id && x.memo);
+          if (other) copy.memo = other.memo;
+        }
+        out.push(copy);
       };
       (localList || []).forEach(emit);
       (remoteList || []).forEach(emit);
@@ -2492,7 +2498,17 @@
     }
 
     function renderAllAfterSync() {
+      const memoEl = document.getElementById("q-memo-input");
+      const memoDraft = memoEl && document.activeElement === memoEl ? memoEl.value : null;
       try { renderQuiz(); } catch (_) {}
+      if (memoDraft !== null) {
+        const el2 = document.getElementById("q-memo-input");
+        if (el2 && el2.value !== memoDraft) {
+          el2.value = memoDraft;
+          el2.dispatchEvent(new Event("input", { bubbles: true }));
+          el2.focus();
+        }
+      }
       try { renderVocab(); } catch (_) {}
       try { renderNotes(); } catch (_) {}
     }
