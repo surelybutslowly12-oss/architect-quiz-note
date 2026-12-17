@@ -11624,7 +11624,21 @@
         reader.onload = async (ev) => {
           try {
             const data = JSON.parse(ev.target.result);
-            if (Array.isArray(data.questions)) state.questions = data.questions;
+            if (Array.isArray(data.questions)) {
+              const oldById = {};
+              state.questions.forEach((q) => { if (q && q.id) oldById[q.id] = q; });
+              const incomingIds = new Set();
+              const mergedQ = data.questions.map((q) => {
+                if (q && q.id) incomingIds.add(q.id);
+                const old = q && q.id ? oldById[q.id] : null;
+                if (old && old.memo && !q.memo) return { ...q, memo: old.memo };
+                return q;
+              });
+              const isPatch = !Array.isArray(data.vocab) && !Array.isArray(data.notes);
+              state.questions = isPatch
+                ? [...mergedQ, ...state.questions.filter((q) => q && q.id && !incomingIds.has(q.id))]
+                : mergedQ;
+            }
             if (Array.isArray(data.wrongIds)) state.wrongIds = data.wrongIds;
             if (Array.isArray(data.vocab)) state.vocab = data.vocab;
             if (Array.isArray(data.notes)) state.notes = data.notes;
