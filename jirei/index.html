@@ -67,6 +67,12 @@
   .sec .zh { font-size: 14.5px; line-height: 1.85; color: #555; margin-top: 6px; }
   body.nozh .sec .zh, body.nozh .dzh, body.nozh .card .zh, body.nozh .zhmeta { display: none; }
   .src { font-size: 12px; color: #bbb; margin-top: 30px; }
+  .links { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .links a { display: block; border: 1px solid #111; padding: 12px 14px; color: #111;
+    text-decoration: none; font-size: 15px; line-height: 1.5; }
+  .links a .kind { font-size: 11.5px; color: #fff; background: #111; padding: 2px 8px;
+    border-radius: 999px; margin-right: 8px; vertical-align: 2px; white-space: nowrap; }
+  .links a .host { display: block; font-size: 12px; color: #999; margin-top: 2px; word-break: break-all; }
   .dnav { display: flex; justify-content: space-between; margin-top: 26px; }
   .dnav button { font-size: 15px; padding: 10px 20px; border: 1px solid #111; background: #fff; cursor: pointer; }
 </style>
@@ -106,7 +112,7 @@ const DATA = [{"id": "a-01", "name_ja": "土浦亀城邸", "name_zh": "土浦龜
 const CATS = ["全部","独立住宅","集合住宅","学校・図書館・美術館","その他・事務所・劇場・ニュータウン","都市計画","建築史","保存・再生"];
 let cat = "全部", sub = "全部", query = "", starOnly = false, currentList = [], currentIdx = -1;
 const stars = new Set(JSON.parse(localStorage.getItem("jirei-stars") || "[]"));
-const imgCache = JSON.parse(localStorage.getItem("jirei-imgs2") || "{}");
+const imgCache = JSON.parse(localStorage.getItem("jirei-imgs3") || "{}");
 let imgCacheDirty = false;
 
 const esc = s => (s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -116,7 +122,7 @@ const plain = s => (s||"").replace(/\{([^|{}]+)\|[^{}]+\}/g, "$1");
 const nameRuby = e => e.reading ? `<ruby>${esc(e.name_ja)}<rt>${esc(e.reading)}</rt></ruby>` : esc(e.name_ja);
 
 function saveStars(){ localStorage.setItem("jirei-stars", JSON.stringify([...stars])); }
-function saveImgs(){ if(imgCacheDirty){ try{ localStorage.setItem("jirei-imgs2", JSON.stringify(imgCache)); }catch(_){} imgCacheDirty=false; } }
+function saveImgs(){ if(imgCacheDirty){ try{ localStorage.setItem("jirei-imgs3", JSON.stringify(imgCache)); }catch(_){} imgCacheDirty=false; } }
 
 // Images: ja Wikipedia -> en Wikipedia (via langlink) -> Wikimedia Commons search.
 // Cached per entry id in localStorage; "" means tried, none found.
@@ -141,19 +147,6 @@ async function wikiThumbs(host, titles, wantLanglink){
   }
   return out;
 }
-async function commonsThumb(term){
-  try{
-    const url = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*&gsrsearch=" + encodeURIComponent(term + " filetype:bitmap");
-    const r = await fetch(url); const j = await r.json();
-    const pages = Object.values((j.query && j.query.pages) || {})
-      .sort((a,b)=>(a.index||99)-(b.index||99));
-    for(const pg of pages){
-      const ii = pg.imageinfo && pg.imageinfo[0];
-      if(ii && ii.thumburl && /^image\/(jpeg|png|webp)/.test(ii.mime||"")) return ii.thumburl;
-    }
-  }catch(_){ /* offline */ }
-  return "";
-}
 async function loadImages(entries){
   const need = entries.filter(e=>!e.image_url && !(e.id in imgCache));
   if(!need.length) return;
@@ -171,17 +164,7 @@ async function loadImages(entries){
       if(en[t] && en[t].thumb){ imgCache[e.id] = en[t].thumb; imgCacheDirty = true; }
     });
   }
-  const rest = need.filter(e=>!(e.id in imgCache));
-  let idx = 0;
-  async function worker(){
-    while(idx < rest.length){
-      const e = rest[idx++];
-      const term = (e.wiki_ja || e.name_ja).replace(/[（(].*?[）)]/g, "").trim();
-      imgCache[e.id] = await commonsThumb(term);
-      imgCacheDirty = true;
-    }
-  }
-  await Promise.all(Array.from({length: Math.min(6, rest.length)}, worker));
+  need.forEach(e=>{ if(!(e.id in imgCache)){ imgCache[e.id] = ""; imgCacheDirty = true; } });
   saveImgs();
 }
 function thumbHTML(e){
@@ -250,8 +233,9 @@ function openDetail(i){
     ${meta ? `<div class="dmeta">${meta}</div>` : ""}
     <div class="sec"><h2>特色</h2><div class="ja">${furi(e.feature_ja)}</div><div class="zh">${esc(e.feature_zh)}</div></div>
     <div class="sec"><h2>重点</h2><div class="ja">${furi(e.keypoint_ja)}</div><div class="zh">${esc(e.keypoint_zh)}</div></div>
+    ${(e.links && e.links.length) ? `<div class="sec"><h2>詳しく見る</h2><div class="links">${e.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${l.kind ? `<span class="kind">${esc(l.kind)}</span>` : ""}${esc(l.label)}<span class="host">${esc(l.url.replace(/^https?:\/\//,""))}</span></a>`).join("")}</div></div>` : ""}
     <div class="dnav"><button id="navPrev">‹ 前の建築</button><button id="navNext">次の建築 ›</button></div>
-    <div class="src">出典：井澤式実例暗記法 目次（建築士－計画）${e.wiki_ja ? " ／ 画像：Wikipedia／Wikimedia Commons" : ""}</div>`;
+    <div class="src">出典：井澤式実例暗記法 目次（建築士－計画）${e.wiki_ja ? " ／ 画像：Wikipedia" : ""}</div>`;
   document.getElementById("dStar").textContent = stars.has(e.id) ? "★" : "☆";
   document.getElementById("detail").classList.add("open");
   document.getElementById("detail").scrollTop = 0;
