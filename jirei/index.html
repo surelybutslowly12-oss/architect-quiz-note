@@ -65,7 +65,7 @@
   .sec h2 { font-size: 13px; letter-spacing: .2em; margin: 0 0 8px; color: #111; }
   .sec .ja { font-size: 17.5px; line-height: 2.05; }
   .sec .zh { font-size: 14.5px; line-height: 1.85; color: #555; margin-top: 6px; }
-  body.nozh .sec .zh, body.nozh .dzh { display: none; }
+  body.nozh .sec .zh, body.nozh .dzh, body.nozh .card .zh, body.nozh .zhmeta { display: none; }
   .src { font-size: 12px; color: #bbb; margin-top: 30px; }
   .dnav { display: flex; justify-content: space-between; margin-top: 26px; }
   .dnav button { font-size: 15px; padding: 10px 20px; border: 1px solid #111; background: #fff; cursor: pointer; }
@@ -106,7 +106,7 @@ const DATA = [{"id": "a-01", "name_ja": "土浦亀城邸", "name_zh": "土浦龜
 const CATS = ["全部","独立住宅","集合住宅","学校・図書館・美術館","その他・事務所・劇場・ニュータウン","都市計画","建築史","保存・再生"];
 let cat = "全部", sub = "全部", query = "", starOnly = false, currentList = [], currentIdx = -1;
 const stars = new Set(JSON.parse(localStorage.getItem("jirei-stars") || "[]"));
-const imgCache = JSON.parse(localStorage.getItem("jirei-imgs") || "{}");
+const imgCache = JSON.parse(localStorage.getItem("jirei-imgs2") || "{}");
 let imgCacheDirty = false;
 
 const esc = s => (s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -116,31 +116,76 @@ const plain = s => (s||"").replace(/\{([^|{}]+)\|[^{}]+\}/g, "$1");
 const nameRuby = e => e.reading ? `<ruby>${esc(e.name_ja)}<rt>${esc(e.reading)}</rt></ruby>` : esc(e.name_ja);
 
 function saveStars(){ localStorage.setItem("jirei-stars", JSON.stringify([...stars])); }
-function saveImgs(){ if(imgCacheDirty){ try{ localStorage.setItem("jirei-imgs", JSON.stringify(imgCache)); }catch(_){} imgCacheDirty=false; } }
+function saveImgs(){ if(imgCacheDirty){ try{ localStorage.setItem("jirei-imgs2", JSON.stringify(imgCache)); }catch(_){} imgCacheDirty=false; } }
 
-// Wikipedia thumbnails, batched
-async function loadImages(entries){
-  const titles = [...new Set(entries.map(e=>e.wiki_ja).filter(t=>t && !(t in imgCache)))];
+// Images: ja Wikipedia -> en Wikipedia (via langlink) -> Wikimedia Commons search.
+// Cached per entry id in localStorage; "" means tried, none found.
+const imgFor = e => imgCache[e.id] || "";
+async function wikiThumbs(host, titles, wantLanglink){
+  const out = {};
   for(let i=0;i<titles.length;i+=40){
     const batch = titles.slice(i,i+40);
     try{
-      const url = "https://ja.wikipedia.org/w/api.php?action=query&prop=pageimages&format=json&origin=*&pithumbsize=640&redirects=1&titles=" + encodeURIComponent(batch.join("|"));
+      const url = `https://${host}/w/api.php?action=query&prop=pageimages${wantLanglink?"|langlinks":""}&format=json&origin=*&pithumbsize=640&redirects=1${wantLanglink?"&lllang=en&lllimit=1":""}&titles=` + encodeURIComponent(batch.join("|"));
       const r = await fetch(url); const j = await r.json();
-      const pages = (j.query && j.query.pages) || {};
-      const redir = {}; ((j.query && j.query.redirects)||[]).forEach(x=>redir[x.to]=x.from);
-      const norm = {}; ((j.query && j.query.normalized)||[]).forEach(x=>norm[x.to]=x.from);
-      Object.values(pages).forEach(p=>{
-        let t = p.title; if(redir[t]) t = redir[t]; if(norm[t]) t = norm[t];
-        imgCache[t] = (p.thumbnail && p.thumbnail.source) || "";
-        imgCacheDirty = true;
+      const q = j.query || {};
+      const back = {};
+      (q.redirects||[]).forEach(x=>back[x.to]=x.from);
+      (q.normalized||[]).forEach(x=>back[x.to]=x.from);
+      Object.values(q.pages||{}).forEach(pg=>{
+        let t = pg.title; if(back[t]) t = back[t];
+        out[t] = { thumb: (pg.thumbnail && pg.thumbnail.source) || "",
+                   en: (pg.langlinks && pg.langlinks[0] && pg.langlinks[0]["*"]) || "" };
       });
-      batch.forEach(t=>{ if(!(t in imgCache)){ imgCache[t]=""; imgCacheDirty=true; } });
-    }catch(_){ /* offline: leave uncached, placeholders show */ }
+    }catch(_){ /* offline */ }
   }
+  return out;
+}
+async function commonsThumb(term){
+  try{
+    const url = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*&gsrsearch=" + encodeURIComponent(term + " filetype:bitmap");
+    const r = await fetch(url); const j = await r.json();
+    const pages = Object.values((j.query && j.query.pages) || {})
+      .sort((a,b)=>(a.index||99)-(b.index||99));
+    for(const pg of pages){
+      const ii = pg.imageinfo && pg.imageinfo[0];
+      if(ii && ii.thumburl && /^image\/(jpeg|png|webp)/.test(ii.mime||"")) return ii.thumburl;
+    }
+  }catch(_){ /* offline */ }
+  return "";
+}
+async function loadImages(entries){
+  const need = entries.filter(e=>!(e.id in imgCache));
+  if(!need.length) return;
+  const jaTitles = [...new Set(need.map(e=>e.wiki_ja).filter(Boolean))];
+  const ja = jaTitles.length ? await wikiThumbs("ja.wikipedia.org", jaTitles, true) : {};
+  const enWant = [];
+  need.forEach(e=>{
+    const hit = e.wiki_ja && ja[e.wiki_ja];
+    if(hit && hit.thumb){ imgCache[e.id] = hit.thumb; imgCacheDirty = true; }
+    else if(hit && hit.en) enWant.push([e, hit.en]);
+  });
+  if(enWant.length){
+    const en = await wikiThumbs("en.wikipedia.org", [...new Set(enWant.map(x=>x[1]))], false);
+    enWant.forEach(([e,t])=>{
+      if(en[t] && en[t].thumb){ imgCache[e.id] = en[t].thumb; imgCacheDirty = true; }
+    });
+  }
+  const rest = need.filter(e=>!(e.id in imgCache));
+  let idx = 0;
+  async function worker(){
+    while(idx < rest.length){
+      const e = rest[idx++];
+      const term = (e.wiki_ja || e.name_ja).replace(/[（(].*?[）)]/g, "").trim();
+      imgCache[e.id] = await commonsThumb(term);
+      imgCacheDirty = true;
+    }
+  }
+  await Promise.all(Array.from({length: Math.min(6, rest.length)}, worker));
   saveImgs();
 }
 function thumbHTML(e){
-  const src = e.wiki_ja ? imgCache[e.wiki_ja] : "";
+  const src = imgFor(e);
   const star = stars.has(e.id) ? '<span class="star">★</span>' : "";
   if(src) return `<div class="thumb"><img loading="lazy" src="${esc(src)}" alt="">${star}</div>`;
   return `<div class="thumb"><span class="ph">${esc((e.name_ja||"事").charAt(0))}</span>${star}</div>`;
@@ -191,10 +236,10 @@ function renderGridOnly(){
 function openDetail(i){
   currentIdx = i;
   const e = currentList[i]; if(!e) return;
-  const src = e.wiki_ja ? imgCache[e.wiki_ja] : "";
+  const src = imgFor(e);
   const meta = [
-    e.designer && `設計：${esc(e.designer)}${e.designer_zh && e.designer_zh!==e.designer ? "（"+esc(e.designer_zh)+"）" : ""}`,
-    (e.location||e.location_zh) && `所在地：${esc(e.location||"")}${e.location_zh && e.location_zh!==e.location ? "（"+esc(e.location_zh)+"）" : ""}`,
+    e.designer && `設計：${esc(e.designer)}${e.designer_zh && e.designer_zh!==e.designer ? "<span class=\"zhmeta\">（"+esc(e.designer_zh)+"）</span>" : ""}`,
+    (e.location||e.location_zh) && `所在地：${esc(e.location||"")}${e.location_zh && e.location_zh!==e.location ? "<span class=\"zhmeta\">（"+esc(e.location_zh)+"）</span>" : ""}`,
     e.year && `年代：${esc(e.year)}`
   ].filter(Boolean).join("<br>");
   document.getElementById("dbody").innerHTML = `
@@ -206,11 +251,11 @@ function openDetail(i){
     <div class="sec"><h2>特色</h2><div class="ja">${furi(e.feature_ja)}</div><div class="zh">${esc(e.feature_zh)}</div></div>
     <div class="sec"><h2>重点</h2><div class="ja">${furi(e.keypoint_ja)}</div><div class="zh">${esc(e.keypoint_zh)}</div></div>
     <div class="dnav"><button id="navPrev">‹ 前の建築</button><button id="navNext">次の建築 ›</button></div>
-    <div class="src">出典：井澤式実例暗記法 目次（建築士－計画）${e.wiki_ja ? " ／ 画像：Wikipedia" : ""}</div>`;
+    <div class="src">出典：井澤式実例暗記法 目次（建築士－計画）${e.wiki_ja ? " ／ 画像：Wikipedia／Wikimedia Commons" : ""}</div>`;
   document.getElementById("dStar").textContent = stars.has(e.id) ? "★" : "☆";
   document.getElementById("detail").classList.add("open");
   document.getElementById("detail").scrollTop = 0;
-  loadImages([e]).then(()=>{ if(currentList[currentIdx]===e && !src && imgCache[e.wiki_ja]) openDetail(currentIdx); });
+  loadImages([e]).then(()=>{ if(currentList[currentIdx]===e && !src && imgFor(e)) openDetail(currentIdx); });
   document.getElementById("navPrev").onclick = ()=>step(-1);
   document.getElementById("navNext").onclick = ()=>step(1);
 }
